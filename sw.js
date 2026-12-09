@@ -1,5 +1,5 @@
 // GGHelper service worker: works offline after the first visit.
-const V = 'gghelper-v3';
+const V = 'gghelper-v4';
 const SHELL = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

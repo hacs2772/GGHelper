@@ -23,7 +23,7 @@
    LAYOUT phone: seats, cards + odds, board, analysis cards, thumb dock; 900px+: table left (sticky), analysis right */
 :root{color-scheme:dark;--bg:#0a3524;--felt:#0f6142;--felt2:#0a4630;--panel:#072a1c;--panel2:#0d3a28;--ink:#f2f7f3;--mute:#a6c6b4;--line:rgba(255,255,255,.13);--gold:#ffcf4a;--win:#5ee39b;--tie:#cfd8d3;--lose:#ff6b6b;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a;--l0:#f2f5f3;--l1:#ff8a93;--l2:#8cbaff;--l3:#8fe6ad}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
+html,body{margin:0;background:var(--bg);color:var(--ink);overscroll-behavior-y:none}
 body{font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:disabled{cursor:default}
@@ -32,9 +32,14 @@ h2,h3{margin:0;line-height:1.2;letter-spacing:-.02em}
 h3{font-size:18px;margin-bottom:10px}
 .mut{color:var(--mute)}
 .lab{font-size:14px;color:var(--mute);font-weight:600}
-.top{display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .logo{font-weight:900;font-size:23px;letter-spacing:-.03em;margin-right:auto;white-space:nowrap}
 .logo b{color:var(--gold)}
+.hpct{display:none;font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:4px}
+.hpct small{font-size:inherit;color:inherit}
+body.far .hpct{display:block}
+body.far .top .logo{font-size:0}
+body.far .top .logo b{font-size:23px}
 .pill{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:650;white-space:nowrap}
 .app{display:grid;gap:12px;max-width:1240px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right,0px)) 16px max(12px,env(safe-area-inset-left,0px))}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px}.felt{position:sticky;top:12px}}
@@ -150,6 +155,8 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,
 .pk{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
 .pk button{height:56px;border:0;border-radius:7px;background:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:850;font-size:17px;letter-spacing:-.05em}
 .pk button i{font-style:normal;font-size:15px}
+.pk .sp{grid-column:1/-1;height:2px}
+@media(max-width:560px){.pk{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pk button{height:44px;flex-direction:row;gap:2px;font-size:19px}.pk button i{font-size:16px}}
 .pk button:disabled{opacity:.16}
 .pk button:not(:disabled):active{transform:scale(.92)}
 .wide{width:100%;height:50px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
@@ -191,6 +198,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,
 </section>
 <header class="top">
   <div class="logo"><b>GG</b>Helper</div>
+  <span class="hpct" id="hpct" aria-live="off"></span>
   <button class="pill" data-act="launch" id="npill" aria-label="인원 다시 고르기">6명</button>
   <button class="pill" data-act="guide">족보</button>
 </header>
@@ -199,7 +207,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,
     <div class="seatbar">
       <div class="seats" id="seats"></div>
     </div>
-    <p class="hint"><span id="left"></span><span class="mut"> · 칩을 누르면 다이 · 보인 카드</span></p>
+    <p class="hint"><span id="left"></span><span class="mut"> · 칩 눌러 다이</span></p>
     <div class="hero">
       <div class="minew"><div class="mine" id="mine"></div><button class="eye" id="eye" data-act="eye" hidden>가리기</button></div>
       <div class="odds"><span class="lab">이길 확률</span><div id="pct">–</div><span class="lab" id="sub"></span></div>
@@ -314,14 +322,15 @@ function madeText(h,b){
 
 /* ---------- analysis ---------- */
 const vis=(s,on)=>{$(s).hidden=!on};
+const setPct=h=>{$('#pct').innerHTML=h;$('#hpct').innerHTML=S.hole.every(c=>c!=null)?`이길 확률 ${h}`:''};
 function analyze(){
   const id=++job,hole=S.hole,b=S.board.filter(c=>c!=null),k=b.length;
   const ready=hole.every(c=>c!=null);
   vis('#empty',!ready);vis('#now',ready);
-  if(!ready){$('#pct').innerHTML='<span class="mut">?</span><small>%</small>';$('#sub').textContent='내 패를 넣어 주세요';vis('#nextc',0);vis('#distc',0);return}
+  if(!ready){setPct('<span class="mut">?</span><small>%</small>');$('#sub').textContent='내 패를 넣어 주세요';vis('#nextc',0);vis('#distc',0);return}
   const m=madeText(hole,b);$('#made').textContent=m.t;$('#madeN').textContent=m.d;
   const opp=oppsLeft();
-  if(!opp){$('#pct').innerHTML='100<small>%</small>';$('#sub').textContent='상대가 모두 다이했어요';$('#madeN').textContent='이번 판은 내 거예요';bar(100,0,0);vis('#nextc',0);vis('#distc',0);return}
+  if(!opp){setPct('100<small>%</small>');$('#sub').textContent='상대가 모두 다이했어요';$('#madeN').textContent='이번 판은 내 거예요';bar(100,0,0);vis('#nextc',0);vis('#distc',0);return}
   const fix=[];for(let i=1;i<S.n;i++)if(!S.folds[i]){const a=(S.shown[i]||[]).filter(c=>c!=null);if(a.length)fix.push([a[0],a[1]??-1])}
   const u=new Set(used()),deck=[];for(let c=0;c<52;c++)if(!u.has(c))deck.push(c);
   const nx=k===3||k===4,G=nx?deck.map(c=>grp(c,[...b,c],deck,hole)):[grp(-1,b,deck,hole)];
@@ -345,7 +354,7 @@ function paint(G,nx,done,opp,k,cur,left,nk){
   for(const g of G){if(!g.n)continue;n++;w+=g.w/g.n;t+=g.t/g.n;for(let i=0;i<9;i++)cat[i]+=g.cat[i]/g.n}
   if(!n)return;w/=n;t/=n;
   const W=w*100,T=t*100,L=Math.max(0,100-W-T);
-  $('#pct').innerHTML=pf(W)+'<small>%</small>';
+  setPct(pf(W)+'<small>%</small>');
   $('#sub').textContent=(nk?`상대 ${opp}명 · 보인 카드 반영`:`상대 ${opp}명 기준`)+(done?'':' · 계산 중');
   bar(W,T,L);
   if(k<5){let h='';for(let i=8;i>=0;i--){const p=cat[i]/n*100;if(p<.05&&i!==cur)continue;h+=`<div class="drow"><span>${CAT[i]}${i===cur?'<em>지금</em>':''}</span><div class="meter"><i style="width:${Math.min(100,p).toFixed(1)}%"></i></div><b>${p<.1?'&lt;0.1':pf(p)}%</b></div>`}$('#dist').innerHTML=h}
@@ -386,7 +395,8 @@ function drawPick(){
   const u=new Set(used()),cur=getS(P.slots[P.i]);
   const prev=P.single||P.slots.length<2?'':`<div class="prev">${P.slots.map((s,j)=>{const c=getS(s);return `<button class="ps${j===P.i?' on':''}" data-act="ps" data-j="${j}" aria-label="${j+1}번째">${c==null?'?':mini(c)}</button>`}).join('')}</div>`;
   const veil=hiding()&&P.slots[P.i].k!=='hole'?new Set(S.hole):null;
-  let g='';for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s,mine=veil&&veil.has(c),dis=u.has(c)&&c!==cur&&!mine;g+=`<button class="s${s}" data-act="card" data-c="${c}"${dis?' disabled':''}${mine?' data-mine="1"':''} aria-label="${RK[r]} ${SUN[s]}">${RK[r]}<i>${SU[s]}</i></button>`}
+  const narrow=matchMedia('(max-width:560px)').matches;
+  let g='';for(let s=0;s<4;s++){if(narrow&&s)g+='<span class="sp"></span>';for(let r=12;r>=0;r--){const c=r*4+s,mine=veil&&veil.has(c),dis=u.has(c)&&c!==cur&&!mine;g+=`<button class="s${s}" data-act="card" data-c="${c}"${dis?' disabled':''}${mine?' data-mine="1"':''} aria-label="${RK[r]} ${SUN[s]}">${RK[r]}<i>${SU[s]}</i></button>`}if(narrow)g+='<span></span>'}
   open(`<div class="shh"><div><h2>${P.name}</h2><p class="mut">${P.single?'다른 카드를 고르면 바뀌어요':`${P.slots.length}장 중 ${P.i+1}번째`}</p></div>${prev}<button class="pill" data-act="close">완료</button></div><div class="pk">${g}</div>${P.single&&cur!=null?'<button class="wide" data-act="clear">이 카드 빼기</button>':''}`);
 }
 function pick(c){
@@ -485,6 +495,14 @@ $('#mine').addEventListener('pointerdown',()=>{if(hiding())document.body.classLi
 for(const t of ['pointerup','pointercancel','blur'])window.addEventListener(t,()=>document.body.classList.remove('peek'));
 $('#mine').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+
+const farObs=new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('far',!e.isIntersecting)},{rootMargin:'-60px 0px 0px 0px'});
+farObs.observe($('#pct'));
+// 카드 치는 동안 화면이 꺼지지 않게 (지원하는 폰에서만)
+let wake=null;
+async function keepAwake(){try{if(!wake&&'wakeLock' in navigator&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+document.addEventListener('visibilitychange',keepAwake);
+document.addEventListener('pointerdown',keepAwake,{passive:true});
 
 /* ---------- boot ---------- */
 function start(d){
