@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGHelper 첫 화면 시안</title>
+<meta name="claude:search" content="Three first-screen design options for GGHelper, a phone poker odds helper: A picks the player count first, B keeps a 52-card keypad always open at the bottom, C uses big rank then suit buttons. Each option shows two phone screens side by side, right after opening and after cards are entered, on a green felt look with hidden hole cards.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE a designer's choice sheet: calm, side by side, nothing to read twice
+   IDEA three phones laid on the felt next to each other, each showing open screen then mid-hand
+   PICTURE real-size phone screens of each option, the second one after cards are in
+   COLOUR the app's own felt green, white cards, chip gold for the recommended pick
+   TYPE Pretendard, heavy for option letters and numbers
+   LAYOUT each option is a band: name + one line, then two phones; on a phone the two screens swipe sideways */
+:root{color-scheme:dark;--bg:#0a3524;--felt:#0f6142;--felt2:#0a4630;--panel:#072a1c;--panel2:#0d3a28;--ink:#f2f7f3;--mute:#a6c6b4;--line:rgba(255,255,255,.13);--gold:#ffcf4a;--win:#5ee39b;--lose:#ff6b6b;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+h1 b{color:var(--gold)}
+.intro{margin:0 0 8px;color:var(--mute);max-width:60ch}
+.opt{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start;padding:28px 0;border-top:1px solid var(--line)}
+@media(max-width:860px){.opt{grid-template-columns:minmax(0,1fr);gap:14px}}
+.name{display:flex;align-items:center;gap:12px}
+.let{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);flex:none}
+.name h2{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.pitch{margin:10px 0 6px;font-size:16px}
+.pro{margin:0;font-size:15px;color:var(--mute)}
+.rec{display:inline-block;margin-top:10px;background:var(--gold);color:#1d1600;font-weight:800;font-size:14px;border-radius:8px;padding:2px 10px}
+.pair{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.shot{flex:none;width:min(340px,86vw);scroll-snap-align:start;display:grid;gap:8px}
+.cap{font-size:14px;color:var(--mute);font-weight:650}
+.ph{height:600px;border-radius:30px;border:6px solid #03140c;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font-weight:900;font-size:19px;letter-spacing:-.03em}
+.hd b{color:var(--gold)}
+.hd span{font-size:13px;font-weight:650;border:1px solid var(--line);border-radius:14px;padding:3px 10px;letter-spacing:0}
+.felt{margin:0 10px;border-radius:22px;padding:12px;background:radial-gradient(120% 90% at 50% 38%,#16855a 0%,var(--felt) 45%,var(--felt2) 100%);box-shadow:inset 0 0 0 5px #05200f}
+.row{display:flex;gap:6px;align-items:center}
+.k{aspect-ratio:5/7;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:850;font-size:20px;letter-spacing:-.05em;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.k i{font-style:normal;font-size:16px;margin-top:2px}
+.k.e{background:rgba(0,0,0,.14);border:2px dashed rgba(255,255,255,.33);box-shadow:none;color:rgba(255,255,255,.72);font-size:12px;font-weight:650;letter-spacing:0}
+.k.n{border:2px solid var(--gold);color:var(--gold)}
+.k.bk{background:repeating-linear-gradient(45deg,#9a2330 0 5px,#b02a37 5px 10px);box-shadow:inset 0 0 0 3px #fff}
+.k.bk:after{content:"GG";background:#fff;color:#9a2330;border-radius:50%;width:56%;aspect-ratio:1;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:0}
+.s0{color:var(--s0)}.s1{color:var(--s1)}.s2{color:var(--s2)}.s3{color:var(--s3)}
+.big{font-size:64px;font-weight:850;letter-spacing:-.05em;line-height:.95}
+.big small{font-size:.42em;color:var(--mute);letter-spacing:0}
+.lab{font-size:13px;color:var(--mute);font-weight:650}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px}
+.bar i{background:var(--win)}.bar u{background:var(--lose);flex:1}
+.hint{margin:10px 14px 6px;font-size:14px;font-weight:700;color:var(--gold)}
+.pad{margin-top:auto;padding:8px 8px 10px;background:#06261a;border-top:1px solid var(--line)}
+.kp{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+.kp span{height:52px;border-radius:5px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:850;font-size:14px;line-height:1;letter-spacing:-.06em}
+.kp span i{font-style:normal;font-size:12px}
+.kp span.u{opacity:.16}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.tools span,.btn{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;font-size:14px;font-weight:700}
+.btn.go{background:var(--gold);color:#1d1600;border:0;height:52px;font-size:17px;font-weight:850;border-radius:16px}
+.chips{display:flex;gap:4px}
+.chip{--cc:#d6343f;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:850;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg)}
+.c1{--cc:#2563c9}.c2{--cc:#2b2d30}.c3{--cc:#7d42b8}.c4{--cc:#e0761e}.me{--cc:#e9b62c;color:#2a1d00}
+.out{filter:grayscale(1) brightness(.6);opacity:.55}
+.q{padding:18px 16px 0}
+.q h3{margin:0 0 4px;font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 10px}
+.nums span{height:78px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:34px;font-weight:850}
+.nums span.on{background:var(--gold);color:#1d1600;border:0}
+.foot{margin-top:auto;padding:10px 12px 14px;display:grid;gap:8px}
+.rk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rk span{height:54px;border-radius:12px;background:#fff;color:#15171a;display:grid;place-items:center;font-size:24px;font-weight:850}
+.rk span.on{outline:3px solid var(--gold);outline-offset:-3px;background:#fff6d6}
+.su{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.su span{height:60px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:34px}
+.an{margin:10px 10px 0;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.an p{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+.lg{display:flex;justify-content:space-between;font-size:14px}
+.lg .w{color:var(--win)}.lg .l{color:var(--lose)}
+.close{padding:28px 0 0;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><b>GG</b>Helper 첫 화면, 셋 중에 골라 주세요</h1>
+  <p class="intro">셋 다 내 패는 넣자마자 뒷면으로 가려지고(꾹 누르면 보임), 공용 카드는 바로 넣을 수 있어요. 차이는 켜자마자 무엇을 하느냐와 카드를 넣는 방식이에요. 화면은 옆으로 넘기면 카드 넣은 뒤 모습이 나와요.</p>
+
+  <section class="opt">
+    <div>
+      <div class="name"><span class="let" style="--cc:#2563c9">A</span><h2>인원부터 고르기</h2></div>
+      <p class="pitch">켜면 “몇 명이서 쳐요?” 하나만 물어요. 누르면 바로 테이블.</p>
+      <p class="pro">처음 쓰는 친구도 헤맬 일이 없어요. 카드는 지금처럼 노란 버튼을 눌러 창에서 골라요.</p>
+    </div>
+    <div class="pair">
+      <div class="shot"><span class="cap">켰을 때</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>족보</span></div>
+          <div class="q"><h3>몇 명이서 쳐요?</h3><span class="lab">나까지 포함해서 골라요</span>
+            <div class="nums"><span>2</span><span>3</span><span>4</span><span>5</span><span class="on">6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+            <span class="lab">지난번에는 6명이었어요</span></div>
+          <div class="foot"><span class="btn go">6명으로 시작</span></div>
+        </div>
+      </div>
+      <div class="shot"><span class="cap">카드 넣은 뒤</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>6명</span></div>
+          <div class="felt">
+            <div class="chips"><span class="chip me">나</span><span class="chip">1</span><span class="chip c2 out">2</span><span class="chip c3">3</span><span class="chip c4 out">4</span><span class="chip">5</span></div>
+            <div class="row" style="margin:12px 0;justify-content:space-between"><div class="row"><span class="k bk" style="width:64px"></span><span class="k bk" style="width:64px"></span></div><div style="text-align:right"><span class="lab">이길 확률</span><div class="big">54<small>%</small></div></div></div>
+            <div class="row"><span class="k s3" style="flex:1">K<i>♣</i></span><span class="k s2" style="flex:1">7<i>♦</i></span><span class="k s1" style="flex:1">2<i>♥</i></span><span class="k e n" style="flex:1">턴</span><span class="k e" style="flex:1">리버</span></div>
+            <div class="bar"><i style="width:54%"></i><u></u></div>
+          </div>
+          <div class="an"><span class="lab">지금 내 패</span><p>가려 뒀어요 · 카드를 꾹 누르면 보여요</p><div class="lg"><span>이김 <b class="w">54%</b></span><span>비김 <b>0.2%</b></span><span>짐 <b class="l">46%</b></span></div></div>
+          <div class="foot"><div class="tools" style="grid-template-columns:auto minmax(0,1fr) auto"><span style="padding:0 12px">되돌리기</span><span class="btn go" style="height:40px;font-size:15px">다음 · 턴</span><span style="padding:0 12px">새 판</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div>
+      <div class="name"><span class="let" style="--cc:#d6343f">B</span><h2>카드 자판이 늘 아래에</h2></div>
+      <p class="pitch">아래에 52장 자판이 늘 떠 있어요. 카드가 깔리면 그 카드를 한 번 누르면 끝.</p>
+      <p class="pro">창을 열고 닫을 필요가 없어서 가장 빨라요. 내 패 2장, 플랍 3장, 턴, 리버 순서로 알아서 채워져요. 인원은 위 숫자를 눌러 바꿔요.</p>
+      <span class="rec">추천</span>
+    </div>
+    <div class="pair">
+      <div class="shot"><span class="cap">켰을 때</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>인원 6 ▾</span></div>
+          <div class="felt">
+            <div class="row"><span class="k e n" style="flex:1">내 패</span><span class="k e" style="flex:1">내 패</span><span style="width:6px"></span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">턴</span><span class="k e" style="flex:1">리버</span></div>
+            <div style="margin-top:14px;text-align:right"><span class="lab">이길 확률</span><div class="big" style="color:var(--mute)">?<small>%</small></div></div>
+          </div>
+          <p class="hint">받은 내 패 두 장을 아래에서 눌러요</p>
+          <div class="pad"><div class="kp" id="kp1"></div><div class="tools"><span>되돌리기</span><span>다이 표시</span><span>새 판</span></div></div>
+        </div>
+      </div>
+      <div class="shot"><span class="cap">카드 넣은 뒤</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>인원 6 ▾</span></div>
+          <div class="felt">
+            <div class="row"><span class="k bk" style="flex:1"></span><span class="k bk" style="flex:1"></span><span style="width:6px"></span><span class="k s3" style="flex:1">K<i>♣</i></span><span class="k s2" style="flex:1">7<i>♦</i></span><span class="k s1" style="flex:1">2<i>♥</i></span><span class="k e n" style="flex:1">턴</span><span class="k e" style="flex:1">리버</span></div>
+            <div class="row" style="margin-top:10px;justify-content:space-between;align-items:end"><div class="chips"><span class="chip me">나</span><span class="chip">1</span><span class="chip c2 out">2</span><span class="chip c3">3</span><span class="chip c4 out">4</span><span class="chip">5</span></div><div style="text-align:right"><span class="lab">이길 확률</span><div class="big">54<small>%</small></div></div></div>
+            <div class="bar"><i style="width:54%"></i><u></u></div>
+          </div>
+          <div class="an"><span class="lab">지금 내 패</span><p>가려 뒀어요 · 카드를 꾹 누르면 보여요</p><div class="lg"><span>이김 <b class="w">54%</b></span><span>비김 <b>0.2%</b></span><span>짐 <b class="l">46%</b></span></div></div>
+          <p class="hint">턴 카드가 깔리면 바로 눌러요</p>
+          <div class="pad"><div class="kp" id="kp2"></div><div class="tools"><span>되돌리기</span><span>다이 표시</span><span>새 판</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div>
+      <div class="name"><span class="let" style="--cc:#2b2d30">C</span><h2>큰 버튼 두 번</h2></div>
+      <p class="pitch">숫자를 누르고, 무늬를 누르면 한 장. 버튼이 손가락보다 커요.</p>
+      <p class="pro">어둡거나 술 한잔했을 때도 잘못 누를 일이 적어요. 대신 카드 한 장에 두 번 눌러요.</p>
+    </div>
+    <div class="pair">
+      <div class="shot"><span class="cap">켰을 때</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>인원 6 ▾</span></div>
+          <div class="felt">
+            <div class="row"><span class="k e n" style="flex:1">내 패</span><span class="k e" style="flex:1">내 패</span><span style="width:6px"></span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">플랍</span><span class="k e" style="flex:1">턴</span><span class="k e" style="flex:1">리버</span></div>
+          </div>
+          <p class="hint">내 패 첫 장, 숫자부터 눌러요</p>
+          <div class="foot">
+            <div class="rk"><span>A</span><span>K</span><span>Q</span><span>J</span><span>10</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></div>
+            <div class="su"><span class="s0">♠</span><span class="s1">♥</span><span class="s2">♦</span><span class="s3">♣</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="shot"><span class="cap">카드 넣은 뒤</span>
+        <div class="ph">
+          <div class="hd"><div><b>GG</b>Helper</div><span>인원 6 ▾</span></div>
+          <div class="felt">
+            <div class="row"><span class="k bk" style="flex:1"></span><span class="k bk" style="flex:1"></span><span style="width:6px"></span><span class="k s3" style="flex:1">K<i>♣</i></span><span class="k s2" style="flex:1">7<i>♦</i></span><span class="k s1" style="flex:1">2<i>♥</i></span><span class="k e n" style="flex:1">턴</span><span class="k e" style="flex:1">리버</span></div>
+            <div class="row" style="margin-top:8px;justify-content:space-between;align-items:end"><span class="lab">상대 3명 남음</span><div style="text-align:right"><span class="lab">이길 확률</span><div class="big" style="font-size:52px">54<small>%</small></div></div></div>
+          </div>
+          <div class="an"><span class="lab">지금 내 패</span><p>가려 뒀어요 · 카드를 꾹 누르면 보여요</p><div class="lg"><span>이김 <b class="w">54%</b></span><span>비김 <b>0.2%</b></span><span>짐 <b class="l">46%</b></span></div></div>
+          <p class="hint">턴: 9를 눌렀어요, 이제 무늬</p>
+          <div class="foot">
+            <div class="rk"><span>A</span><span>K</span><span>Q</span><span>J</span><span>10</span><span class="on">9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></div>
+            <div class="su"><span class="s0">♠</span><span class="s1">♥</span><span class="s2">♦</span><span class="s3">♣</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="close">섞어도 돼요. 예를 들어 “A처럼 인원 먼저 묻고, 테이블은 B 자판”도 됩니다. 화면 속 카드와 숫자는 예시예요.</p>
+</div>
+<script>
+{
+  const RK=['A','K','Q','J','10','9','8','7','6','5','4','3','2'],SU=['♠','♥','♦','♣'];
+  const pad=(id,used)=>{let h='';SU.forEach((s,si)=>RK.forEach(r=>{h+=`<span class="s${si}${used.includes(r+s)?' u':''}">${r}<i>${s}</i></span>`}));document.getElementById(id).innerHTML=h};
+  pad('kp1',[]);
+  pad('kp2',['K♣','7♦','2♥']);
+}
+</script>
+</body>
+</html>

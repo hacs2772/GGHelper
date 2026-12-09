@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GGHelper</title>
+<meta name="claude:search" content="GGHelper is a phone-friendly Texas Hold'em odds helper for home poker games. Tap in your two hole cards and each community card, mark players who fold and any cards they show, and it shows live win, tie and lose chances, a 52-card heat grid of the next card, outs and final hand chances. It looks like a green felt poker table with white four-colour cards and chip-style player buttons, plus a Korean hand-rankings guide, starting hand chart and glossary.">
+<meta name="theme-color" content="#0a3524">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GGHelper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday tool at the card table: quick, quiet, readable at a glance in dim light
+   IDEA the poker table seen from my seat: felt, a padded rail, chips for players, my two cards, the board
+   PICTURE my cards beside one huge win percentage, the five-card board, a 52-card heat grid of the next card
+   COLOUR deep felt green ground, white four-colour cards, chip gold for actions, mint and coral for win and lose
+   TYPE Pretendard throughout, heavy weights for card indices and numbers
+   LAYOUT phone: seats, cards + odds, board, analysis cards, thumb dock; 900px+: table left (sticky), analysis right */
+:root{color-scheme:dark;--bg:#0a3524;--felt:#0f6142;--felt2:#0a4630;--panel:#072a1c;--panel2:#0d3a28;--ink:#f2f7f3;--mute:#a6c6b4;--line:rgba(255,255,255,.13);--gold:#ffcf4a;--win:#5ee39b;--tie:#cfd8d3;--lose:#ff6b6b;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a;--l0:#f2f5f3;--l1:#ff8a93;--l2:#8cbaff;--l3:#8fe6ad}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2,h3{margin:0;line-height:1.2;letter-spacing:-.02em}
+h3{font-size:18px;margin-bottom:10px}
+.mut{color:var(--mute)}
+.lab{font-size:14px;color:var(--mute);font-weight:600}
+.top{display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.logo{font-weight:900;font-size:23px;letter-spacing:-.03em;margin-right:auto;white-space:nowrap}
+.logo b{color:var(--gold)}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:650;white-space:nowrap}
+.app{display:grid;gap:12px;max-width:1240px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right,0px)) 16px max(12px,env(safe-area-inset-left,0px))}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px}.felt{position:sticky;top:12px}}
+.felt{border-radius:30px;padding:16px 16px 14px;background:radial-gradient(120% 90% at 50% 38%,#16855a 0%,var(--felt) 45%,var(--felt2) 100%);box-shadow:inset 0 0 0 7px #05200f,inset 0 0 0 8px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.35)}
+.seatbar{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
+.seats{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{--cc:#d6343f;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-weight:850;font-size:16px;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.chip.c1{--cc:#2563c9}.chip.c2{--cc:#2b2d30}.chip.c3{--cc:#7d42b8}.chip.c4{--cc:#e0761e}
+.chip.me{--cc:#e9b62c;color:#2a1d00}
+.chip.out{filter:grayscale(1) brightness(.6);opacity:.55;text-decoration:line-through}
+.step{display:flex;align-items:center;background:var(--panel);border-radius:24px;padding:3px;flex:none}
+.step button{width:40px;height:40px;border-radius:50%;border:0;background:var(--panel2);font-size:22px;font-weight:700}
+.step span{display:grid;text-align:center;width:44px;line-height:1.05}
+.step small{font-size:13px;color:var(--mute)}
+.step b{font-size:20px}
+.hint{margin:8px 2px 0;font-size:14px;font-weight:650}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:14px 0 16px}
+.mine{display:flex;gap:8px}
+.mine .slot{width:clamp(64px,19vw,92px)}
+.odds{text-align:right}
+#pct{font-size:clamp(58px,18vw,100px);font-weight:850;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pct small{font-size:.42em;margin-left:2px;color:var(--mute);letter-spacing:0}
+.slot{aspect-ratio:5/7;border-radius:10px;border:0;padding:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:850;box-shadow:0 3px 0 rgba(0,0,0,.25),0 8px 16px rgba(0,0,0,.22)}
+.slot b{font-size:clamp(24px,7.4vw,38px);letter-spacing:-.05em}
+.slot i{font-style:normal;font-size:clamp(20px,6vw,30px);margin-top:3px}
+.slot.empty{background:rgba(0,0,0,.14);border:2px dashed rgba(255,255,255,.33);box-shadow:none;color:rgba(255,255,255,.72);font-size:14px;font-weight:650}
+.slot.nx{border:2px solid var(--gold);color:var(--gold);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(255,207,74,.22)}}
+.minew{display:grid;gap:8px;justify-items:start}
+.eye{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);font-size:14px;font-weight:700}
+.slot.hole{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.slot .bk{display:none}
+body.hid:not(.peek) .slot.hole{background:repeating-linear-gradient(45deg,#9a2330 0 6px,#b02a37 6px 12px);box-shadow:inset 0 0 0 4px #fff,0 3px 0 rgba(0,0,0,.25),0 8px 16px rgba(0,0,0,.22)}
+body.hid:not(.peek) .slot.hole .f{display:none}
+body.hid:not(.peek) .slot.hole .bk{display:grid;place-items:center;width:58%;aspect-ratio:1;border-radius:50%;background:#fff;color:#9a2330;font-size:15px;font-weight:900}
+.hidn{display:none;margin:0 0 12px;font-size:15px}
+body.hid:not(.peek) .hidn{display:block}
+body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,body.hid:not(.peek) #distc{display:none}
+.pk button.no{animation:no .3s}
+@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.s0{color:var(--s0)}.s1{color:var(--s1)}.s2{color:var(--s2)}.s3{color:var(--s3)}
+.board,.blab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr));gap:7px}
+.blab{margin-top:6px;font-size:13px;color:var(--mute);text-align:center;font-weight:650}
+.dead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
+.dead:empty{display:none}
+.dg{display:inline-flex;gap:4px;align-items:center;font-weight:650}
+.mc{display:inline-block;background:#fff;border-radius:5px;padding:1px 5px;font-weight:800;font-size:14px;line-height:1.35;white-space:nowrap}
+.note{margin:10px 2px 0;font-size:14px;color:var(--gold)}
+.card{background:var(--panel);border-radius:20px;padding:16px;border:1px solid var(--line)}
+.info{display:grid;gap:12px}
+.how{margin:10px 0 0;padding-left:22px;display:grid;gap:6px}
+.made h2{font-size:clamp(24px,6vw,30px);margin:2px 0 2px}
+.made p{margin:0 0 12px;font-size:15px}
+.wtl{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel2)}
+.wtl span{transition:width .3s}
+.wtl .w{background:var(--win)}.wtl .t{background:var(--tie)}.wtl .l{background:var(--lose)}
+.legend{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.legend b{font-weight:800}
+.legend .w b{color:var(--win)}.legend .l b{color:var(--lose)}
+.og{margin-bottom:12px}
+.ogh{display:flex;justify-content:space-between;gap:8px;font-weight:750;margin-bottom:5px}
+.ogh span{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.lead{margin:0 0 12px;font-size:15px}
+.lead b{color:var(--win);font-size:17px}
+.bad .ogh{color:var(--lose)}
+.heat{display:grid;grid-template-columns:18px repeat(13,minmax(0,1fr));gap:3px;margin-top:4px}
+.hc{border-radius:6px;padding:4px 0 3px;text-align:center;line-height:1.15;background:var(--panel2);font-size:13px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+.hc b{display:block;font-weight:850}
+.hc.x{opacity:.2}
+.hc.dk{color:#062417}
+.rh{display:grid;place-items:center;font-size:15px}
+.rh.s0{color:var(--l0)}.rh.s1{color:var(--l1)}.rh.s2{color:var(--l2)}.rh.s3{color:var(--l3)}
+.hleg{font-size:13px;margin:10px 0 0}
+.drow{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.drow b{text-align:right;font-variant-numeric:tabular-nums}
+.drow em{font-style:normal;font-size:13px;color:#1d1600;background:var(--gold);border-radius:6px;padding:0 5px;margin-left:4px}
+.meter{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:5px}
+summary{font-weight:750;font-size:17px;cursor:pointer;list-style-position:inside}
+summary span{font-weight:500;font-size:14px}
+.potf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+.potf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.potf input{font:inherit;font-size:16px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;width:100%}
+#potr{margin:0;font-size:15px}
+#potr.good b{color:var(--win)}#potr.bad b{color:var(--lose)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(4,28,18,.94);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.dock div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;max-width:680px;margin:0 auto}
+.dock button{height:54px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-weight:700;white-space:nowrap}
+.dock button:disabled{opacity:.4}
+.dock .go{background:var(--gold);color:#1d1600;border:0;font-size:17px;font-weight:850}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{width:min(100%,700px);max-height:92%;overflow:auto;background:#0d3324;border-radius:22px 22px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.4);animation:up .2s ease-out}
+.sh.tall{height:92%}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:0 4px}
+.shh h2{font-size:20px}
+.shh p{margin:2px 0 0;font-size:14px}
+.shh>div:first-child{margin-right:auto}
+.prev{display:flex;gap:4px}
+.ps{border:2px solid transparent;border-radius:8px;padding:1px;background:none;min-width:34px;height:34px;display:grid;place-items:center;color:var(--mute);font-weight:800}
+.ps.on{border-color:var(--gold)}
+.pk{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.pk button{height:56px;border:0;border-radius:7px;background:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:850;font-size:17px;letter-spacing:-.05em}
+.pk button i{font-style:normal;font-size:15px}
+.pk button:disabled{opacity:.16}
+.pk button:not(:disabled):active{transform:scale(.92)}
+.wide{width:100%;height:50px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
+.acts{display:grid;gap:8px}
+.acts button{height:56px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);font-size:17px;font-weight:750}
+.acts .go{background:var(--gold);color:#1d1600;border:0}
+.tabs{display:flex;gap:6px;margin:0 4px 14px;overflow-x:auto}
+.tabs button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-weight:700;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:#0a3524;border-color:var(--ink)}
+.gb{padding:0 4px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rr h3{margin:0;font-size:17px}
+.rr p{margin:0;font-size:14px;color:var(--mute);grid-column:1}
+.rr .chips{grid-column:1/-1}
+.rr .pc{grid-row:1;grid-column:2;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{margin:16px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.sg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin:10px 0}
+.sg button{aspect-ratio:1;border:0;border-radius:4px;padding:0;font-size:13px;font-weight:800;letter-spacing:-.06em;background:var(--panel2);color:#fff}
+.sg button.dk{color:#1d1600}
+.sg button.me{outline:3px solid #fff;outline-offset:-1px}
+.sinfo{min-height:3em;font-size:15px;margin:0}
+.gl{margin:0;display:grid;gap:10px}
+.gl dt{font-weight:800}
+.gl dd{margin:0;color:var(--mute);font-size:15px}
+.games{display:grid;gap:8px}
+.gm{display:grid;text-align:left;gap:2px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2)}
+.gm span{font-size:14px;color:var(--mute)}
+.gm.on{border:2px solid var(--gold)}
+.gm.off{opacity:.55}
+@media(max-width:380px){.pill{padding:0 11px}.chip{width:40px;height:40px}.felt{padding:14px 12px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><b>GG</b>Helper</div>
+  <button class="pill" data-act="games" aria-label="게임 고르기">텍사스 홀덤 ▾</button>
+  <button class="pill" data-act="guide">족보</button>
+</header>
+<main class="app">
+  <section class="felt" aria-label="테이블">
+    <div class="seatbar">
+      <div class="seats" id="seats"></div>
+      <div class="step"><button data-act="minus" aria-label="인원 줄이기">−</button><span><small>인원</small><b id="cnt">6</b></span><button data-act="plus" aria-label="인원 늘리기">+</button></div>
+    </div>
+    <p class="hint"><span id="left"></span><span class="mut"> · 칩을 누르면 다이</span></p>
+    <div class="hero">
+      <div class="minew"><div class="mine" id="mine"></div><button class="eye" id="eye" data-act="eye" hidden>가리기</button></div>
+      <div class="odds"><span class="lab">이길 확률</span><div id="pct">–</div><span class="lab" id="sub"></span></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="blab"><span style="grid-column:1/4">플랍</span><span style="grid-column:5">턴</span><span style="grid-column:6">리버</span></div>
+    <div class="dead" id="dead"></div>
+    <p class="note" id="note" hidden>예시 판이에요 · 아래 ‘새 판’을 누르면 비워져요</p>
+  </section>
+  <section class="info">
+    <div class="card" id="empty" hidden>
+      <h3>패를 받으면 아래 다음을 눌러요</h3>
+      <p class="mut" style="margin:0">내 패 두 장을 넣으면 바로 가려지고, 승률만 보여요. 다이한 사람은 칩을 누르면 돼요.</p>
+    </div>
+    <div class="card" id="now" hidden>
+      <div class="made"><span class="lab">지금 내 패</span><p class="hidn mut">가려 뒀어요 · 카드를 꾹 누르면 잠깐 보여요</p><h2 id="made"></h2><p id="madeN" class="mut"></p></div>
+      <div class="wtl" aria-hidden="true"><span class="w" id="bw"></span><span class="t" id="bt"></span><span class="l" id="bl"></span></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="card" id="nextc" hidden>
+      <h3 id="nextT"></h3>
+      <div id="outs"></div>
+      <div class="heat" id="heat"></div>
+      <p class="hleg mut" id="hleg"></p>
+    </div>
+    <div class="card" id="distc" hidden>
+      <h3>리버까지 갔을 때 내 최종 족보</h3>
+      <div id="dist"></div>
+    </div>
+    <details class="card" id="potc">
+      <summary>콜 해도 될까? <span class="mut">팟 오즈</span></summary>
+      <div class="potf">
+        <label for="pot">팟 (상대 베팅 포함)<input id="pot" type="number" inputmode="decimal" min="0" placeholder="예: 3000"></label>
+        <label for="call">내가 낼 콜 금액<input id="call" type="number" inputmode="decimal" min="0" placeholder="예: 1000"></label>
+      </div>
+      <p id="potr" class="mut">두 칸을 채우면 알려 줄게요</p>
+    </details>
+  </section>
+</main>
+<nav class="dock"><div><button id="undo" data-act="undo">되돌리기</button><button class="go" id="go" data-act="go">다음</button><button data-act="reset">새 판</button></div></nav>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"><div id="shc"></div></div></div>
+<script src="engine.js"></script>
+<script>
+{
+const {RK,RT,SU,SUN,CAT,C,STR,ev,handName,sim,grp}=GGEngine;
+const $=s=>document.querySelector(s);
+const face=c=>`<b>${RK[c>>2]}</b><i>${SU[c&3]}</i>`;
+const mini=c=>`<span class="mc s${c&3}">${RK[c>>2]}${SU[c&3]}</span>`;
+const pf=x=>x>0&&x<1||x>=99.5&&x<100?x.toFixed(1):String(Math.round(x));
+
+
+/* ---------- state ---------- */
+const KEY='gghelper.v1';
+let S,hist=[],job=0,eqNow=null,P=null,sjob=0;
+const blank=n=>({n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},sample:false,hide:false});
+const sample=()=>({n:6,hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},sample:true});
+const valid=s=>s&&Number.isInteger(s.n)&&s.n>=2&&s.n<=10&&Array.isArray(s.hole)&&s.hole.length===2&&Array.isArray(s.board)&&s.board.length===5&&s.folds&&typeof s.folds==='object'&&s.shown&&typeof s.shown==='object'?s:null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shownCards=()=>{const a=[];for(const k in S.shown)for(const c of S.shown[k]||[])if(c!=null)a.push(c);return a};
+const used=()=>[...S.hole,...S.board,...shownCards()].filter(c=>c!=null);
+const oppsLeft=()=>{let n=0;for(let i=1;i<S.n;i++)if(!S.folds[i])n++;return n};
+const getS=s=>s.k==='hole'?S.hole[s.i]:s.k==='board'?S.board[s.i]:((S.shown[s.seat]||[])[s.i]??null);
+const setS=(s,c)=>{if(s.k==='hole')S.hole[s.i]=c;else if(s.k==='board')S.board[s.i]=c;else (S.shown[s.seat]||(S.shown[s.seat]=[null,null]))[s.i]=c};
+function mut(f){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();f();S.sample=false;render()}
+const holeG={name:'내 패',slots:[{k:'hole',i:0},{k:'hole',i:1}]};
+const streetG=i=>i<3?{name:'플랍',slots:[0,1,2].map(i=>({k:'board',i}))}:{name:i===3?'턴':'리버',slots:[{k:'board',i}]};
+function nextG(){
+  if(S.hole.some(c=>c==null))return holeG;
+  if(S.board.slice(0,3).some(c=>c==null))return streetG(0);
+  if(S.board[3]==null)return streetG(3);
+  if(S.board[4]==null)return streetG(4);
+  return null;
+}
+
+/* ---------- table ---------- */
+function render(){
+  let h='<span class="chip me" aria-label="나">나</span>';
+  for(let i=1;i<S.n;i++){const f=!!S.folds[i];h+=`<button class="chip c${i%5}${f?' out':''}" data-act="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':''}">${i}</button>`}
+  $('#seats').innerHTML=h;
+  $('#cnt').textContent=S.n;
+  const left=oppsLeft(),fo=S.n-1-left;
+  $('#left').textContent=`남은 상대 ${left}명`+(fo?` · 다이 ${fo}명`:'');
+  const dd=Object.keys(S.shown).filter(k=>(S.shown[k]||[]).some(c=>c!=null)).map(k=>`<span class="dg">상대 ${k} ${S.shown[k].filter(c=>c!=null).map(mini).join('')}</span>`);
+  $('#dead').innerHTML=dd.length?`<span class="mut">깐 패 (덱에서 뺌)</span>${dd.join('')}`:'';
+  const g=nextG(),nx=g&&g.slots.find(s=>getS(s)==null);
+  const slot=(c,k,i,lab)=>{const on=nx&&nx.k===k&&nx.i===i;return c==null?`<button class="slot empty${on?' nx':''}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} 입력">${lab}</button>`:k==='hole'?`<button class="slot hole s${c&3}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="내 패, 꾹 누르면 보기"><span class="f">${face(c)}</span><span class="bk">GG</span></button>`:`<button class="slot s${c&3}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} ${RK[c>>2]} ${SUN[c&3]}, 눌러서 바꾸기">${face(c)}</button>`};
+  $('#mine').innerHTML=S.hole.map((c,i)=>slot(c,'hole',i,'내 패')).join('');
+  $('#board').innerHTML=S.board.map((c,i)=>slot(c,'board',i,i<3?'플랍':i===3?'턴':'리버')+(i===2?'<span></span>':'')).join('');
+  const rest=g?g.slots.filter(s=>getS(s)==null).length:0;
+  $('#go').textContent=g?`다음 · ${g.name}${rest>1?` ${rest}장`:''}`:'새 판 시작';
+  $('#undo').disabled=!hist.length;
+  $('#note').hidden=!S.sample;
+  applyHide();save();analyze();
+}
+
+const hiding=()=>!!S.hide&&S.hole.every(c=>c!=null);
+function applyHide(){const h=hiding(),ready=S.hole.every(c=>c!=null);document.body.classList.toggle('hid',h);const e=$('#eye');e.hidden=!ready;e.textContent=h?'보기':'가리기'}
+function madeText(h,b){
+  const hi=Math.max(h[0]>>2,h[1]>>2),lo=Math.min(h[0]>>2,h[1]>>2),su=(h[0]&3)===(h[1]&3);
+  if(b.length<3){
+    if(hi===lo)return{t:`포켓 페어 ${RK[hi]}${RK[hi]}`,d:'처음부터 원페어를 들고 시작해요',cat:1};
+    const con=hi-lo===1||hi===12&&lo===0;
+    return{t:`${RK[hi]}·${RK[lo]} ${su?'수딧':'오프수트'}`,d:[su?'두 장이 같은 무늬라 플러시를 노릴 수 있어요':'두 장이 다른 무늬',con?'숫자가 이어져 스트레이트도 노려요':''].filter(Boolean).join(' · '),cat:-1};
+  }
+  const all=[...h,...b],sc=ev(all,all.length),bs=ev(b,b.length),c=sc>>20,d=[];
+  if(sc===bs)d.push('보드에 깔린 패가 그대로 내 패예요. 다른 사람도 똑같이 가져요');
+  else if(c>0&&c===bs>>20&&(sc>>16&15)===(bs>>16&15))d.push('보드에 깔린 족보라 키커(남은 카드) 싸움이에요');
+  if(b.length<5&&c<5){
+    for(let s=0;s<4;s++){const n=all.filter(x=>(x&3)===s).length;if(n===4&&h.some(x=>(x&3)===s)){d.push(`플러시 드로우 · ${SU[s]} 한 장이면 플러시`);break}}
+    if(c<4){let am=0,bm=0;for(const x of all)am|=1<<(x>>2);for(const x of b)bm|=1<<(x>>2);
+      let n=0;for(let r=0;r<13;r++)if(!(am>>r&1)&&STR[am|1<<r]>=0&&STR[bm|1<<r]<0)n++;
+      if(n>=2)d.push('양방 스트레이트 드로우 (8장)');else if(n===1)d.push('거트샷 스트레이트 드로우 (4장)');}
+  }
+  return{t:handName(sc),d:d.join(' · '),cat:c};
+}
+
+/* ---------- analysis ---------- */
+const vis=(s,on)=>{$(s).hidden=!on};
+function analyze(){
+  const id=++job,hole=S.hole,b=S.board.filter(c=>c!=null),k=b.length;
+  const ready=hole.every(c=>c!=null);
+  vis('#empty',!ready);vis('#now',ready);
+  if(!ready){eqNow=null;$('#pct').innerHTML='<span class="mut">?</span><small>%</small>';$('#sub').textContent='내 패를 넣어 주세요';vis('#nextc',0);vis('#distc',0);potUpdate();return}
+  const m=madeText(hole,b);$('#made').textContent=m.t;$('#madeN').textContent=m.d;
+  const opp=oppsLeft();
+  if(!opp){eqNow=1;$('#pct').innerHTML='100<small>%</small>';$('#sub').textContent='상대가 모두 다이했어요';$('#madeN').textContent='이번 판은 내 거예요';bar(100,0,0);vis('#nextc',0);vis('#distc',0);potUpdate();return}
+  const u=new Set(used()),deck=[];for(let c=0;c<52;c++)if(!u.has(c))deck.push(c);
+  const nx=k===3||k===4,G=nx?deck.map(c=>grp(c,[...b,c],deck,hole)):[grp(-1,b,deck,hole)];
+  const goal=nx?(k===3?900:1400):40000,per=nx?6:250,t0=performance.now();let last=0;
+  vis('#nextc',nx);vis('#distc',k<5);
+  if(nx){$('#nextT').textContent=`다음 카드(${k===3?'턴':'리버'})별 이길 확률`;$('#outs').innerHTML='<p class="lead mut">계산 중…</p>'}
+  const step=()=>{
+    if(id!==job)return;
+    const ts=performance.now();
+    while(performance.now()-ts<14&&G[0].n<goal)for(const g of G)for(let r=0;r<per;r++)sim(g,hole,opp);
+    const now=performance.now(),done=G[0].n>=goal||now-t0>2200;
+    if(done||now-last>160){last=now;paint(G,nx,done,opp,k,m.cat,deck.length)}
+    if(!done)setTimeout(step,0);
+  };
+  step();
+}
+function bar(W,T,L){$('#bw').style.width=W+'%';$('#bt').style.width=T+'%';$('#bl').style.width=L+'%';
+  $('#leg').innerHTML=`<span class="w">이김 <b>${pf(W)}%</b></span><span>비김 <b>${pf(T)}%</b></span><span class="l">짐 <b>${pf(L)}%</b></span>`}
+function paint(G,nx,done,opp,k,cur,left){
+  let w=0,t=0,n=0;const cat=new Float64Array(9);
+  for(const g of G){if(!g.n)continue;n++;w+=g.w/g.n;t+=g.t/g.n;for(let i=0;i<9;i++)cat[i]+=g.cat[i]/g.n}
+  if(!n)return;w/=n;t/=n;
+  const W=w*100,T=t*100,L=Math.max(0,100-W-T);eqNow=w+t/2;
+  $('#pct').innerHTML=pf(W)+'<small>%</small>';
+  $('#sub').textContent=`상대 ${opp}명 기준`+(done?'':' · 계산 중');
+  bar(W,T,L);
+  if(k<5){let h='';for(let i=8;i>=0;i--){const p=cat[i]/n*100;if(p<.05&&i!==cur)continue;h+=`<div class="drow"><span>${CAT[i]}${i===cur?'<em>지금</em>':''}</span><div class="meter"><i style="width:${Math.min(100,p).toFixed(1)}%"></i></div><b>${p<.1?'&lt;0.1':pf(p)}%</b></div>`}$('#dist').innerHTML=h}
+  if(nx)heat(G,done,left,cur);
+  potUpdate();
+}
+function heat(G,done,left,cur){
+  const M=new Map(),vals=[];
+  for(const g of G)if(g.n){const v=g.w/g.n*100;M.set(g.c,{...g,v});vals.push(v)}
+  vals.sort((a,b)=>a-b);const med=vals[vals.length>>1];
+  let h='';
+  for(let s=0;s<4;s++){h+=`<span class="rh s${s}">${SU[s]}</span>`;
+    for(let r=12;r>=0;r--){const c=r*4+s,x=M.get(c);
+      if(!x){h+=`<span class="hc x"><b>${RK[r]}</b>&nbsp;</span>`;continue}
+      const d=x.v-med,a=Math.min(1,Math.abs(d)/30)*.82+.1;
+      h+=`<span class="hc${a>.55?' dk':''}" style="background:${d>=0?'rgba(94,227,155,':'rgba(255,107,107,'}${a.toFixed(2)})" title="${RK[r]}${SU[s]} ${pf(x.v)}%"><b>${RK[r]}</b>${Math.min(99,Math.round(x.v))}</span>`}}
+  $('#heat').innerHTML=h;
+  $('#hleg').textContent=`숫자 = 그 카드가 떴을 때 이길 확률(%). 평범한 카드면 약 ${Math.round(med)}%, 초록일수록 유리하고 빨강일수록 불리해요.`;
+  if(!done)return;
+  const all=[...M.values()],good=all.filter(x=>x.v>=med+8).sort((a,b)=>b.v-a.v),bad=all.filter(x=>x.v<=med-8).sort((a,b)=>a.v-b.v);
+  const by={};for(const x of good)(by[x.ac]||(by[x.ac]=[])).push(x);
+  const avg=a=>Math.round(a.reduce((s,x)=>s+x.v,0)/a.length);
+  let h2=good.length?`<p class="lead"><b>좋은 카드 ${good.length}장</b> · 다음 한 장에 뜰 확률 ${pf(good.length/left*100)}%</p>`:`<p class="lead mut">${bad.length?'지금보다 더 좋아질 카드는 거의 없어요. 아래 카드만 조심하세요':'판을 바꿀 카드가 없어요. 어떤 카드가 와도 비슷해요'}</p>`;
+  for(const c of Object.keys(by).sort((a,b)=>b-a)){const a=by[c];h2+=`<div class="og"><div class="ogh">${+c===cur?'지금 족보 그대로 · 상대에게 불리':CAT[c]+' 완성'}<span>${a.length}장 · 약 ${avg(a)}%</span></div><div class="chips">${a.sort((x,y)=>(x.c&3)-(y.c&3)||y.c-x.c).map(x=>mini(x.c)).join('')}</div></div>`}
+  if(bad.length)h2+=`<div class="og bad"><div class="ogh">조심할 카드<span>${bad.length}장 · 약 ${avg(bad)}%</span></div><div class="chips">${bad.sort((x,y)=>(x.c&3)-(y.c&3)||y.c-x.c).map(x=>mini(x.c)).join('')}</div></div>`;
+  $('#outs').innerHTML=h2;
+}
+function potUpdate(){
+  const p=parseFloat($('#pot').value),c=parseFloat($('#call').value),r=$('#potr');
+  if(!(p>=0&&c>0)){r.className='mut';r.textContent='두 칸을 채우면 알려 줄게요';return}
+  const need=c/(p+c)*100;
+  if(eqNow==null){r.className='';r.innerHTML=`필요 승률 <b>${pf(need)}%</b> · 내 패를 넣으면 비교해 줄게요`;return}
+  const me=eqNow*100,ok=me>=need;r.className=ok?'good':'bad';
+  r.innerHTML=`필요 승률 <b>${pf(need)}%</b> · 내 승률 <b>${pf(me)}%</b> (비김은 반만 셈)<br>→ ${ok?'콜이 이득이에요':'길게 보면 다이가 나아요'}`;
+}
+
+/* ---------- sheets ---------- */
+const ov=$('#ov'),sh=$('#sh');
+const open=(html,tall)=>{$('#shc').innerHTML=html;sh.classList.toggle('tall',!!tall);ov.hidden=false};
+const close=()=>{ov.hidden=true;P=null;sjob++};
+const head=(t,sub,btn='닫기')=>`<div class="shh"><div><h2>${t}</h2>${sub?`<p class="mut">${sub}</p>`:''}</div>${btn?`<button class="pill" data-act="close">${btn}</button>`:''}</div>`;
+function openPick(name,slots,single,start){
+  const e=slots.findIndex(s=>getS(s)==null);
+  P={name,slots,single,i:start!=null?start:Math.max(0,e)};drawPick();
+}
+function drawPick(){
+  const u=new Set(used()),cur=getS(P.slots[P.i]);
+  const prev=P.single||P.slots.length<2?'':`<div class="prev">${P.slots.map((s,j)=>{const c=getS(s);return `<button class="ps${j===P.i?' on':''}" data-act="ps" data-j="${j}" aria-label="${j+1}번째">${c==null?'?':mini(c)}</button>`}).join('')}</div>`;
+  const veil=hiding()&&P.slots[P.i].k!=='hole'?new Set(S.hole):null;
+  let g='';for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s,mine=veil&&veil.has(c),dis=u.has(c)&&c!==cur&&!mine;g+=`<button class="s${s}" data-act="card" data-c="${c}"${dis?' disabled':''}${mine?' data-mine="1"':''} aria-label="${RK[r]} ${SUN[s]}">${RK[r]}<i>${SU[s]}</i></button>`}
+  open(`<div class="shh"><div><h2>${P.name}</h2><p class="mut">${P.single?'다른 카드를 고르면 바뀌어요':`${P.slots.length}장 중 ${P.i+1}번째`}</p></div>${prev}<button class="pill" data-act="close">완료</button></div><div class="pk">${g}</div>${P.single&&cur!=null?'<button class="wide" data-act="clear">이 카드 빼기</button>':''}`);
+}
+function pick(c){
+  const s=P.slots[P.i];
+  mut(()=>{setS(s,c);if(s.k==='hole'&&S.hole.every(x=>x!=null))S.hide=true});
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+  if(P.single)return close();
+  let j=P.slots.findIndex((x,i)=>i>P.i&&getS(x)==null);if(j<0)j=P.slots.findIndex(x=>getS(x)==null);
+  if(j<0)return close();
+  P.i=j;drawPick();
+}
+function seatSheet(i){
+  const f=!!S.folds[i];
+  open(head(`상대 ${i}`,f?'다이한 사람이에요':'남아 있는 사람이에요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">깐 패 입력 · 수정</button><button data-act="revive" data-seat="${i}">다시 살리기</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이</button><button data-act="foldshow" data-seat="${i}">패 까고 다이</button>`}</div>`);
+}
+const shownG=i=>[0,1].map(j=>({k:'shown',seat:i,i:j}));
+function gamesSheet(){
+  open(head('게임 고르기','지금은 포커부터, 다른 게임도 차례로 붙일 거예요')+`<div class="games"><button class="gm on" data-act="close"><b>텍사스 홀덤</b><span>내 패 2장 + 공용 카드 5장 · 사용 중</span></button><div class="gm off"><b>섯다</b><span>준비 중</span></div><div class="gm off"><b>고스톱</b><span>준비 중</span></div><div class="gm off"><b>세븐 포커</b><span>준비 중</span></div></div>`);
+}
+
+/* ---------- guide ---------- */
+const RINFO=[['로열 스트레이트 플러시','같은 무늬 10·J·Q·K·A. 가장 센 패','As Ks Qs Js 10s','0.003%'],['스트레이트 플러시','같은 무늬로 숫자 5장이 이어짐','9h 8h 7h 6h 5h','0.03%'],['포카드','같은 숫자 4장','Qs Qh Qd Qc 5d','0.17%'],['풀하우스','트리플 + 원페어','Ks Kh Kd 7c 7s','2.6%'],['플러시','같은 무늬 5장','Ad Jd 8d 6d 2d','3.0%'],['스트레이트','숫자 5장이 이어짐 (무늬 상관없음)','10c 9d 8s 7h 6c','4.6%'],['트리플','같은 숫자 3장','8s 8h 8c Kd 3s','4.8%'],['투페어','페어가 두 개','Jh Jc 4s 4d Ac','23.5%'],['원페어','같은 숫자 2장','10h 10s Kc 6d 3h','43.8%'],['하이카드','아무 족보도 없음. 높은 카드부터 비교','Ah Qc 9s 5d 3c','17.4%']];
+const WORDS=[['프리플랍','공용 카드가 깔리기 전, 내 패 2장만 본 상태'],['플랍 · 턴 · 리버','처음 깔리는 공용 카드 3장 · 4번째 카드 · 5번째(마지막) 카드'],['아웃츠 (Outs)','떴을 때 내 패를 이기는 패로 만들어 주는 남은 카드'],['2·4 법칙','아웃츠 × 2 ≈ 다음 한 장에 맞을 확률(%). 플랍에서 × 4 ≈ 리버까지 맞을 확률'],['수딧 / 오프수트','내 패 두 장이 같은 무늬 / 다른 무늬'],['키커','같은 족보끼리 붙었을 때 승부를 가르는 나머지 카드'],['드로우','한두 장만 더 오면 완성되는 패. 플러시 드로우, 스트레이트 드로우'],['양방 · 거트샷','양쪽 끝 어느 숫자가 와도 되는 스트레이트 드로우(8장) · 가운데 한 숫자만 되는 드로우(4장)'],['넛츠','지금 보드에서 나올 수 있는 가장 센 패'],['팟 오즈','콜 금액 ÷ (팟 + 콜 금액). 내 승률이 이보다 높으면 길게 봐서 콜이 이득'],['마운틴 · 백스트레이트','A-K-Q-J-10 스트레이트 · A-2-3-4-5 스트레이트'],['다이 (폴드)','패를 버리고 이번 판에서 빠지는 것']];
+function guide(tab){
+  sjob++;
+  const tabs=[['rank','족보'],['start','스타팅 핸드'],['word','용어']].map(([k,t])=>`<button class="${k===tab?'on':''}" data-act="tab" data-tab="${k}">${t}</button>`).join('');
+  let body='';
+  if(tab==='rank')body=RINFO.map(([n,d,cs,p])=>`<div class="rr"><h3>${n}</h3><span class="pc">${p}</span><p>${d}</p><div class="chips">${cs.split(' ').map(t=>mini(C(t))).join('')}</div></div>`).join('')+`<ul class="rules"><li>내 패 2장 + 공용 5장, 7장 중 가장 좋은 5장으로 겨뤄요</li><li>같은 족보면 높은 숫자, 그다음 키커 순으로 비교해요</li><li>홀덤은 무늬에 순위가 없어요. 완전히 같으면 팟을 나눠요</li><li>A는 가장 높지만 A-2-3-4-5에서는 1로 쓰여요</li><li>오른쪽 숫자는 7장 중에 그 족보가 나올 확률이에요</li></ul>`;
+  else if(tab==='word')body=`<dl class="gl">${WORDS.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+  else{const opp=Math.max(1,S.n-1);let cells='';
+    for(let i=0;i<13;i++)for(let j=0;j<13;j++){const a=12-i,b=12-j,hi=Math.max(a,b),lo=Math.min(a,b);cells+=`<button id="sg${i}_${j}" data-act="sc" data-i="${i}" data-j="${j}" aria-label="${RT[hi]}${RT[lo]}${i===j?'':i<j?' 수딧':' 오프수트'}">${RT[hi]}${RT[lo]}</button>`}
+    body=`<p class="mut" style="margin:0">인원 ${S.n}명(상대 ${opp}명)이 끝까지 갔을 때 처음 두 장으로 이길 확률이에요. 오른쪽 위는 같은 무늬, 왼쪽 아래는 다른 무늬, 대각선은 페어. T는 10이에요.</p><div class="sg" id="sg">${cells}</div><p class="sinfo" id="sinfo">칸을 누르면 숫자를 볼 수 있어요. 금색일수록 좋은 패예요</p>`}
+  open(head('포커 도우미','')+`<div class="tabs">${tabs}</div><div class="gb">${body}</div>`,true);
+  if(tab==='start')startTable();
+}
+const SC={};
+function startTable(){
+  const id=++sjob,opp=Math.max(1,S.n-1),key=opp,res=SC[key]||(SC[key]={}),base=1/(opp+1);
+  const mineK=S.hole.every(c=>c!=null)&&!hiding()?(()=>{const a=S.hole[0]>>2,b=S.hole[1]>>2,su=(S.hole[0]&3)===(S.hole[1]&3);const hi=Math.max(a,b),lo=Math.min(a,b);return hi===lo?`${12-hi}_${12-hi}`:su?`${12-hi}_${12-lo}`:`${12-lo}_${12-hi}`})():'';
+  const paintC=(i,j)=>{const r=res[i+'_'+j],el=document.getElementById(`sg${i}_${j}`);if(!r||!el)return;const t=Math.max(0,Math.min(1,(Math.log2(r.e/base)+.8)/2.4));el.style.background=`color-mix(in oklab,#ffcf4a ${Math.round(t*100)}%,#0d3a28)`;el.classList.toggle('dk',t>.55);el.classList.toggle('me',mineK===i+'_'+j)};
+  const todo=[];for(let i=0;i<13;i++)for(let j=0;j<13;j++){if(res[i+'_'+j])paintC(i,j);else todo.push([i,j])}
+  if(mineK){const[i,j]=mineK.split('_');const el=document.getElementById(`sg${i}_${j}`);el&&el.classList.add('me')}
+  const iters=opp<=2?900:500;
+  const step=()=>{if(id!==sjob)return;const ts=performance.now();
+    while(todo.length&&performance.now()-ts<14){const[i,j]=todo.shift(),a=12-i,b=12-j,hi=Math.max(a,b),lo=Math.min(a,b);
+      const hole=i===j?[hi*4,hi*4+1]:i<j?[hi*4,lo*4]:[hi*4,lo*4+1],deck=[];for(let c=0;c<52;c++)if(c!==hole[0]&&c!==hole[1])deck.push(c);
+      const g=grp(-1,[],deck,hole);for(let k=0;k<iters;k++)sim(g,hole,opp);
+      res[i+'_'+j]={w:g.w/g.n,t:g.t/g.n,e:(g.w+g.t/2)/g.n};paintC(i,j)}
+    if(todo.length)setTimeout(step,0)};
+  step();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target===ov)return close();
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,seat=+b.dataset.seat;
+  if(a==='card'){if(b.dataset.mine){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}return pick(+b.dataset.c)}
+  if(a==='eye'){S.hide=!S.hide;applyHide();return save()}
+  if(a==='ps'){P.i=+b.dataset.j;return drawPick()}
+  if(a==='close')return close();
+  if(a==='clear'){const s=P.slots[P.i];close();return mut(()=>setS(s,null))}
+  if(a==='slot'){const k=b.dataset.k,i=+b.dataset.i,c=k==='hole'?S.hole[i]:S.board[i];
+    if(k==='hole'&&c!=null&&hiding())return;
+    if(c!=null)return openPick(`${k==='hole'?'내 패':i<3?'플랍':i===3?'턴':'리버'} 바꾸기`,[{k,i}],true);
+    const g=k==='hole'?holeG:streetG(i);return openPick(g.name,g.slots,false,g.slots.findIndex(s=>s.i===i))}
+  if(a==='go'){const g=nextG();if(g)return openPick(g.name,g.slots,false);return mut(()=>{S=blank(S.n)})}
+  if(a==='undo'){if(hist.length){S=JSON.parse(hist.pop());render()}return}
+  if(a==='reset')return mut(()=>{S=blank(S.n)});
+  if(a==='minus'||a==='plus')return mut(()=>{S.n=Math.max(2,Math.min(10,S.n+(a==='plus'?1:-1)));for(const k of Object.keys(S.folds))if(+k>=S.n)delete S.folds[k];for(const k of Object.keys(S.shown))if(+k>=S.n)delete S.shown[k]});
+  if(a==='seat')return seatSheet(seat);
+  if(a==='fold'){close();return mut(()=>{S.folds[seat]=true})}
+  if(a==='foldshow'){mut(()=>{S.folds[seat]=true});return openPick(`상대 ${seat} · 깐 패`,shownG(seat),false)}
+  if(a==='showpick')return openPick(`상대 ${seat} · 깐 패`,shownG(seat),false);
+  if(a==='revive'){close();return mut(()=>{delete S.folds[seat];delete S.shown[seat]})}
+  if(a==='games')return gamesSheet();
+  if(a==='guide')return guide('rank');
+  if(a==='tab')return guide(b.dataset.tab);
+  if(a==='sc'){const i=+b.dataset.i,j=+b.dataset.j,r=SC[Math.max(1,S.n-1)]?.[i+'_'+j];if(!r)return;
+    $('#sinfo').innerHTML=`<b>${b.textContent} ${i===j?'페어':i<j?'수딧':'오프수트'}</b> · 이김 ${pf(r.w*100)}% · 비김 ${pf(r.t*100)}% <span class="mut">(아무 패나 고르게 받았을 때 평균 ${pf(100/(Math.max(1,S.n-1)+1))}%)</span>`}
+});
+$('#mine').addEventListener('pointerdown',()=>{if(hiding())document.body.classList.add('peek')});
+for(const t of ['pointerup','pointercancel','blur'])window.addEventListener(t,()=>document.body.classList.remove('peek'));
+$('#mine').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+$('#pot').addEventListener('input',potUpdate);$('#call').addEventListener('input',potUpdate);
+
+/* ---------- boot ---------- */
+function start(d){
+  let s=null;try{s=valid(d&&d.S)}catch(e){}
+  if(!s){try{s=valid(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
+  S=s||sample();render();
+}
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+try{if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# main에 올라갈 때마다 계산 엔진 검사 (족보 판정 · 승률이 틀리면 메일로 알려 줘요)
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 족보 판정 · 승률 검사
+        run: node scripts/check.mjs
