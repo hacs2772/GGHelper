@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GGHelper</title>
-<meta name="claude:search" content="GGHelper is a phone-friendly Texas Hold'em odds helper for home poker games. Tap in your two hole cards and each community card, mark players who fold and any cards they show, and it shows live win, tie and lose chances, a 52-card heat grid of the next card, outs and final hand chances. It looks like a green felt poker table with white four-colour cards and chip-style player buttons, plus a Korean hand-rankings guide, starting hand chart and glossary.">
+<meta name="claude:search" content="GGHelper is a phone-friendly Texas Hold'em odds helper for home poker games. It opens by asking how many players are at the table, then you tap in your two hole cards (hidden right away, hold to peek) and each community card, mark folds and any cards you saw, and it shows live win, tie and lose chances, a 52-card heat grid of the next card and outs. Green felt look with white four-colour cards, chip-style player buttons, and a Korean hand-rankings guide, starting hand chart and glossary.">
 <meta name="theme-color" content="#0a3524">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -80,7 +80,23 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,
 .blab{margin-top:6px;font-size:13px;color:var(--mute);text-align:center;font-weight:650}
 .dead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
 .dead:empty{display:none}
-.dg{display:inline-flex;gap:4px;align-items:center;font-weight:650}
+.dg{display:inline-flex;gap:4px;align-items:center;font-weight:650;background:none;border:0;padding:4px 0;font-size:14px}
+.dg.live{color:var(--gold)}
+.addseen{height:32px;padding:0 12px;border-radius:16px;border:1px dashed rgba(255,255,255,.4);background:none;font-size:14px;font-weight:650}
+.chip.kn{outline:3px solid var(--gold);outline-offset:1px}
+.launch{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto}
+.launch[hidden]{display:none}
+.lin{max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-height:100%;display:flex;flex-direction:column}
+.ltop{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+.gtab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 28px}
+.gtab span{height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:18px;border:1px solid var(--line);font-size:14px;font-weight:650;color:var(--mute)}
+.gtab .on{background:var(--ink);color:#0a3524;border-color:var(--ink)}
+.launch h1{font-size:clamp(34px,10vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 14px}
+.nums button{height:clamp(74px,20vw,92px);border-radius:20px;border:1px solid var(--line);background:var(--panel2);font-size:36px;font-weight:850;font-variant-numeric:tabular-nums}
+.nums button.on{background:var(--gold);color:#1d1600;border:0}
+.nums button:active{transform:scale(.96)}
+.resume{margin-top:auto}
 .mc{display:inline-block;background:#fff;border-radius:5px;padding:1px 5px;font-weight:800;font-size:14px;line-height:1.35;white-space:nowrap}
 .note{margin:10px 2px 0;font-size:14px;color:var(--gold)}
 .card{background:var(--panel);border-radius:20px;padding:16px;border:1px solid var(--line)}
@@ -114,13 +130,6 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nextc,
 .drow em{font-style:normal;font-size:13px;color:#1d1600;background:var(--gold);border-radius:6px;padding:0 5px;margin-left:4px}
 .meter{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--gold);border-radius:5px}
-summary{font-weight:750;font-size:17px;cursor:pointer;list-style-position:inside}
-summary span{font-weight:500;font-size:14px}
-.potf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px}
-.potf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.potf input{font:inherit;font-size:16px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;width:100%}
-#potr{margin:0;font-size:15px}
-#potr.good b{color:var(--win)}#potr.bad b{color:var(--lose)}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(4,28,18,.94);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .dock div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;max-width:680px;margin:0 auto}
 .dock button{height:54px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-weight:700;white-space:nowrap}
@@ -165,28 +174,32 @@ summary span{font-weight:500;font-size:14px}
 .gl{margin:0;display:grid;gap:10px}
 .gl dt{font-weight:800}
 .gl dd{margin:0;color:var(--mute);font-size:15px}
-.games{display:grid;gap:8px}
-.gm{display:grid;text-align:left;gap:2px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2)}
-.gm span{font-size:14px;color:var(--mute)}
-.gm.on{border:2px solid var(--gold)}
-.gm.off{opacity:.55}
 @media(max-width:380px){.pill{padding:0 11px}.chip{width:40px;height:40px}.felt{padding:14px 12px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<section class="launch" id="launch" hidden aria-label="인원 고르기">
+  <div class="lin">
+    <div class="ltop"><div class="logo"><b>GG</b>Helper</div><button class="pill" data-act="guide">족보</button></div>
+    <div class="gtab"><span class="on">텍사스 홀덤</span><span>섯다 (곧)</span><span>고스톱 (곧)</span></div>
+    <h1>몇 명이서 쳐요?</h1>
+    <p class="mut" style="margin:0" id="lsub">나까지 포함해서 골라요. 누르면 바로 시작해요</p>
+    <div class="nums" id="nums"></div>
+    <button class="wide resume" id="resume" data-act="resume" hidden>하던 판 이어서 보기</button>
+  </div>
+</section>
 <header class="top">
   <div class="logo"><b>GG</b>Helper</div>
-  <button class="pill" data-act="games" aria-label="게임 고르기">텍사스 홀덤 ▾</button>
+  <button class="pill" data-act="launch" id="npill" aria-label="인원 다시 고르기">6명</button>
   <button class="pill" data-act="guide">족보</button>
 </header>
 <main class="app">
   <section class="felt" aria-label="테이블">
     <div class="seatbar">
       <div class="seats" id="seats"></div>
-      <div class="step"><button data-act="minus" aria-label="인원 줄이기">−</button><span><small>인원</small><b id="cnt">6</b></span><button data-act="plus" aria-label="인원 늘리기">+</button></div>
     </div>
-    <p class="hint"><span id="left"></span><span class="mut"> · 칩을 누르면 다이</span></p>
+    <p class="hint"><span id="left"></span><span class="mut"> · 칩을 누르면 다이 · 보인 카드</span></p>
     <div class="hero">
       <div class="minew"><div class="mine" id="mine"></div><button class="eye" id="eye" data-act="eye" hidden>가리기</button></div>
       <div class="odds"><span class="lab">이길 확률</span><div id="pct">–</div><span class="lab" id="sub"></span></div>
@@ -199,7 +212,7 @@ summary span{font-weight:500;font-size:14px}
   <section class="info">
     <div class="card" id="empty" hidden>
       <h3>패를 받으면 아래 다음을 눌러요</h3>
-      <p class="mut" style="margin:0">내 패 두 장을 넣으면 바로 가려지고, 승률만 보여요. 다이한 사람은 칩을 누르면 돼요.</p>
+      <p class="mut" style="margin:0">내 패 두 장을 넣으면 바로 가려지고 승률만 보여요. 다이하거나 카드가 보인 사람은 칩을 눌러요.</p>
     </div>
     <div class="card" id="now" hidden>
       <div class="made"><span class="lab">지금 내 패</span><p class="hidn mut">가려 뒀어요 · 카드를 꾹 누르면 잠깐 보여요</p><h2 id="made"></h2><p id="madeN" class="mut"></p></div>
@@ -216,14 +229,6 @@ summary span{font-weight:500;font-size:14px}
       <h3>리버까지 갔을 때 내 최종 족보</h3>
       <div id="dist"></div>
     </div>
-    <details class="card" id="potc">
-      <summary>콜 해도 될까? <span class="mut">팟 오즈</span></summary>
-      <div class="potf">
-        <label for="pot">팟 (상대 베팅 포함)<input id="pot" type="number" inputmode="decimal" min="0" placeholder="예: 3000"></label>
-        <label for="call">내가 낼 콜 금액<input id="call" type="number" inputmode="decimal" min="0" placeholder="예: 1000"></label>
-      </div>
-      <p id="potr" class="mut">두 칸을 채우면 알려 줄게요</p>
-    </details>
   </section>
 </main>
 <nav class="dock"><div><button id="undo" data-act="undo">되돌리기</button><button class="go" id="go" data-act="go">다음</button><button data-act="reset">새 판</button></div></nav>
@@ -240,16 +245,17 @@ const pf=x=>x>0&&x<1||x>=99.5&&x<100?x.toFixed(1):String(Math.round(x));
 
 /* ---------- state ---------- */
 const KEY='gghelper.v1';
-let S,hist=[],job=0,eqNow=null,P=null,sjob=0;
-const blank=n=>({n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},sample:false,hide:false});
-const sample=()=>({n:6,hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},sample:true});
-const valid=s=>s&&Number.isInteger(s.n)&&s.n>=2&&s.n<=10&&Array.isArray(s.hole)&&s.hole.length===2&&Array.isArray(s.board)&&s.board.length===5&&s.folds&&typeof s.folds==='object'&&s.shown&&typeof s.shown==='object'?s:null;
+let S,hist=[],job=0,P=null,sjob=0;
+const blank=n=>({n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},seen:[],sample:false,hide:false});
+const sample=()=>({n:6,hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},seen:[],sample:true});
+const valid=s=>{if(s&&typeof s==='object'&&!Array.isArray(s.seen))s.seen=[];return vOk(s)};
+const vOk=s=>s&&Number.isInteger(s.n)&&s.n>=2&&s.n<=10&&Array.isArray(s.hole)&&s.hole.length===2&&Array.isArray(s.board)&&s.board.length===5&&s.folds&&typeof s.folds==='object'&&s.shown&&typeof s.shown==='object'?s:null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const shownCards=()=>{const a=[];for(const k in S.shown)for(const c of S.shown[k]||[])if(c!=null)a.push(c);return a};
-const used=()=>[...S.hole,...S.board,...shownCards()].filter(c=>c!=null);
+const used=()=>[...S.hole,...S.board,...shownCards(),...S.seen].filter(c=>c!=null);
 const oppsLeft=()=>{let n=0;for(let i=1;i<S.n;i++)if(!S.folds[i])n++;return n};
-const getS=s=>s.k==='hole'?S.hole[s.i]:s.k==='board'?S.board[s.i]:((S.shown[s.seat]||[])[s.i]??null);
-const setS=(s,c)=>{if(s.k==='hole')S.hole[s.i]=c;else if(s.k==='board')S.board[s.i]=c;else (S.shown[s.seat]||(S.shown[s.seat]=[null,null]))[s.i]=c};
+const getS=s=>s.k==='hole'?S.hole[s.i]:s.k==='board'?S.board[s.i]:s.k==='seen'?(S.seen[s.i]??null):((S.shown[s.seat]||[])[s.i]??null);
+const setS=(s,c)=>{if(s.k==='hole')S.hole[s.i]=c;else if(s.k==='board')S.board[s.i]=c;else if(s.k==='seen'){if(c==null)S.seen.splice(s.i,1);else S.seen[s.i]=c}else (S.shown[s.seat]||(S.shown[s.seat]=[null,null]))[s.i]=c};
 function mut(f){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();f();S.sample=false;render()}
 const holeG={name:'내 패',slots:[{k:'hole',i:0},{k:'hole',i:1}]};
 const streetG=i=>i<3?{name:'플랍',slots:[0,1,2].map(i=>({k:'board',i}))}:{name:i===3?'턴':'리버',slots:[{k:'board',i}]};
@@ -264,13 +270,16 @@ function nextG(){
 /* ---------- table ---------- */
 function render(){
   let h='<span class="chip me" aria-label="나">나</span>';
-  for(let i=1;i<S.n;i++){const f=!!S.folds[i];h+=`<button class="chip c${i%5}${f?' out':''}" data-act="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':''}">${i}</button>`}
+  const known=i=>(S.shown[i]||[]).filter(c=>c!=null);
+  for(let i=1;i<S.n;i++){const f=!!S.folds[i],kn=!f&&known(i).length;h+=`<button class="chip c${i%5}${f?' out':''}${kn?' kn':''}" data-act="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':kn?', 카드 보임':''}">${i}</button>`}
   $('#seats').innerHTML=h;
-  $('#cnt').textContent=S.n;
+  $('#npill').textContent=`${S.n}명`;
   const left=oppsLeft(),fo=S.n-1-left;
   $('#left').textContent=`남은 상대 ${left}명`+(fo?` · 다이 ${fo}명`:'');
-  const dd=Object.keys(S.shown).filter(k=>(S.shown[k]||[]).some(c=>c!=null)).map(k=>`<span class="dg">상대 ${k} ${S.shown[k].filter(c=>c!=null).map(mini).join('')}</span>`);
-  $('#dead').innerHTML=dd.length?`<span class="mut">깐 패 (덱에서 뺌)</span>${dd.join('')}`:'';
+  const dd=[];
+  for(let i=1;i<S.n;i++){const a=known(i);if(a.length)dd.push(`<button class="dg${S.folds[i]?'':' live'}" data-act="seat" data-seat="${i}">상대 ${i} ${S.folds[i]?'버린 패':'손에'} ${a.map(mini).join('')}</button>`)}
+  S.seen.forEach((c,j)=>dd.push(`<button class="dg" data-act="seenedit" data-j="${j}">흘린 카드 ${mini(c)}</button>`));
+  $('#dead').innerHTML=`<span class="mut">보인 카드</span>${dd.join('')}<button class="addseen" data-act="seenadd">+ 흘린 카드</button>`;
   const g=nextG(),nx=g&&g.slots.find(s=>getS(s)==null);
   const slot=(c,k,i,lab)=>{const on=nx&&nx.k===k&&nx.i===i;return c==null?`<button class="slot empty${on?' nx':''}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} 입력">${lab}</button>`:k==='hole'?`<button class="slot hole s${c&3}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="내 패, 꾹 누르면 보기"><span class="f">${face(c)}</span><span class="bk">GG</span></button>`:`<button class="slot s${c&3}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} ${RK[c>>2]} ${SUN[c&3]}, 눌러서 바꾸기">${face(c)}</button>`};
   $('#mine').innerHTML=S.hole.map((c,i)=>slot(c,'hole',i,'내 패')).join('');
@@ -309,10 +318,11 @@ function analyze(){
   const id=++job,hole=S.hole,b=S.board.filter(c=>c!=null),k=b.length;
   const ready=hole.every(c=>c!=null);
   vis('#empty',!ready);vis('#now',ready);
-  if(!ready){eqNow=null;$('#pct').innerHTML='<span class="mut">?</span><small>%</small>';$('#sub').textContent='내 패를 넣어 주세요';vis('#nextc',0);vis('#distc',0);potUpdate();return}
+  if(!ready){$('#pct').innerHTML='<span class="mut">?</span><small>%</small>';$('#sub').textContent='내 패를 넣어 주세요';vis('#nextc',0);vis('#distc',0);return}
   const m=madeText(hole,b);$('#made').textContent=m.t;$('#madeN').textContent=m.d;
   const opp=oppsLeft();
-  if(!opp){eqNow=1;$('#pct').innerHTML='100<small>%</small>';$('#sub').textContent='상대가 모두 다이했어요';$('#madeN').textContent='이번 판은 내 거예요';bar(100,0,0);vis('#nextc',0);vis('#distc',0);potUpdate();return}
+  if(!opp){$('#pct').innerHTML='100<small>%</small>';$('#sub').textContent='상대가 모두 다이했어요';$('#madeN').textContent='이번 판은 내 거예요';bar(100,0,0);vis('#nextc',0);vis('#distc',0);return}
+  const fix=[];for(let i=1;i<S.n;i++)if(!S.folds[i]){const a=(S.shown[i]||[]).filter(c=>c!=null);if(a.length)fix.push([a[0],a[1]??-1])}
   const u=new Set(used()),deck=[];for(let c=0;c<52;c++)if(!u.has(c))deck.push(c);
   const nx=k===3||k===4,G=nx?deck.map(c=>grp(c,[...b,c],deck,hole)):[grp(-1,b,deck,hole)];
   const goal=nx?(k===3?900:1400):40000,per=nx?6:250,t0=performance.now();let last=0;
@@ -321,26 +331,25 @@ function analyze(){
   const step=()=>{
     if(id!==job)return;
     const ts=performance.now();
-    while(performance.now()-ts<14&&G[0].n<goal)for(const g of G)for(let r=0;r<per;r++)sim(g,hole,opp);
+    while(performance.now()-ts<14&&G[0].n<goal)for(const g of G)for(let r=0;r<per;r++)sim(g,hole,opp,fix);
     const now=performance.now(),done=G[0].n>=goal||now-t0>2200;
-    if(done||now-last>160){last=now;paint(G,nx,done,opp,k,m.cat,deck.length)}
+    if(done||now-last>160){last=now;paint(G,nx,done,opp,k,m.cat,deck.length,fix.length)}
     if(!done)setTimeout(step,0);
   };
   step();
 }
 function bar(W,T,L){$('#bw').style.width=W+'%';$('#bt').style.width=T+'%';$('#bl').style.width=L+'%';
   $('#leg').innerHTML=`<span class="w">이김 <b>${pf(W)}%</b></span><span>비김 <b>${pf(T)}%</b></span><span class="l">짐 <b>${pf(L)}%</b></span>`}
-function paint(G,nx,done,opp,k,cur,left){
+function paint(G,nx,done,opp,k,cur,left,nk){
   let w=0,t=0,n=0;const cat=new Float64Array(9);
   for(const g of G){if(!g.n)continue;n++;w+=g.w/g.n;t+=g.t/g.n;for(let i=0;i<9;i++)cat[i]+=g.cat[i]/g.n}
   if(!n)return;w/=n;t/=n;
-  const W=w*100,T=t*100,L=Math.max(0,100-W-T);eqNow=w+t/2;
+  const W=w*100,T=t*100,L=Math.max(0,100-W-T);
   $('#pct').innerHTML=pf(W)+'<small>%</small>';
-  $('#sub').textContent=`상대 ${opp}명 기준`+(done?'':' · 계산 중');
+  $('#sub').textContent=(nk?`상대 ${opp}명 · 보인 카드 반영`:`상대 ${opp}명 기준`)+(done?'':' · 계산 중');
   bar(W,T,L);
   if(k<5){let h='';for(let i=8;i>=0;i--){const p=cat[i]/n*100;if(p<.05&&i!==cur)continue;h+=`<div class="drow"><span>${CAT[i]}${i===cur?'<em>지금</em>':''}</span><div class="meter"><i style="width:${Math.min(100,p).toFixed(1)}%"></i></div><b>${p<.1?'&lt;0.1':pf(p)}%</b></div>`}$('#dist').innerHTML=h}
   if(nx)heat(G,done,left,cur);
-  potUpdate();
 }
 function heat(G,done,left,cur){
   const M=new Map(),vals=[];
@@ -362,14 +371,6 @@ function heat(G,done,left,cur){
   for(const c of Object.keys(by).sort((a,b)=>b-a)){const a=by[c];h2+=`<div class="og"><div class="ogh">${+c===cur?'지금 족보 그대로 · 상대에게 불리':CAT[c]+' 완성'}<span>${a.length}장 · 약 ${avg(a)}%</span></div><div class="chips">${a.sort((x,y)=>(x.c&3)-(y.c&3)||y.c-x.c).map(x=>mini(x.c)).join('')}</div></div>`}
   if(bad.length)h2+=`<div class="og bad"><div class="ogh">조심할 카드<span>${bad.length}장 · 약 ${avg(bad)}%</span></div><div class="chips">${bad.sort((x,y)=>(x.c&3)-(y.c&3)||y.c-x.c).map(x=>mini(x.c)).join('')}</div></div>`;
   $('#outs').innerHTML=h2;
-}
-function potUpdate(){
-  const p=parseFloat($('#pot').value),c=parseFloat($('#call').value),r=$('#potr');
-  if(!(p>=0&&c>0)){r.className='mut';r.textContent='두 칸을 채우면 알려 줄게요';return}
-  const need=c/(p+c)*100;
-  if(eqNow==null){r.className='';r.innerHTML=`필요 승률 <b>${pf(need)}%</b> · 내 패를 넣으면 비교해 줄게요`;return}
-  const me=eqNow*100,ok=me>=need;r.className=ok?'good':'bad';
-  r.innerHTML=`필요 승률 <b>${pf(need)}%</b> · 내 승률 <b>${pf(me)}%</b> (비김은 반만 셈)<br>→ ${ok?'콜이 이득이에요':'길게 보면 다이가 나아요'}`;
 }
 
 /* ---------- sheets ---------- */
@@ -399,16 +400,24 @@ function pick(c){
 }
 function seatSheet(i){
   const f=!!S.folds[i];
-  open(head(`상대 ${i}`,f?'다이한 사람이에요':'남아 있는 사람이에요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">깐 패 입력 · 수정</button><button data-act="revive" data-seat="${i}">다시 살리기</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이</button><button data-act="foldshow" data-seat="${i}">패 까고 다이</button>`}</div>`);
+  const kn=(S.shown[i]||[]).some(c=>c!=null);
+  open(head(`상대 ${i}`,f?'다이한 사람이에요. 깐 패는 덱에서 빼고 계산해요':'남아 있는 사람이에요. 보인 카드는 이 사람 패로 계산해요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">깐 패 입력 · 수정</button><button data-act="revive" data-seat="${i}">다시 살리기</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이</button><button data-act="foldshow" data-seat="${i}">패 까고 다이</button><button data-act="livepick" data-seat="${i}">${kn?'보인 카드 수정':'카드가 보였어요'}</button>${kn?`<button data-act="liveclear" data-seat="${i}">보인 카드 지우기</button>`:''}`}</div>`);
 }
 const shownG=i=>[0,1].map(j=>({k:'shown',seat:i,i:j}));
-function gamesSheet(){
-  open(head('게임 고르기','지금은 포커부터, 다른 게임도 차례로 붙일 거예요')+`<div class="games"><button class="gm on" data-act="close"><b>텍사스 홀덤</b><span>내 패 2장 + 공용 카드 5장 · 사용 중</span></button><div class="gm off"><b>섯다</b><span>준비 중</span></div><div class="gm off"><b>고스톱</b><span>준비 중</span></div><div class="gm off"><b>세븐 포커</b><span>준비 중</span></div></div>`);
+
+/* ---------- launch: 몇 명이서 쳐요? ---------- */
+function showLaunch(){
+  let h='';for(let n=2;n<=10;n++)h+=`<button class="${n===S.n?'on':''}" data-act="n" data-n="${n}" aria-label="${n}명">${n}</button>`;
+  $('#nums').innerHTML=h;
+  $('#lsub').textContent=`나까지 포함해서 골라요. 지난번에는 ${S.n}명이었어요`;
+  const going=!S.sample&&[...S.hole,...S.board].some(c=>c!=null);
+  const r=$('#resume');r.hidden=!(going||S.sample);r.textContent=S.sample?'예시 판 둘러보기':'하던 판 이어서 보기';
+  close();$('#launch').hidden=false;
 }
 
 /* ---------- guide ---------- */
 const RINFO=[['로열 스트레이트 플러시','같은 무늬 10·J·Q·K·A. 가장 센 패','As Ks Qs Js 10s','0.003%'],['스트레이트 플러시','같은 무늬로 숫자 5장이 이어짐','9h 8h 7h 6h 5h','0.03%'],['포카드','같은 숫자 4장','Qs Qh Qd Qc 5d','0.17%'],['풀하우스','트리플 + 원페어','Ks Kh Kd 7c 7s','2.6%'],['플러시','같은 무늬 5장','Ad Jd 8d 6d 2d','3.0%'],['스트레이트','숫자 5장이 이어짐 (무늬 상관없음)','10c 9d 8s 7h 6c','4.6%'],['트리플','같은 숫자 3장','8s 8h 8c Kd 3s','4.8%'],['투페어','페어가 두 개','Jh Jc 4s 4d Ac','23.5%'],['원페어','같은 숫자 2장','10h 10s Kc 6d 3h','43.8%'],['하이카드','아무 족보도 없음. 높은 카드부터 비교','Ah Qc 9s 5d 3c','17.4%']];
-const WORDS=[['프리플랍','공용 카드가 깔리기 전, 내 패 2장만 본 상태'],['플랍 · 턴 · 리버','처음 깔리는 공용 카드 3장 · 4번째 카드 · 5번째(마지막) 카드'],['아웃츠 (Outs)','떴을 때 내 패를 이기는 패로 만들어 주는 남은 카드'],['2·4 법칙','아웃츠 × 2 ≈ 다음 한 장에 맞을 확률(%). 플랍에서 × 4 ≈ 리버까지 맞을 확률'],['수딧 / 오프수트','내 패 두 장이 같은 무늬 / 다른 무늬'],['키커','같은 족보끼리 붙었을 때 승부를 가르는 나머지 카드'],['드로우','한두 장만 더 오면 완성되는 패. 플러시 드로우, 스트레이트 드로우'],['양방 · 거트샷','양쪽 끝 어느 숫자가 와도 되는 스트레이트 드로우(8장) · 가운데 한 숫자만 되는 드로우(4장)'],['넛츠','지금 보드에서 나올 수 있는 가장 센 패'],['팟 오즈','콜 금액 ÷ (팟 + 콜 금액). 내 승률이 이보다 높으면 길게 봐서 콜이 이득'],['마운틴 · 백스트레이트','A-K-Q-J-10 스트레이트 · A-2-3-4-5 스트레이트'],['다이 (폴드)','패를 버리고 이번 판에서 빠지는 것']];
+const WORDS=[['프리플랍','공용 카드가 깔리기 전, 내 패 2장만 본 상태'],['플랍 · 턴 · 리버','처음 깔리는 공용 카드 3장 · 4번째 카드 · 5번째(마지막) 카드'],['아웃츠 (Outs)','떴을 때 내 패를 이기는 패로 만들어 주는 남은 카드'],['2·4 법칙','아웃츠 × 2 ≈ 다음 한 장에 맞을 확률(%). 플랍에서 × 4 ≈ 리버까지 맞을 확률'],['수딧 / 오프수트','내 패 두 장이 같은 무늬 / 다른 무늬'],['키커','같은 족보끼리 붙었을 때 승부를 가르는 나머지 카드'],['드로우','한두 장만 더 오면 완성되는 패. 플러시 드로우, 스트레이트 드로우'],['양방 · 거트샷','양쪽 끝 어느 숫자가 와도 되는 스트레이트 드로우(8장) · 가운데 한 숫자만 되는 드로우(4장)'],['넛츠','지금 보드에서 나올 수 있는 가장 센 패'],['마운틴 · 백스트레이트','A-K-Q-J-10 스트레이트 · A-2-3-4-5 스트레이트'],['다이 (폴드)','패를 버리고 이번 판에서 빠지는 것']];
 function guide(tab){
   sjob++;
   const tabs=[['rank','족보'],['start','스타팅 핸드'],['word','용어']].map(([k,t])=>`<button class="${k===tab?'on':''}" data-act="tab" data-tab="${k}">${t}</button>`).join('');
@@ -452,16 +461,21 @@ document.addEventListener('click',e=>{
     if(k==='hole'&&c!=null&&hiding())return;
     if(c!=null)return openPick(`${k==='hole'?'내 패':i<3?'플랍':i===3?'턴':'리버'} 바꾸기`,[{k,i}],true);
     const g=k==='hole'?holeG:streetG(i);return openPick(g.name,g.slots,false,g.slots.findIndex(s=>s.i===i))}
-  if(a==='go'){const g=nextG();if(g)return openPick(g.name,g.slots,false);return mut(()=>{S=blank(S.n)})}
+  if(a==='go'){const g=nextG();if(g)return openPick(g.name,g.slots,false);return showLaunch()}
+  if(a==='n'){const n=+b.dataset.n;$('#launch').hidden=true;window.scrollTo(0,0);return mut(()=>{S=blank(n)})}
+  if(a==='resume'){$('#launch').hidden=true;return}
+  if(a==='launch')return showLaunch();
   if(a==='undo'){if(hist.length){S=JSON.parse(hist.pop());render()}return}
-  if(a==='reset')return mut(()=>{S=blank(S.n)});
-  if(a==='minus'||a==='plus')return mut(()=>{S.n=Math.max(2,Math.min(10,S.n+(a==='plus'?1:-1)));for(const k of Object.keys(S.folds))if(+k>=S.n)delete S.folds[k];for(const k of Object.keys(S.shown))if(+k>=S.n)delete S.shown[k]});
+  if(a==='reset')return showLaunch();
   if(a==='seat')return seatSheet(seat);
   if(a==='fold'){close();return mut(()=>{S.folds[seat]=true})}
   if(a==='foldshow'){mut(()=>{S.folds[seat]=true});return openPick(`상대 ${seat} · 깐 패`,shownG(seat),false)}
   if(a==='showpick')return openPick(`상대 ${seat} · 깐 패`,shownG(seat),false);
-  if(a==='revive'){close();return mut(()=>{delete S.folds[seat];delete S.shown[seat]})}
-  if(a==='games')return gamesSheet();
+  if(a==='revive'){close();return mut(()=>{delete S.folds[seat]})}
+  if(a==='livepick')return openPick(`상대 ${seat} · 보인 카드`,shownG(seat),false);
+  if(a==='liveclear'){close();return mut(()=>{delete S.shown[seat]})}
+  if(a==='seenadd')return openPick('흘린 카드',[{k:'seen',i:S.seen.length}],false);
+  if(a==='seenedit')return openPick('흘린 카드 바꾸기',[{k:'seen',i:+b.dataset.j}],true);
   if(a==='guide')return guide('rank');
   if(a==='tab')return guide(b.dataset.tab);
   if(a==='sc'){const i=+b.dataset.i,j=+b.dataset.j,r=SC[Math.max(1,S.n-1)]?.[i+'_'+j];if(!r)return;
@@ -471,13 +485,12 @@ $('#mine').addEventListener('pointerdown',()=>{if(hiding())document.body.classLi
 for(const t of ['pointerup','pointercancel','blur'])window.addEventListener(t,()=>document.body.classList.remove('peek'));
 $('#mine').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
-$('#pot').addEventListener('input',potUpdate);$('#call').addEventListener('input',potUpdate);
 
 /* ---------- boot ---------- */
 function start(d){
   let s=null;try{s=valid(d&&d.S)}catch(e){}
   if(!s){try{s=valid(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
-  S=s||sample();render();
+  S=s||sample();render();showLaunch();
 }
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch(e){}

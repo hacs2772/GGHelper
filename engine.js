@@ -36,7 +36,8 @@
   let seed=(Date.now()^0x9e3779b9)>>>0||7;
   const rnd=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n};
   const H=new Int32Array(7),O=new Int32Array(7);
-  function sim(g,hole,opp){
+  // fix: 살아 있는 상대 중 카드가 보인 사람들의 패. [[a,b],...] 모르는 칸은 -1. 그 카드는 덱(g.D)에서 이미 빠져 있어야 해요
+  function sim(g,hole,opp,fix){
     const D=g.D,B=g.B,k=B.length;let L=D.length;
     H[0]=hole[0];H[1]=hole[1];
     for(let i=0;i<k;i++)H[2+i]=B[i];
@@ -45,8 +46,9 @@
     for(let i=2;i<7;i++)O[i]=H[i];
     let tie=0;
     for(let p=0;p<opp;p++){
-      let j=rnd(L),c=D[j];D[j]=D[--L];D[L]=c;O[0]=c;
-      j=rnd(L);c=D[j];D[j]=D[--L];D[L]=c;O[1]=c;
+      const f=fix&&fix[p];let j,c;
+      if(f&&f[0]>=0)O[0]=f[0];else{j=rnd(L);c=D[j];D[j]=D[--L];D[L]=c;O[0]=c}
+      if(f&&f[1]>=0)O[1]=f[1];else{j=rnd(L);c=D[j];D[j]=D[--L];D[L]=c;O[1]=c}
       const v=ev(O,7);if(v>me)return;if(v===me)tie=1;
     }
     if(tie)g.t++;else g.w++;

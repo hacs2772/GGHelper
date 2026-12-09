@@ -2,6 +2,7 @@
 // 1) 52장에서 나올 수 있는 5장 조합 2,598,960개를 모두 판정해서 족보별 개수가 정답과 같은지
 // 2) 족보 이름 · 비교(키커 포함)
 // 3) 잘 알려진 승률(AA 대 1명 약 85% 등)과 맞는지
+// 4) 살아 있는 상대의 카드가 보였을 때 그 사람 패로 넣어서 계산하는지
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
@@ -49,6 +50,32 @@ const eq = (hole, opp, n = 80000) => {
 for (const [hole, opp, lo, hi] of [['As Ah', 1, 84.2, 86.2], ['7s 2h', 1, 33.6, 35.6], ['Ks Qs', 1, 62.4, 64.4], ['As Ah', 9, 30, 32.5]]) {
   const v = eq(hole, opp);
   ok(v > lo && v < hi, `${hole} 대 ${opp}명: ${v.toFixed(1)}% (${lo}~${hi}%)`);
+}
+
+console.log('4) 상대가 보여 준 카드');
+// 내 KK 대 상대 A 한 장이 보임: 보인 카드를 그 사람 패로 넣은 값이,
+// 나머지 한 장을 하나하나 정해서 따로 계산한 평균과 같아야 해요 (둘 다 약 67%)
+{
+  const hc = cards('Ks Kd'), shown = E.C('Ah'), deck = [];
+  for (let c = 0; c < 52; c++) if (!hc.includes(c) && c !== shown) deck.push(c);
+  const g = E.grp(-1, [], deck, hc);
+  for (let i = 0; i < 200000; i++) E.sim(g, hc, 1, [[shown, -1]]);
+  const v = (g.w + g.t / 2) / g.n * 100;
+  let tot = 0;
+  for (const x of deck) {
+    const g1 = E.grp(-1, [], deck.filter(c => c !== x), hc);
+    for (let i = 0; i < 8000; i++) E.sim(g1, hc, 1, [[shown, x]]);
+    tot += (g1.w + g1.t / 2) / g1.n;
+  }
+  const avg = tot / deck.length * 100;
+  ok(Math.abs(v - avg) < 1 && v > 65 && v < 69, `KK 대 A가 보인 상대: ${v.toFixed(1)}% / 따로 계산 ${avg.toFixed(1)}%`);
+  // 두 장 다 보이면: KK 대 AA 약 18%
+  const aa = [E.C('Ah'), E.C('Ac')], d2 = [];
+  for (let c = 0; c < 52; c++) if (!hc.includes(c) && !aa.includes(c)) d2.push(c);
+  const g2 = E.grp(-1, [], d2, hc);
+  for (let i = 0; i < 80000; i++) E.sim(g2, hc, 1, [aa]);
+  const v2 = (g2.w + g2.t / 2) / g2.n * 100;
+  ok(v2 > 17 && v2 < 19.5, `KK 대 AA: ${v2.toFixed(1)}% (17~19.5%)`);
 }
 
 console.log(bad ? `\n${bad}개 틀림` : '\n모두 통과');
