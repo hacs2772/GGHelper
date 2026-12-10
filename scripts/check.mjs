@@ -4,6 +4,7 @@
 // 3) 잘 알려진 승률(AA 대 1명 약 85% 등)과 맞는지
 // 4) 살아 있는 상대의 카드가 보였을 때 그 사람 패로 넣어서 계산하는지
 // 5) 넛츠 6) 섯다 족보 · 특수 패 · 승률 7) 스타팅 핸드 표
+// 8) 화면이 불러오는 파일이 인터넷 없이 쓰기(sw.js) · 서버(Dockerfile) 목록에 다 있는지
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
@@ -125,6 +126,23 @@ console.log('7) 스타팅 핸드 표');
   ok(r2.top > 90, `72o 한 명: 상위 ${r2.top.toFixed(1)}%`);
   ok(r3.top < 4, `AKs 다섯 명: 상위 ${r3.top.toFixed(1)}%`);
   let sum = 0; for (let i = 0; i < 169; i++) sum += ST.weight(i); ok(sum === 1326, `시작 패 조합 수 ${sum}`);
+}
+
+console.log('8) 파일 목록');
+{
+  const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = rd('index.html'), sw = rd('sw.js'), dock = rd('Dockerfile');
+  const files = new Set(['index.html', 'sw.js', 'manifest.webmanifest']);
+  for (const m of html.matchAll(/(?:src|href)="([^"#:?]+\.[a-z0-9]+)"/g)) files.add(m[1]);
+  for (const m of html.matchAll(/url\(([^)"':]+)\)/g)) files.add(m[1]);
+  for (const m of rd('manifest.webmanifest').matchAll(/"src":\s*"([^"]+)"/g)) files.add(m[1].replace(/^\.\//, ''));
+  for (const f of files) {
+    ok(fs.existsSync(new URL('../' + f, import.meta.url)), `${f} 파일이 없어요`);
+    if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js SHELL에 ${f}가 없어요`);
+    const dir = f.includes('/') ? f.split('/')[0] + '/' : null;
+    ok(dir ? dock.includes(`COPY ${dir}`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
+  }
+  ok(!/cdn\.|https:\/\/[^"]*\.(css|js|woff2?)"/.test(html), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
 }
 
 console.log(bad ? `\n${bad}개 틀림` : '\n모두 통과');

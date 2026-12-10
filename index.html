@@ -10,11 +10,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GGHelper">
+<meta name="description" content="카드를 넣으면 바로 나오는 승률. 텍사스 홀덤과 섯다를 칠 때 옆에 두는 도우미">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GGHelper">
+<meta property="og:description" content="카드를 넣으면 바로 나오는 승률. 텍사스 홀덤 · 섯다">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="fonts/gg-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* 글꼴: Pretendard를 앱에 나오는 글자만 남겨 줄인 것 (scripts/build-font.sh, fonts/OFL.txt). 인터넷 없이도 같은 글꼴 */
+@font-face{font-family:"GG Sans";src:url(fonts/gg-sans.woff2) format("woff2");font-weight:45 930;font-display:swap}
 /* VOICE everyday tool at the card table: quick, quiet, readable at a glance in dim light
    IDEA the card table seen from my seat: felt, a padded rail, chips for players, a dealer's tray of cards to tap
    PICTURE my cards and the board in one row, one huge win percentage, the card keypad always under the thumb
@@ -24,7 +34,7 @@
 :root{color-scheme:dark;--bg:#0a3524;--felt:#0f6142;--felt2:#0a4630;--panel:#072a1c;--panel2:#0d3a28;--ink:#f2f7f3;--mute:#a6c6b4;--line:rgba(255,255,255,.13);--gold:#ffcf4a;--win:#5ee39b;--tie:#cfd8d3;--lose:#ff6b6b;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a;--l0:#f2f5f3;--l1:#ff8a93;--l2:#8cbaff;--l3:#8fe6ad;--hw:#b3122b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);overscroll-behavior-y:none}
-body{font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+body{font:16px/1.5 "GG Sans","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:disabled{cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -45,7 +55,7 @@ body.far .top .logo b{font-size:23px}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px}}
 .felt{border-radius:26px;padding:12px 12px 10px;background:radial-gradient(120% 90% at 50% 38%,#16855a 0%,var(--felt) 45%,var(--felt2) 100%);box-shadow:inset 0 0 0 6px #05200f,inset 0 0 0 7px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.3)}
 .seats{display:flex;flex-wrap:wrap;gap:6px;padding:2px}
-.chip{--cc:#d6343f;width:42px;height:42px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-weight:850;font-size:16px;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.chip{--cc:#d6343f;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-weight:850;font-size:16px;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .chip.c1{--cc:#2563c9}.chip.c2{--cc:#2b2d30}.chip.c3{--cc:#7d42b8}.chip.c4{--cc:#e0761e}
 .chip.me{--cc:#e9b62c;color:#2a1d00}
 .chip.out{filter:grayscale(1) brightness(.6);opacity:.55;text-decoration:line-through}
@@ -103,7 +113,7 @@ body.hid:not(.peek) .slot.hole .bk{display:grid;place-items:center;width:60%;asp
 @keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .kp.off button{opacity:.16;pointer-events:none}
 .kp .sp{grid-column:1/-1;height:2px}
-@media(max-width:560px){.kp{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kp button{height:42px;flex-direction:row;gap:2px;font-size:19px}.kp button i{font-size:16px}}
+@media(max-width:560px){.kp{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kp button{height:44px;flex-direction:row;gap:2px;font-size:19px}.kp button i{font-size:16px}}
 .kp.hwk{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .kp.hwk button{height:58px;flex-direction:column;color:var(--hw);font-size:26px;gap:0}
 .card{background:var(--panel);border-radius:20px;padding:16px;border:1px solid var(--line)}
@@ -186,7 +196,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .qr{background:#fff;border-radius:18px;padding:14px;width:min(78vw,300px);margin:6px auto 12px}
 .qr svg{display:block;width:100%;height:auto}
 .url{text-align:center;font-size:15px;overflow-wrap:anywhere;margin:0 0 12px}
-@media(max-width:360px){.pill{padding:0 11px}.chip{width:38px;height:38px}}
+@media(max-width:360px){.pill{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>

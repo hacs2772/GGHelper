@@ -1,6 +1,7 @@
 # GGHelper 웹 - 만들 것(빌드) 없이 파일 그대로 nginx로 보여 줘요
 FROM nginx:1.28-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html engine.js starting.js sutda.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png /usr/share/nginx/html/
+COPY index.html engine.js starting.js sutda.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png og.jpg /usr/share/nginx/html/
 COPY vendor/ /usr/share/nginx/html/vendor/
+COPY fonts/ /usr/share/nginx/html/fonts/
 EXPOSE 80

@@ -52,6 +52,7 @@ git clone https://github.com/hacs2772/GGHelper.git
 - 휴대폰으로 내 도메인 열기 → iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치
 - 한 번 열면 인터넷이 없어도 돼요
 - 첫 화면 "친구에게 앱 알려 주기"를 누르면 그 도메인 주소의 QR이 나와요. 도메인을 바꿔도 코드는 그대로예요
+- 카카오톡에 주소를 보내면 GGHelper 미리보기 그림이 떠요. 처음에 안 뜨면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에 주소를 넣고 "캐시 초기화"
 
 ## 업데이트
 

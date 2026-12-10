@@ -17,6 +17,8 @@
 | `sutda.js` | 섯다 족보 · 특수 패 · 승률 |
 | `starting.js` | 스타팅 핸드 표 (`node scripts/build-starting.mjs 20000`로 다시 만듦) |
 | `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
+| `fonts/` | 글꼴 GG Sans (Pretendard를 줄인 것, OFL). 다시 만들기: `sh scripts/build-font.sh` |
+| `og.jpg` | 카카오톡 등에 주소를 보낼 때 뜨는 미리보기 그림 |
 | `scripts/check.mjs` | 엔진 검사 (`node scripts/check.mjs`) |
 | `manifest.webmanifest`, `sw.js`, `icon*` | 홈 화면 앱 · 인터넷 없이 쓰기 |
 | `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + Cloudflare 터널 (`start.bat` / `stop.bat`) |
