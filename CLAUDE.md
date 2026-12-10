@@ -21,7 +21,7 @@
   - 계산 파일은 **브라우저 기능을 쓰지 않아요** (document, window 금지). node 검사 `scripts/check.mjs`가 그대로 불러서 지켜요
   - 검사: `node scripts/check.mjs` (5장 조합 2,598,960개 족보 개수 · 이름 · 비교 · 알려진 승률 · 섯다 · 화면이 불러오는 파일이 `sw.js`와 `Dockerfile` 목록에 다 있는지). `main`에 올라가면 `.github/workflows/check.yml`이 돌려요 (GitHub Pages는 쓰지 않아요)
 - 파일을 더하면 `sw.js`의 `SHELL` 목록에도 넣고 `V`(캐시 이름) 숫자를 올려요. 안 그러면 휴대폰에 옛 화면이 남아요
-- 저장은 휴대폰 안(localStorage `gghelper.v1`)에만. 키 이름을 바꾸면 예전 기록을 옮겨 줘요
+- 저장은 휴대폰 안(localStorage `gghelper.v1`, 안내를 몇 번 봤는지만 `gghelper.v1.tip`)에만. 키 이름을 바꾸면 예전 기록을 옮겨 줘요
 
 ## 사용자와 일하는 방식
 
