@@ -49,7 +49,8 @@ h3{font-size:18px;margin-bottom:10px}
 .hpct{display:none;font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:4px}
 .hpct small{font-size:inherit;color:inherit}
 body.far .hpct{display:block}
-body.far .top .logo{font-size:18px}
+body.far .top .logo{display:none}
+body.far .hpct{margin-right:auto;font-size:17px}
 .pill.go{background:var(--gold);color:#1d1600;border-color:var(--gold)}
 .app{display:grid;gap:12px;max-width:1240px;margin:0 auto;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px}}
@@ -58,7 +59,10 @@ body.far .top .logo{font-size:18px}
 .chip{--cc:#d6343f;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-weight:850;font-size:16px;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .chip.c1{--cc:#2563c9}.chip.c2{--cc:#2b2d30}.chip.c3{--cc:#7d42b8}.chip.c4{--cc:#e0761e}
 .chip.me{--cc:#e9b62c;color:#2a1d00}
-.chip.out{filter:grayscale(1) brightness(.6);opacity:.55;text-decoration:line-through}
+.chip.out{filter:grayscale(1) brightness(.6);opacity:.55}
+.seat{display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;color:inherit}
+.seat small{height:15px;font-size:12px;line-height:15px;font-weight:750;color:var(--mute);white-space:nowrap}
+.seat small.o{color:#ffb3a8}.seat small.k{color:var(--gold)}
 .chip.kn{outline:3px solid var(--gold);outline-offset:1px}
 .hint{margin:6px 2px 10px;font-size:14px;font-weight:650}
 .cards{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr));max-width:600px}
@@ -151,6 +155,9 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .rh{display:grid;place-items:center;font-size:15px}
 .rh.s0{color:var(--l0)}.rh.s1{color:var(--l1)}.rh.s2{color:var(--l2)}.rh.s3{color:var(--l3)}
 .hleg{font-size:13px;margin:10px 0 0}
+.more summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;border-radius:14px;border:1px solid var(--line);font-weight:700;font-size:15px;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{margin-bottom:8px}
 .drow{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
 .drow b{text-align:right;font-variant-numeric:tabular-nums}
 .drow em{font-style:normal;font-size:13px;color:#1d1600;background:var(--gold);border-radius:6px;padding:0 5px;margin-left:4px}
@@ -164,6 +171,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .gtab button,.gtab span{height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-size:15px;font-weight:700;color:var(--mute)}
 .gtab button{color:var(--ink)}
 .gtab .on{background:var(--ink);color:#0a3524;border-color:var(--ink)}
+.lq{font-size:22px;margin:10px 0 0}
 .launch h1{font-size:clamp(34px,10vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 14px}
 .nums button{height:clamp(70px,19vw,90px);border-radius:20px;border:1px solid var(--line);background:var(--panel2);font-size:36px;font-weight:850;font-variant-numeric:tabular-nums}
@@ -219,6 +227,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 <section class="launch" id="launch" hidden aria-label="게임과 인원 고르기">
   <div class="lin">
     <div class="ltop"><div class="logo"><b>GG</b>Helper</div><button class="pill" data-act="guide">족보</button></div>
+    <h2 class="lq">무슨 게임 해요?</h2>
     <div class="gtab" id="gtab"></div>
     <h1>몇 명이서 쳐요?</h1>
     <p class="mut" style="margin:0" id="lsub">나까지 포함해서 골라요. 누르면 바로 시작해요</p>
@@ -232,19 +241,19 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 <header class="top">
   <div class="logo"><b>GG</b>Helper</div>
   <span class="hpct" id="hpct"></span>
-  <button class="pill" data-act="launch" id="npill" aria-label="새 판, 인원 다시 고르기">6명</button>
+  <button class="pill" data-act="launch" id="npill" aria-label="게임 · 인원 바꾸기">6명 바꾸기</button>
   <button class="pill" data-act="guide">족보</button>
 </header>
 <main class="app">
   <div class="play">
     <section class="felt" aria-label="테이블">
       <div class="seats" id="seats"></div>
-      <p class="hint"><span id="left"></span><span class="mut"> · 칩 눌러 다이 · 보인 카드</span></p>
+      <p class="hint"><span id="left"></span><span class="mut"> · 다이하면 그 사람 칩을 눌러요</span></p>
       <div class="cards" id="cards"></div>
       <div class="blab" id="blab"></div>
       <p class="tip" id="tip" hidden>카드를 꾹 누르면 잠깐 보여요</p>
       <div class="res">
-        <div class="rl"><button class="eye" id="eye" data-act="eye" hidden>가리기</button><span class="lab" id="sub"></span></div>
+        <div class="rl"><button class="eye" id="eye" data-act="eye" hidden>내 패 가리기</button><span class="lab" id="sub"></span></div>
         <div class="rr"><span class="lab">이길 확률</span><div id="pct">?</div></div>
       </div>
       <div class="wtl" aria-hidden="true"><span class="w" id="bw"></span><span class="t" id="bt"></span><span class="l" id="bl"></span></div>
@@ -261,8 +270,8 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
     <div class="card" id="empty" hidden><h3 id="emptyT"></h3><p class="mut" style="margin:0" id="emptyP"></p></div>
     <div class="card made" id="now" hidden><span class="lab">지금 내 패</span><p class="hidn mut">가려 뒀어요 · 카드를 꾹 누르면 잠깐 보여요</p><h2 id="made"></h2><p id="madeN" class="mut"></p></div>
     <div class="card" id="nutc" hidden><h3 id="nutT">나를 이길 수 있는 패</h3><div id="nut"></div></div>
-    <div class="card" id="nextc" hidden><h3 id="nextT"></h3><div id="outs"></div><div class="heat" id="heat"></div><p class="hleg mut" id="hleg"></p></div>
-    <div class="card" id="distc" hidden><h3>리버까지 갔을 때 내 최종 족보</h3><div id="dist"></div></div>
+    <div class="card" id="nextc" hidden><h3 id="nextT"></h3><div id="outs"></div><details class="more"><summary>카드마다 자세히 보기</summary><div class="heat" id="heat"></div><p class="hleg mut" id="hleg"></p></details></div>
+    <div class="card" id="distc" hidden><h3>마지막 카드까지 갔을 때 내 족보</h3><div id="dist"></div></div>
   </section>
 </main>
 <button class="upd" id="upd" data-act="reload" hidden>새 버전이 있어요 · 눌러서 바꾸기</button>
@@ -306,7 +315,7 @@ const order=()=>isH()?[{k:'hole',i:0},{k:'hole',i:1},...[0,1,2,3,4].map(i=>({k:'
 const nextSlot=()=>order().find(s=>getS(s)==null);
 const slotName=s=>s.k==='hole'?'내 패':s.i<3?'플랍':s.i===3?'턴':'리버';
 const hiding=()=>!!S.hide&&S.hole.every(c=>c!=null);
-function applyHide(){const h=hiding(),e=$('#eye');document.body.classList.toggle('hid',h);e.hidden=!S.hole.every(c=>c!=null);e.textContent=h?'보기':'가리기'}
+function applyHide(){const h=hiding(),e=$('#eye');document.body.classList.toggle('hid',h);e.hidden=!S.hole.every(c=>c!=null);e.textContent=h?'내 패 보기':'내 패 가리기'}
 function put(s,c){const first=s.k==='hole'&&!S.hide;mut(()=>{setS(s,c);if(s.k==='hole'&&S.hole.every(x=>x!=null))S.hide=true});if(first&&S.hide)tip();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 // 자판에서 누른 카드가 자리로 날아가 놓여요
 function fly(r,s){
@@ -318,7 +327,8 @@ function fly(r,s){
 }
 // 처음 두 번만 "꾹 누르면 보여요" 알려 줘요
 const TIPK='gghelper.v1.tip';
-function tip(){let n=0;try{n=+localStorage.getItem(TIPK)||0;localStorage.setItem(TIPK,n+1)}catch(e){}if(n>=2)return;const t=$('#tip');t.hidden=false;clearTimeout(tip.h);tip.h=setTimeout(()=>{t.hidden=true},6000)}
+function say(x,ms=3500){const t=$('#tip');t.textContent=x;t.hidden=false;clearTimeout(say.h);say.h=setTimeout(()=>{t.hidden=true},ms)}
+function tip(){let n=0;try{n=+localStorage.getItem(TIPK)||0;localStorage.setItem(TIPK,n+1)}catch(e){}if(n<2)say('카드를 꾹 누르면 잠깐 보여요',6000)}
 
 /* ---------- keypad (자판): 아래에 늘 떠 있고, 창 안에서도 같은 모양 ---------- */
 function keys(act,cur){
@@ -335,16 +345,16 @@ function shake(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('n
 
 /* ---------- table ---------- */
 function render(){
-  let h='<span class="chip me" aria-label="나">나</span>';
-  for(let i=1;i<S.n;i++){const f=!!S.folds[i],kn=!f&&known(i).length;h+=`<button class="chip c${i%5}${f?' out':''}${kn?' kn':''}" data-act="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':kn?', 카드 보임':''}">${i}</button>`}
+  let h='<span class="seat"><span class="chip me" aria-label="나">나</span><small></small></span>';
+  for(let i=1;i<S.n;i++){const f=!!S.folds[i],kn=!f&&known(i).length;h+=`<button class="seat" data-act="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':kn?', 카드 보임':''}"><span class="chip c${i%5}${f?' out':''}${kn?' kn':''}">${i}</span><small class="${f?'o':kn?'k':''}">${f?'다이':kn?'보임':''}</small></button>`}
   $('#seats').innerHTML=h;
-  $('#npill').textContent=`${S.n}명`;
+  $('#npill').textContent=`${S.n}명 바꾸기`;
   const left=oppsLeft(),fo=S.n-1-left;
   $('#left').textContent=(isH()?'':'섯다 · ')+`남은 상대 ${left}명`+(fo?` · 다이 ${fo}명`:'');
   const dd=[];
   for(let i=1;i<S.n;i++){const a=known(i);if(a.length)dd.push(`<button class="dg${S.folds[i]?'':' live'}" data-act="seat" data-seat="${i}">상대 ${i} ${S.folds[i]?'버린 패':'손에'} ${a.map(mini).join('')}</button>`)}
-  S.seen.forEach((c,j)=>dd.push(`<button class="dg" data-act="seenedit" data-j="${j}">흘린 카드 ${mini(c)}</button>`));
-  $('#dead').innerHTML=`<span class="mut">보인 카드</span>${dd.join('')}<button class="addseen" data-act="seenadd">+ 흘린 카드</button>`;
+  S.seen.forEach((c,j)=>dd.push(`<button class="dg" data-act="seenedit" data-j="${j}">보인 카드 ${mini(c)}</button>`));
+  $('#dead').innerHTML=dd.join('')+'<button class="addseen" data-act="seenadd">+ 다른 카드가 보였어요</button>';
   const nx=nextSlot();
   const slot=(c,k,i,lab)=>{const on=nx&&nx.k===k&&nx.i===i;return c==null?`<button class="slot empty${on?' nx':''}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} 자리"></button>`:k==='hole'?`<button class="slot hole ${cls(c)}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="내 패, 꾹 누르면 보기"><span class="f">${face(c)}</span><span class="bk">GG</span></button>`:`<button class="slot ${cls(c)}" data-act="slot" data-k="${k}" data-i="${i}" aria-label="${lab} ${cname(c)}, 눌러서 바꾸기">${face(c)}</button>`};
   const cd=$('#cards');cd.className='cards'+(isH()?'':' sd');
@@ -370,13 +380,13 @@ function madeText(h,b){
     return{t,d:`상대 ${opp}명 기준 상위 ${top}% · ${say}`,cat:hi===lo?1:-1};
   }
   const all=[...h,...b],sc=ev(all,all.length),bs=ev(b,b.length),c=sc>>20,d=[];
-  if(sc===bs)d.push('보드에 깔린 패가 그대로 내 패예요. 다른 사람도 똑같이 가져요');
-  else if(c>0&&c===bs>>20&&(sc>>16&15)===(bs>>16&15))d.push('보드에 깔린 족보라 키커(남은 카드) 싸움이에요');
+  if(sc===bs)d.push('깔린 카드만으로 된 패라 다른 사람도 똑같이 가져요');
+  else if(c>0&&c===bs>>20&&(sc>>16&15)===(bs>>16&15))d.push('족보가 깔린 카드에 있어서 남은 카드 숫자로 승부가 나요');
   if(b.length<5&&c<5){
-    for(let s=0;s<4;s++){const n=all.filter(x=>(x&3)===s).length;if(n===4&&h.some(x=>(x&3)===s)){d.push(`플러시 드로우 · ${SU[s]} 한 장이면 플러시`);break}}
+    for(let s=0;s<4;s++){const n=all.filter(x=>(x&3)===s).length;if(n===4&&h.some(x=>(x&3)===s)){d.push(`${SU[s]} 한 장 더 오면 플러시`);break}}
     if(c<4){let am=0,bm=0;for(const x of all)am|=1<<(x>>2);for(const x of b)bm|=1<<(x>>2);
       let n=0;for(let r=0;r<13;r++)if(!(am>>r&1)&&STR[am|1<<r]>=0&&STR[bm|1<<r]<0)n++;
-      if(n>=2)d.push('양방 스트레이트 드로우 (8장)');else if(n===1)d.push('거트샷 스트레이트 드로우 (4장)');}
+      if(n>=2)d.push('스트레이트까지 한 장 (기다리는 카드 8장)');else if(n===1)d.push('스트레이트까지 한 장 (기다리는 카드 4장)');}
   }
   return{t:handName(sc),d:d.join(' · '),cat:c};
 }
@@ -429,12 +439,12 @@ function analyzeH(){
   const m=madeText(hole,b);$('#made').textContent=m.t;$('#madeN').textContent=m.d;
   const opp=oppsLeft(),fix=fixList(),dead=deadCards();
   vis('#nutc',k>=3);
-  if(k>=3){$('#nutT').textContent=k<5?'지금 보드에서 나를 이기는 패':'나를 이기는 패';$('#nut').innerHTML=nutsHTML(beaters(hole,b,dead),g=>CAT[g.cat],g=>g.ex,k===5)}
+  if(k>=3){$('#nutT').textContent=k<5?'지금 나를 이길 수 있는 패':'나를 이기는 패';$('#nut').innerHTML=nutsHTML(beaters(hole,b,dead),g=>CAT[g.cat],g=>g.ex,k===5)}
   const u=new Set(used()),deck=[];for(let c=0;c<52;c++)if(!u.has(c))deck.push(c);
   const nx=k===3||k===4,G=nx?deck.map(c=>grp(c,[...b,c],deck,hole)):[grp(-1,b,deck,hole)];
   const goal=nx?(k===3?900:1400):40000,per=nx?6:250,t0=performance.now();let last=0;
   vis('#nextc',nx);vis('#distc',k<5);
-  if(nx){$('#nextT').textContent=`다음 카드(${k===3?'턴':'리버'})별 이길 확률`;$('#outs').innerHTML='<p class="lead mut">계산 중…</p>'}
+  if(nx){$('#nextT').textContent=`다음 카드(${k===3?'턴':'리버'})에 뭐가 나오면 좋을까`;$('#outs').innerHTML='<p class="lead mut">계산 중…</p>'}
   const step=()=>{
     if(id!==job)return;
     const ts=performance.now();
@@ -474,7 +484,7 @@ function heat(G,done,left,cur){
   const avg=a=>Math.round(a.reduce((s,x)=>s+x.v,0)/a.length);
   const srt=a=>a.sort((x,y)=>(x.c&3)-(y.c&3)||y.c-x.c).map(x=>mini(x.c)).join('');
   let h2=good.length?`<p class="lead good"><b>좋은 카드 ${good.length}장</b> · 다음 한 장에 뜰 확률 ${pf(good.length/left*100)}%</p>`:`<p class="lead mut">${bad.length?'지금보다 더 좋아질 카드는 거의 없어요. 아래 카드만 조심하세요':'판을 바꿀 카드가 없어요. 어떤 카드가 와도 비슷해요'}</p>`;
-  for(const c of Object.keys(by).sort((a,b)=>b-a)){const a=by[c];h2+=`<div class="og"><div class="ogh">${+c===cur?'지금 족보 그대로 · 상대에게 불리':CAT[c]+' 완성'}<span>${a.length}장 · 약 ${avg(a)}%</span></div><div class="chips">${srt(a)}</div></div>`}
+  for(const c of Object.keys(by).sort((a,b)=>b-a)){const a=by[c];h2+=`<div class="og"><div class="ogh">${+c===cur?'족보는 그대로지만 나에게 유리':CAT[c]+' 완성'}<span>${a.length}장 · 약 ${avg(a)}%</span></div><div class="chips">${srt(a)}</div></div>`}
   if(bad.length)h2+=`<div class="og bad"><div class="ogh">조심할 카드<span>${bad.length}장 · 약 ${avg(bad)}%</span></div><div class="chips">${srt(bad)}</div></div>`;
   $('#outs').innerHTML=h2;
 }
@@ -502,7 +512,7 @@ function pick(c){
 const shownG=i=>[0,1].map(j=>({k:'shown',seat:i,i:j}));
 function seatSheet(i){
   const f=!!S.folds[i],kn=known(i).length;
-  open(head(`상대 ${i}`,f?'다이한 사람이에요. 깐 패는 덱에서 빼고 계산해요':'남아 있는 사람이에요. 보인 카드는 이 사람 패로 계산해요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">깐 패 입력 · 수정</button><button data-act="revive" data-seat="${i}">다시 살리기</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이</button><button data-act="foldshow" data-seat="${i}">패 까고 다이</button><button data-act="showpick" data-seat="${i}">${kn?'보인 카드 수정':'카드가 보였어요'}</button>${kn?`<button data-act="liveclear" data-seat="${i}">보인 카드 지우기</button>`:''}`}</div>`);
+  open(head(`상대 ${i}`,f?'다이한 사람이에요. 깐 패는 덱에서 빼고 계산해요':'남아 있는 사람이에요. 보인 카드는 이 사람 패로 계산해요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">보여 준 카드 넣기</button><button data-act="revive" data-seat="${i}">다이 취소</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이했어요</button><button data-act="foldshow" data-seat="${i}">다이하면서 카드를 보여 줬어요</button><button data-act="showpick" data-seat="${i}">${kn?'보인 카드 바꾸기':'아직 안 죽었는데 카드가 보였어요'}</button>${kn?`<button data-act="liveclear" data-seat="${i}">보인 카드 지우기</button>`:''}`}</div>`);
 }
 function invite(){
   // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
@@ -520,7 +530,7 @@ function showLaunch(){
   close();$('#launch').hidden=false;if(S&&!S.sample&&booted)backSpot();
 }
 function drawLaunch(){
-  $('#gtab').innerHTML=[['holdem','텍사스 홀덤'],['sutda','섯다']].map(([g,t])=>`<button class="${g===LG?'on':''}" data-act="lg" data-g="${g}">${t}</button>`).join('')+'<span>고스톱 (곧)</span>';
+  $('#gtab').innerHTML=[['holdem','텍사스 홀덤'],['sutda','섯다']].map(([g,t])=>`<button class="${g===LG?'on':''}" data-act="lg" data-g="${g}">${t}</button>`).join('');
   let h='';for(let n=2;n<=10;n++)h+=`<button class="${n===S.n?'on':''}" data-act="n" data-n="${n}" aria-label="${n}명">${n}</button>`;
   $('#nums').innerHTML=h;
   $('#lsub').textContent=`나까지 포함해서 골라요. 지난번에는 ${S.n}명이었어요`;
@@ -566,7 +576,7 @@ document.addEventListener('click',e=>{
   if(a==='close')return close();
   if(a==='clear'){const s=P.slots[P.i];close();return mut(()=>setS(s,null))}
   if(a==='slot'){const k=b.dataset.k,i=+b.dataset.i,c=k==='hole'?S.hole[i]:S.board[i];
-    if(k==='hole'&&c!=null&&hiding())return;
+    if(k==='hole'&&c!=null&&hiding())return say('꾹 누르고 있으면 보여요');
     if(c!=null)return openPick(`${slotName({k,i})} 바꾸기`,[{k,i}],true);
     // 빈 칸은 순서대로: 플랍 전에 턴 칸을 눌러도 플랍부터 채워요 (계산이 어긋나지 않게)
     const o=order(),nx=nextSlot(),at=o.findIndex(x=>x.k===k&&x.i===i),ni=nx?o.findIndex(x=>x.k===nx.k&&x.i===nx.i):at;
@@ -579,12 +589,12 @@ document.addEventListener('click',e=>{
   if(a==='resume'){$('#launch').hidden=true;return}
   if(a==='seat')return seatSheet(seat);
   if(a==='fold'){close();return mut(()=>{S.folds[seat]=true})}
-  if(a==='foldshow'){mut(()=>{S.folds[seat]=true});return openPick(`상대 ${seat} · 깐 패`,shownG(seat),false)}
-  if(a==='showpick')return openPick(`상대 ${seat} · ${S.folds[seat]?'깐 패':'보인 카드'}`,shownG(seat),false);
+  if(a==='foldshow'){mut(()=>{S.folds[seat]=true});return openPick(`상대 ${seat} · 보여 준 카드`,shownG(seat),false)}
+  if(a==='showpick')return openPick(`상대 ${seat} · ${S.folds[seat]?'보여 준 카드':'보인 카드'}`,shownG(seat),false);
   if(a==='revive'){close();return mut(()=>{delete S.folds[seat]})}
   if(a==='liveclear'){close();return mut(()=>{delete S.shown[seat]})}
-  if(a==='seenadd')return openPick('흘린 카드',[{k:'seen',i:S.seen.length}],false);
-  if(a==='seenedit')return openPick('흘린 카드 바꾸기',[{k:'seen',i:+b.dataset.j}],true);
+  if(a==='seenadd')return openPick('누구 건지 모르는 카드',[{k:'seen',i:S.seen.length}],false);
+  if(a==='seenedit')return openPick('보인 카드 바꾸기',[{k:'seen',i:+b.dataset.j}],true);
   if(a==='guide')return guide('rank');
   if(a==='tab')return guide(b.dataset.tab,'holdem');
   if(a==='invite')return invite();
