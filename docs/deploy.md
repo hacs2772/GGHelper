@@ -49,6 +49,8 @@ git clone https://github.com/hacs2772/GGHelper.git
 
 ## 5단계. 확인
 
+하나씩 눌러 볼 목록: [`phone-check.md`](phone-check.md)
+
 - 휴대폰으로 내 도메인 열기 → iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치
 - 한 번 열면 인터넷이 없어도 돼요
 - 첫 화면 "친구에게 앱 알려 주기"를 누르면 그 도메인 주소의 QR이 나와요. 도메인을 바꿔도 코드는 그대로예요

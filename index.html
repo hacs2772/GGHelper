@@ -178,6 +178,8 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .nums button.on{background:var(--gold);color:#1d1600;border:0}
 .nums button:active{transform:scale(.96)}
 .lfoot{margin-top:auto;display:grid;gap:8px;padding-top:10px}
+.wide.inst{border-color:var(--gold);color:var(--gold)}
+.steps{margin:0 4px 6px;padding-left:22px;display:grid;gap:10px;font-size:17px}
 .wide{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
 .ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
@@ -233,6 +235,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
     <p class="mut" style="margin:0" id="lsub">나까지 포함해서 골라요. 누르면 바로 시작해요</p>
     <div class="nums" id="nums"></div>
     <div class="lfoot">
+      <button class="wide inst" id="inst" data-act="install" hidden>홈 화면에 앱으로 추가</button>
       <button class="wide" id="resume" data-act="resume" hidden>하던 판 이어서 보기</button>
       <button class="wide" data-act="invite">친구에게 앱 알려 주기 (QR)</button>
     </div>
@@ -514,6 +517,23 @@ function seatSheet(i){
   const f=!!S.folds[i],kn=known(i).length;
   open(head(`상대 ${i}`,f?'다이한 사람이에요. 깐 패는 덱에서 빼고 계산해요':'남아 있는 사람이에요. 보인 카드는 이 사람 패로 계산해요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">보여 준 카드 넣기</button><button data-act="revive" data-seat="${i}">다이 취소</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이했어요</button><button data-act="foldshow" data-seat="${i}">다이하면서 카드를 보여 줬어요</button><button data-act="showpick" data-seat="${i}">${kn?'보인 카드 바꾸기':'아직 안 죽었는데 카드가 보였어요'}</button>${kn?`<button data-act="liveclear" data-seat="${i}">보인 카드 지우기</button>`:''}`}</div>`);
 }
+/* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
+const UA=navigator.userAgent,inKakao=/KAKAOTALK/i.test(UA),iOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let askInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;setInstall()});
+window.addEventListener('appinstalled',()=>{askInstall=null;setInstall()});
+function setInstall(){
+  const b=$('#inst'),m=isApp()||window.top!==window?'':inKakao?'kakao':askInstall?'prompt':iOS?'ios':/Android/i.test(UA)?'android':'';
+  b.dataset.mode=m;b.hidden=!m;b.textContent=m==='kakao'?'카톡 말고 인터넷 앱으로 열기':'홈 화면에 앱으로 추가';
+}
+function install(){
+  const m=$('#inst').dataset.mode;
+  if(m==='kakao'){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
+  if(m==='prompt'&&askInstall){askInstall.prompt();askInstall.userChoice.finally(()=>{askInstall=null;setInstall()});return}
+  if(m==='android')return open(head('홈 화면에 앱으로 추가','한 번만 하면 앱처럼 열려요')+'<ol class="steps"><li>오른쪽 위(삼성 인터넷은 아래)의 <b>메뉴 버튼</b>을 눌러요. 점 세 개나 줄 세 개 모양이에요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치 · 추가</b>를 누르면 끝</li></ol>');
+  open(head('홈 화면에 앱으로 추가','한 번만 하면 앱처럼 열려요')+'<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol>');
+}
 function invite(){
   // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
   const url=location.origin+location.pathname,ok=/^https?:$/.test(location.protocol)&&window.top===window&&!/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
@@ -537,6 +557,8 @@ function drawLaunch(){
 }
 
 /* ---------- guide ---------- */
+// 금색 ↔ 짙은 초록 섞기 (옛 아이폰도 되게 직접 계산)
+const mixGold=k=>`rgb(${[[255,13],[207,58],[74,40]].map(([g,d])=>Math.round(d+(g-d)*k)).join(',')})`;
 const RINFO=[['로열 스트레이트 플러시','같은 무늬 10·J·Q·K·A. 가장 센 패','As Ks Qs Js 10s','0.003%'],['스트레이트 플러시','같은 무늬로 숫자 5장이 이어짐','9h 8h 7h 6h 5h','0.03%'],['포카드','같은 숫자 4장','Qs Qh Qd Qc 5d','0.17%'],['풀하우스','트리플 + 원페어','Ks Kh Kd 7c 7s','2.6%'],['플러시','같은 무늬 5장','Ad Jd 8d 6d 2d','3.0%'],['스트레이트','숫자 5장이 이어짐 (무늬 상관없음)','10c 9d 8s 7h 6c','4.6%'],['트리플','같은 숫자 3장','8s 8h 8c Kd 3s','4.8%'],['투페어','페어가 두 개','Jh Jc 4s 4d Ac','23.5%'],['원페어','같은 숫자 2장','10h 10s Kc 6d 3h','43.8%'],['하이카드','아무 족보도 없음. 높은 카드부터 비교','Ah Qc 9s 5d 3c','17.4%']];
 const WORDS=[['프리플랍','공용 카드가 깔리기 전, 내 패 2장만 본 상태'],['플랍 · 턴 · 리버','처음 깔리는 공용 카드 3장 · 4번째 카드 · 5번째(마지막) 카드'],['아웃츠 (Outs)','떴을 때 내 패를 이기는 패로 만들어 주는 남은 카드'],['2·4 법칙','아웃츠 × 2 ≈ 다음 한 장에 맞을 확률(%). 플랍에서 × 4 ≈ 리버까지 맞을 확률'],['수딧 / 오프수트','내 패 두 장이 같은 무늬 / 다른 무늬'],['키커','같은 족보끼리 붙었을 때 승부를 가르는 나머지 카드'],['드로우','한두 장만 더 오면 완성되는 패. 플러시 드로우, 스트레이트 드로우'],['양방 · 거트샷','양쪽 끝 어느 숫자가 와도 되는 스트레이트 드로우(8장) · 가운데 한 숫자만 되는 드로우(4장)'],['넛츠','지금 보드에서 나올 수 있는 가장 센 패'],['마운틴 · 백스트레이트','A-K-Q-J-10 스트레이트 · A-2-3-4-5 스트레이트'],['다이 (폴드)','패를 버리고 이번 판에서 빠지는 것']];
 function guide(tab,game){
@@ -554,7 +576,7 @@ function guide(tab,game){
     const top=e.map((x,i)=>{let a=0;for(let j=0;j<169;j++)if(e[j]>x)a+=ST.weight(j);return (a+ST.weight(i)/2)/1326*100});
     const me=S.game==='holdem'&&S.hole.every(c=>c!=null)&&!hiding()?ST.cell(S.hole[0],S.hole[1]):-1;
     let cells='';for(let i=0;i<13;i++)for(let j=0;j<13;j++){const x=i*13+j,a=12-i,b=12-j,hi=Math.max(a,b),lo=Math.min(a,b),t=1-top[x]/100;
-      cells+=`<button class="${t>.55?'dk':''}${x===me?' me':''}" style="background:color-mix(in oklab,#ffcf4a ${Math.round(t*t*100)}%,#0d3a28)" data-act="sc" data-x="${x}" aria-label="${RT[hi]}${RT[lo]}${i===j?'':i<j?' 수딧':' 오프수트'}">${RT[hi]}${RT[lo]}</button>`}
+      cells+=`<button class="${t>.55?'dk':''}${x===me?' me':''}" style="background:${mixGold(t*t)}" data-act="sc" data-x="${x}" aria-label="${RT[hi]}${RT[lo]}${i===j?'':i<j?' 수딧':' 오프수트'}">${RT[hi]}${RT[lo]}</button>`}
     window.__top=top;
     body=`<p class="mut" style="margin:0">상대 ${opp}명이 끝까지 따라왔을 때 처음 두 장으로 이길 확률 순서예요. 금색일수록 좋은 패. 오른쪽 위는 같은 무늬, 왼쪽 아래는 다른 무늬, 대각선은 페어, T는 10.</p><div class="sg" id="sg" data-opp="${opp}">${cells}</div><p class="sinfo" id="sinfo">칸을 누르면 숫자를 볼 수 있어요</p>`;
   }
@@ -598,6 +620,7 @@ document.addEventListener('click',e=>{
   if(a==='guide')return guide('rank');
   if(a==='tab')return guide(b.dataset.tab,'holdem');
   if(a==='invite')return invite();
+  if(a==='install')return install();
   if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.url).then(()=>{b.textContent='복사했어요'},()=>{b.textContent='길게 눌러 위 주소를 복사해요'})}catch(err){b.textContent='길게 눌러 위 주소를 복사해요'}return}
   if(a==='sc'){const x=+b.dataset.x,opp=+$('#sg').dataset.opp,d=ST.D[opp],i=Math.floor(x/13),j=x%13;
     $('#sinfo').innerHTML=`<b>${b.textContent} ${i===j?'페어':i<j?'수딧':'오프수트'}</b> · 상위 ${Math.max(1,Math.round(window.__top[x]))}% · 이김 ${pf(d.w[x]/10)}% · 비김 ${pf(d.t[x]/10)}%`}
@@ -621,7 +644,7 @@ document.addEventListener('pointerdown',keepAwake,{passive:true});
 function start(d){
   let s=null;try{s=valid(d&&d.S)}catch(e){}
   if(!s){try{s=valid(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
-  S=s||sample();render();showLaunch();booted=true;
+  S=s||sample();render();showLaunch();booted=true;setInstall();
 }
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch(e){}
