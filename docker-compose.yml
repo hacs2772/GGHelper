@@ -1,0 +1,36 @@
+# =====================================================
+# GGHelper - 내 PC를 서버로 쓰고 Cloudflare Tunnel로 내 도메인에 연결 (OracyBlock과 같은 방식)
+#
+#   켜기: start.bat 더블클릭 (처음이면 .env 를 만들어 줘요)
+#   또는: docker compose --profile public --env-file .env up -d --build --wait
+#   끄기: stop.bat
+#
+#   - 내 PC 확인용 주소: http://localhost:8092
+#   - 공유기 포트를 열지 않아요. tunnel(cloudflared)이 Cloudflare로 나가는 연결만 만들어요
+#   - DB가 없어요. 판 기록은 각자 휴대폰 안에만 남아요
+# =====================================================
+name: gghelper
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:80"   # 내 PC에서만 확인용 (asmrBlock 8088, OracyBlock 8090)
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Cloudflare Tunnel: Zero Trust > Networks > Tunnels 에서 만든 터널의 토큰
+  # 터널의 Public Hostname: 내 도메인 (그리고 www) → http://web:80
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?.env 에 TUNNEL_TOKEN 이 없어요}
+    depends_on:
+      - web
+    profiles: ["public"]

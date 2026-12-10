@@ -247,7 +247,6 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 <script>
 {
 const {RK,RT,SU,SUN,CAT,C,STR,ev,handName,sim,grp,beaters}=GGEngine,ST=GGStart,SD=GGSutda;
-const APP_URL='https://hacs2772.github.io/GGHelper/';
 const $=s=>document.querySelector(s);
 const pf=x=>x>0&&x<1||x>=99.5&&x<100?x.toFixed(1):String(Math.round(x));
 const KEY='gghelper.v1';
@@ -451,7 +450,9 @@ function seatSheet(i){
   open(head(`상대 ${i}`,f?'다이한 사람이에요. 깐 패는 덱에서 빼고 계산해요':'남아 있는 사람이에요. 보인 카드는 이 사람 패로 계산해요')+`<div class="acts">${f?`<button class="go" data-act="showpick" data-seat="${i}">깐 패 입력 · 수정</button><button data-act="revive" data-seat="${i}">다시 살리기</button>`:`<button class="go" data-act="fold" data-seat="${i}">다이</button><button data-act="foldshow" data-seat="${i}">패 까고 다이</button><button data-act="showpick" data-seat="${i}">${kn?'보인 카드 수정':'카드가 보였어요'}</button>${kn?`<button data-act="liveclear" data-seat="${i}">보인 카드 지우기</button>`:''}`}</div>`);
 }
 function invite(){
-  const url=/^https?:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)?location.origin+location.pathname:APP_URL;
+  // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
+  const url=location.origin+location.pathname,ok=/^https?:$/.test(location.protocol)&&window.top===window&&!/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
+  if(!ok)return open(head('친구에게 앱 알려 주기','')+'<p class="mut" style="margin:0 4px 12px">내 도메인 주소로 열었을 때 그 주소의 QR이 나와요. 지금은 내 PC나 미리보기 화면이라 만들지 않았어요.</p>');
   let svg='';try{const q=qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag(6,2)}catch(e){}
   open(head('친구에게 앱 알려 주기','친구 폰 카메라로 찍으면 바로 열려요')+`<div class="qr" role="img" aria-label="앱 주소 QR 코드">${svg}</div><p class="url">${url}</p><button class="wide" data-act="copy" data-url="${url}">주소 복사</button>`);
 }

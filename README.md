@@ -19,11 +19,12 @@
 | `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
 | `scripts/check.mjs` | 엔진 검사 (`node scripts/check.mjs`) |
 | `manifest.webmanifest`, `sw.js`, `icon*` | 홈 화면 앱 · 인터넷 없이 쓰기 |
+| `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + Cloudflare 터널 (`start.bat` / `stop.bat`) |
 
 ## 휴대폰에 앱처럼 넣기
 
-`main`에 올라가면 GitHub Pages로 자동 배포돼요 (처음 한 번만 Settings → Pages → Source 를 **GitHub Actions** 로).
-주소를 폰에서 열고 iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치.
+OracyBlock처럼 내 PC에서 Docker로 띄우고 Cloudflare Tunnel로 내 도메인에 연결해요. 켜는 법: [`docs/deploy.md`](docs/deploy.md) (`start.bat` 더블클릭).
+도메인 주소를 폰에서 열고 iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치.
 
 ## 내 PC에서 보기
 

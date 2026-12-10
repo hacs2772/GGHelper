@@ -11,11 +11,14 @@
 
 ## 정해진 기술 · 운영
 
-- **0원 운영**: 서버 없음. 정적 파일만, GitHub Pages로 올려요 (`.github/workflows/pages.yml`, `main`에 올라가면 자동 배포)
+- **OracyBlock과 같은 방식으로 띄워요**: 사용자의 집 PC + Docker(`docker compose`) + Cloudflare Tunnel + 사용자가 살 도메인. 켜는 법 [`docs/deploy.md`](docs/deploy.md), `start.bat` / `stop.bat`
+  - 컨테이너는 nginx 하나(`Dockerfile`, `deploy/nginx.conf`)와 터널 하나. DB · 서버 코드 없음. 내 PC 확인용 `http://localhost:8092` (asmrBlock 8088, OracyBlock 8090)
+  - 코드에 도메인을 적지 않아요. QR은 지금 열린 주소를 그대로 써요
+  - 파일을 더하면 `Dockerfile`의 `COPY` 줄에도 넣어요
 - 휴대폰에서 앱처럼 쓰는 **PWA** (`manifest.webmanifest`, `sw.js`). 한 번 열면 인터넷 없이도 돼요
 - 빌드 도구 없음. `index.html`(화면) + 계산 파일 `engine.js`(홀덤) · `sutda.js`(섯다) · `starting.js`(스타팅 핸드 표, `scripts/build-starting.mjs`로 만듦) + `vendor/qrcode.js`(QR, MIT)
   - 계산 파일은 **브라우저 기능을 쓰지 않아요** (document, window 금지). node 검사 `scripts/check.mjs`가 그대로 불러서 지켜요
-  - 검사: `node scripts/check.mjs` (5장 조합 2,598,960개 족보 개수 · 이름 · 비교 · 알려진 승률). `main`에 올라가면 `.github/workflows/check.yml`이 돌려요
+  - 검사: `node scripts/check.mjs` (5장 조합 2,598,960개 족보 개수 · 이름 · 비교 · 알려진 승률). `main`에 올라가면 `.github/workflows/check.yml`이 돌려요 (GitHub Pages는 쓰지 않아요)
 - 파일을 더하면 `sw.js`의 `SHELL` 목록에도 넣고 `V`(캐시 이름) 숫자를 올려요. 안 그러면 휴대폰에 옛 화면이 남아요
 - 저장은 휴대폰 안(localStorage `gghelper.v1`)에만. 키 이름을 바꾸면 예전 기록을 옮겨 줘요
 
