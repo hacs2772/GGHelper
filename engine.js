@@ -55,7 +55,22 @@
   }
   const grp=(c,B,deck,hole)=>({c,B,D:Int32Array.from(c<0?deck:deck.filter(x=>x!==c)),w:0,t:0,n:0,cat:new Float64Array(9),ac:c<0?-1:ev([...hole,...B],2+B.length)>>20});
 
-  const api = { RK, RT, SU, SUN, CAT, C, STR, ev, handName, sim, grp };
+  // 지금 보드에서 나를 이기는 상대 패: 남은 카드로 만들 수 있는 두 장 조합을 전부 따져요 (최대 1081개)
+  // dead: 덱에서 확실히 빠진 카드 (다이하며 깐 패, 흘린 카드). 살아 있는 상대의 보인 카드는 넣지 않아요
+  function beaters(hole,board,dead){
+    const k=board.length,mine=[...hole,...board],me=ev(mine,mine.length),used=new Set([...mine,...(dead||[])]),deck=[];
+    for(let c=0;c<52;c++)if(!used.has(c))deck.push(c);
+    const T=new Int32Array(7);for(let i=0;i<k;i++)T[2+i]=board[i];
+    const g={};let total=0,beat=0,tie=0;
+    for(let i=0;i<deck.length;i++)for(let j=i+1;j<deck.length;j++){
+      T[0]=deck[i];T[1]=deck[j];const v=ev(T,2+k);total++;
+      if(v>me){beat++;const c=v>>20,x=g[c]||(g[c]={cat:c,n:0,best:0,ex:null});x.n++;if(v>x.best){x.best=v;x.ex=[deck[i],deck[j]]}}
+      else if(v===me)tie++;
+    }
+    return{me,total,beat,tie,groups:Object.values(g).sort((a,b)=>b.cat-a.cat)};
+  }
+
+  const api = { RK, RT, SU, SUN, CAT, C, STR, ev, handName, sim, grp, beaters };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.GGEngine = api;
 })(typeof self !== 'undefined' ? self : this);

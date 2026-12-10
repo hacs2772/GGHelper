@@ -3,6 +3,7 @@
 // 2) 족보 이름 · 비교(키커 포함)
 // 3) 잘 알려진 승률(AA 대 1명 약 85% 등)과 맞는지
 // 4) 살아 있는 상대의 카드가 보였을 때 그 사람 패로 넣어서 계산하는지
+// 5) 넛츠 6) 섯다 족보 · 특수 패 · 승률 7) 스타팅 핸드 표
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const E = require('../engine.js');
@@ -76,6 +77,54 @@ console.log('4) 상대가 보여 준 카드');
   for (let i = 0; i < 80000; i++) E.sim(g2, hc, 1, [aa]);
   const v2 = (g2.w + g2.t / 2) / g2.n * 100;
   ok(v2 > 17 && v2 < 19.5, `KK 대 AA: ${v2.toFixed(1)}% (17~19.5%)`);
+}
+
+console.log('5) 넛츠 (나를 이기는 패)');
+{
+  let r = E.beaters(cards('As Ks'), cards('Qs Js 10s 2d 3c'), []);
+  ok(r.beat === 0 && r.tie === 0 && r.total === 990, `로열이면 이기는 패 0개 (${r.beat}/${r.total})`);
+  r = E.beaters(cards('9h 9d'), cards('Ks 7h 2c 9c 4d'), []);
+  ok(r.beat === 3 && r.groups.length === 1 && r.groups[0].cat === 3, `9 셋 대 K 셋 3조합 (${r.beat})`);
+  r = E.beaters(cards('9h 9d'), cards('Ks 7h 2c 9c 4d'), [E.C('Kh')]);
+  ok(r.beat === 1, `K 한 장이 버려졌으면 K 셋은 1조합 (${r.beat})`);
+}
+
+console.log('6) 섯다');
+const SD = require('../sutda.js');
+{
+  const id = (m, sp) => (m - 1) * 2 + (sp ? 0 : 1);
+  const H = (a, b) => SD.hand(a, b);
+  const names = [[id(3,1), id(8,1), '38광땡'], [id(1,1), id(8,1), '18광땡'], [id(10,0), id(10,1), '장땡'], [id(9,1), id(9,0), '9땡'],
+    [id(1,0), id(2,1), '알리'], [id(1,1), id(4,0), '독사'], [id(4,0), id(6,0), '세륙'], [id(4,1), id(7,1), '암행어사'], [id(3,1), id(7,1), '땡잡이'],
+    [id(4,0), id(9,1), '구사'], [id(4,1), id(9,1), '멍텅구리구사'], [id(5,0), id(4,1), '갑오'], [id(2,0), id(8,0), '망통'], [id(3,0), id(8,1), '1끗'], [id(1,0), id(8,0), '9끗']];
+  for (const [a, b, n] of names) ok(H(a, b).name === n || (n === '9끗' && H(a, b).name === '갑오'), `섯다 ${SD.label(a)} + ${SD.label(b)} → ${H(a, b).name} (정답 ${n})`);
+  // 특수 패
+  ok(SD.result([H(id(4,1), id(7,1)), H(id(1,1), id(3,1))]) === 'w', '암행어사가 13광땡을 잡아요');
+  ok(SD.result([H(id(4,1), id(7,1)), H(id(3,1), id(8,1))]) === 'l', '암행어사는 38광땡은 못 잡아요');
+  ok(SD.result([H(id(3,1), id(7,1)), H(id(9,1), id(9,0))]) === 'w', '땡잡이가 9땡을 잡아요');
+  ok(SD.result([H(id(3,1), id(7,1)), H(id(10,1), id(10,0))]) === 'l', '땡잡이는 장땡은 못 잡아요');
+  ok(SD.result([H(id(4,0), id(9,0)), H(id(1,0), id(2,0))]) === 't', '구사: 상대가 알리면 다시');
+  ok(SD.result([H(id(4,0), id(9,0)), H(id(2,0), id(2,1))]) === 'l', '구사: 상대가 땡이면 짐');
+  ok(SD.result([H(id(4,1), id(9,1)), H(id(10,0), id(10,1))]) === 't', '멍텅구리구사: 상대가 장땡이면 다시');
+  // 20장에서 나오는 190가지 패의 개수
+  const cnt = {}; for (let a = 0; a < 20; a++) for (let b = a + 1; b < 20; b++) { const n = H(a, b).name; cnt[n] = (cnt[n] || 0) + 1; }
+  ok(cnt['38광땡'] === 1 && cnt['13광땡'] === 1 && cnt['18광땡'] === 1 && cnt['장땡'] === 1 && cnt['알리'] === 4 && cnt['암행어사'] === 1 && cnt['땡잡이'] === 1 && cnt['멍텅구리구사'] === 1 && cnt['구사'] === 3, '섯다 190가지 패 개수: ' + JSON.stringify(cnt));
+  // 한 명일 때: 몬테카를로 값이 전부 센 값과 같아야 해요
+  for (const hole of [[id(5,0), id(5,1)], [id(1,0), id(2,1)], [id(3,1), id(7,1)], [id(2,0), id(6,1)]]) {
+    const ex = SD.beaters(hole, []), mc = SD.odds(hole, 1, [], [], 60000);
+    const wEx = (ex.total - ex.beat - ex.tie) / ex.total * 100;
+    ok(Math.abs(mc.w * 100 - wEx) < 1, `섯다 ${ex.me.name} 한 명: ${(mc.w * 100).toFixed(1)}% / 전부 센 값 ${wEx.toFixed(1)}%`);
+  }
+}
+
+console.log('7) 스타팅 핸드 표');
+{
+  const ST = require('../starting.js');
+  const r1 = ST.rank(1, E.C('As'), E.C('Ah')), r2 = ST.rank(1, E.C('7s'), E.C('2h')), r3 = ST.rank(5, E.C('As'), E.C('Ks'));
+  ok(r1.top < 1 && Math.abs(r1.w + r1.t / 2 - 85.2) < 1.2, `AA 한 명: 상위 ${r1.top.toFixed(1)}%, ${r1.w}%`);
+  ok(r2.top > 90, `72o 한 명: 상위 ${r2.top.toFixed(1)}%`);
+  ok(r3.top < 4, `AKs 다섯 명: 상위 ${r3.top.toFixed(1)}%`);
+  let sum = 0; for (let i = 0; i < 169; i++) sum += ST.weight(i); ok(sum === 1326, `시작 패 조합 수 ${sum}`);
 }
 
 console.log(bad ? `\n${bad}개 틀림` : '\n모두 통과');

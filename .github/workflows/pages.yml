@@ -33,7 +33,8 @@ jobs:
       - name: 올릴 파일만 모으기
         run: |
           mkdir _site
-          cp index.html engine.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png _site/
+          cp index.html engine.js starting.js sutda.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png _site/
+          mkdir -p _site/vendor && cp vendor/qrcode.js _site/vendor/
           mkdir -p _site/mockups && cp docs/mockups/*.html _site/mockups/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

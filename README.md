@@ -2,7 +2,7 @@
 보드게임을 위한 아니 포커를 위한
 
 **Good Game Helper.** 친구들끼리 포커 칠 때 옆에 두는 확률 도우미.
-카드를 탭해서 넣으면 지금 이길 확률, 기다릴 만한 카드, 최종 족보 확률을 바로 보여 줘요. 지금은 텍사스 홀덤만.
+카드를 탭해서 넣으면 지금 이길 확률, 기다릴 만한 카드, 최종 족보 확률, 나를 이길 수 있는 패를 바로 보여 줘요. 텍사스 홀덤과 섯다.
 
 - 정한 내용: [`docs/concept.md`](docs/concept.md)
 - 첫 화면 시안: [`docs/mockups/first-screen.html`](docs/mockups/first-screen.html)
@@ -13,7 +13,10 @@
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 화면 전체 |
-| `engine.js` | 족보 판정 · 몬테카를로 승률 계산 (브라우저 기능 안 씀) |
+| `engine.js` | 홀덤 족보 판정 · 몬테카를로 승률 · 나를 이기는 패 (브라우저 기능 안 씀) |
+| `sutda.js` | 섯다 족보 · 특수 패 · 승률 |
+| `starting.js` | 스타팅 핸드 표 (`node scripts/build-starting.mjs 20000`로 다시 만듦) |
+| `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
 | `scripts/check.mjs` | 엔진 검사 (`node scripts/check.mjs`) |
 | `manifest.webmanifest`, `sw.js`, `icon*` | 홈 화면 앱 · 인터넷 없이 쓰기 |
 
