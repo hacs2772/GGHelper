@@ -91,7 +91,7 @@ body.hid:not(.peek) .slot.hole .f{display:none}
 body.hid:not(.peek) .slot.hole .bk{display:grid;place-items:center;width:60%;aspect-ratio:1;border-radius:50%;background:#fff;color:#9a2330;font-size:12px;font-weight:900}
 .res{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:10px 2px 4px}
 .rl{display:grid;gap:6px;justify-items:start}
-.eye{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);font-size:14px;font-weight:700}
+.eye{height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);font-size:14px;font-weight:700}
 .rr{text-align:right}
 #pct{font-size:clamp(52px,16vw,88px);font-weight:850;line-height:.92;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pct small{font-size:.42em;margin-left:2px;color:var(--mute);letter-spacing:0}
@@ -102,9 +102,9 @@ body.hid:not(.peek) .slot.hole .bk{display:grid;place-items:center;width:60%;asp
 .legend b{font-weight:800}
 .legend .w b{color:var(--win)}.legend .l b{color:var(--lose)}
 .dead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:10px 2px 0;font-size:14px}
-.dg{display:inline-flex;gap:4px;align-items:center;font-weight:650;background:none;border:0;padding:4px 0;font-size:14px}
+.dg{display:inline-flex;gap:4px;align-items:center;font-weight:650;background:none;border:0;padding:0;min-height:44px;font-size:14px}
 .dg.live{color:var(--gold)}
-.addseen{height:32px;padding:0 12px;border-radius:16px;border:1px dashed rgba(255,255,255,.4);background:none;font-size:14px;font-weight:650}
+.addseen{height:44px;padding:0 14px;border-radius:22px;border:1px dashed rgba(255,255,255,.4);background:none;font-size:14px;font-weight:650}
 .mc{display:inline-block;background:#fff;border-radius:5px;padding:1px 5px;font-weight:800;font-size:14px;line-height:1.35;white-space:nowrap}
 .mc.hwm{color:var(--hw)}
 .note{margin:8px 2px 0;font-size:14px;color:var(--gold)}
@@ -161,7 +161,7 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .lin{max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-height:100%;display:flex;flex-direction:column}
 .ltop{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
 .gtab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 26px}
-.gtab button,.gtab span{height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-size:15px;font-weight:700;color:var(--mute)}
+.gtab button,.gtab span{height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-size:15px;font-weight:700;color:var(--mute)}
 .gtab button{color:var(--ink)}
 .gtab .on{background:var(--ink);color:#0a3524;border-color:var(--ink)}
 .launch h1{font-size:clamp(34px,10vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px}
@@ -181,13 +181,13 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 .shh p{margin:2px 0 0;font-size:14px}
 .shh>div:first-child{margin-right:auto}
 .prev{display:flex;gap:4px}
-.ps{border:2px solid transparent;border-radius:8px;padding:1px;background:none;min-width:34px;height:34px;display:grid;place-items:center;color:var(--mute);font-weight:800}
+.ps{border:2px solid transparent;border-radius:8px;padding:1px;background:none;min-width:44px;height:44px;display:grid;place-items:center;color:var(--mute);font-weight:800}
 .ps.on{border-color:var(--gold)}
 .acts{display:grid;gap:8px}
 .acts button{height:56px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);font-size:17px;font-weight:750}
 .acts .go{background:var(--gold);color:#1d1600;border:0}
 .tabs{display:flex;gap:6px;margin:0 4px 14px;overflow-x:auto}
-.tabs button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-weight:700;white-space:nowrap}
+.tabs button{height:44px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-weight:700;white-space:nowrap}
 .tabs button.on{background:var(--ink);color:#0a3524;border-color:var(--ink)}
 .gb{padding:0 4px}
 .rr2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -275,7 +275,8 @@ body.hid:not(.peek) #made,body.hid:not(.peek) #madeN,body.hid:not(.peek) #nutc,b
 {
 const {RK,RT,SU,SUN,CAT,C,STR,ev,handName,sim,grp,beaters}=GGEngine,ST=GGStart,SD=GGSutda;
 const $=s=>document.querySelector(s);
-const pf=x=>x>0&&x<1||x>=99.5&&x<100?x.toFixed(1):String(Math.round(x));
+// 0이나 100이 아닌데 0.0 · 100.0으로 보이지 않게 (아주 작으면 <0.1, 아주 크면 >99.9)
+const pf=x=>x>0&&x<.05?'<0.1':x>99.95&&x<100?'>99.9':x>0&&x<1||x>=99.5&&x<100?x.toFixed(1):String(Math.round(x));
 const KEY='gghelper.v1';
 let S,hist=[],job=0,P=null,sjob=0,LG='holdem';
 const isH=()=>S.game!=='sutda';
@@ -311,7 +312,9 @@ function put(s,c){const first=s.k==='hole'&&!S.hide;mut(()=>{setS(s,c);if(s.k===
 function fly(r,s){
   if(calm())return;const el=document.querySelector(`#cards [data-k="${s.k}"][data-i="${s.i}"]`);if(!el||!el.animate)return;
   const t=el.getBoundingClientRect(),dx=r.left+r.width/2-t.left-t.width/2,dy=r.top+r.height/2-t.top-t.height/2;
-  el.style.zIndex=3;el.animate([{transform:`translate(${dx}px,${dy}px) scale(${Math.min(1.3,r.width/t.width)})`,opacity:.5},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.25,1)'}).onfinish=()=>{el.style.zIndex=''};
+  // 날아가는 동안은 눌리지 않게 (빨리 연달아 누를 때 날아가는 카드가 대신 눌리던 문제)
+  el.style.zIndex=3;el.style.pointerEvents='none';const an=el.animate([{transform:`translate(${dx}px,${dy}px) scale(${Math.min(1.3,r.width/t.width)})`,opacity:.5},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.25,1)'});
+  an.onfinish=an.oncancel=()=>{el.style.zIndex='';el.style.pointerEvents=''};
 }
 // 처음 두 번만 "꾹 누르면 보여요" 알려 줘요
 const TIPK='gghelper.v1.tip';
@@ -398,7 +401,7 @@ function common(){
   vis('#empty',!ready);vis('#now',ready);
   if(!ready){vis('#nextc',0);vis('#distc',0);vis('#nutc',0);setPct(null);$('#sub').textContent='내 패를 넣어 주세요';bar(0,0,0);$('#leg').innerHTML='';
     $('#emptyT').textContent='패를 받으면 아래 자판에서 눌러요';$('#emptyP').textContent=isH()?'내 패 두 장, 그다음 공용 카드가 깔리는 대로 한 장씩 누르면 돼요. 내 패는 넣자마자 가려져요.':'받은 두 장을 누르면 바로 가려지고 승률이 나와요. 광 · 열끗 표시가 있는 카드는 그 칸을 눌러요.';return false}
-  if(!oppsLeft()){vis('#nextc',0);vis('#distc',0);vis('#nutc',0);setPct(100);$('#sub').textContent='상대가 모두 다이했어요';bar(100,0,0);return false}
+  if(!oppsLeft()){vis('#nextc',0);vis('#distc',0);vis('#nutc',0);setPct(100);$('#made').textContent=isH()?madeText(S.hole,S.board.filter(c=>c!=null)).t:SD.hand(S.hole[0],S.hole[1]).name;$('#madeN').textContent='상대가 모두 다이해서 내가 가져가요';$('#sub').textContent='상대가 모두 다이했어요';bar(100,0,0);return false}
   return true;
 }
 function nutsHTML(r,name,ex,final){
@@ -415,9 +418,10 @@ function analyzeS(){
   const nb=SD.beaters(S.hole,dead);
   $('#madeN').textContent=why[me.f]||(nb.beat?`남은 카드로 나올 수 있는 패 ${nb.total}가지 중 ${nb.beat}가지가 나보다 세요`:'남은 카드로는 나를 이길 패가 없어요');
   vis('#nutc',1);$('#nutT').textContent='나를 이길 수 있는 패 (한 명과 붙을 때)';$('#nut').innerHTML=nutsHTML(nb,g=>g.name,g=>g.ex,true);
-  $('#sub').textContent=`상대 ${opp}명 · 계산 중`;
+  const lab=opp<oppsLeft()?`카드가 모자라 상대 ${opp}명만`:`상대 ${opp}명`;
+  $('#sub').textContent=`${lab} · 계산 중`;
   setTimeout(()=>{if(id!==job)return;const r=SD.odds(S.hole,opp,dead,fx,40000);const W=r.w*100,T=r.t*100;
-    setPct(W);$('#sub').textContent=fx.length?`상대 ${opp}명 · 보인 카드 반영`:`상대 ${opp}명 기준`;bar(W,T,Math.max(0,100-W-T))},0);
+    setPct(W);$('#sub').textContent=fx.length?`${lab} · 보인 카드 반영`:opp<oppsLeft()?`${lab}으로 계산`:`${lab} 기준`;bar(W,T,Math.max(0,100-W-T))},0);
 }
 function analyzeH(){
   const id=++job,hole=S.hole,b=S.board.filter(c=>c!=null),k=b.length;
@@ -477,7 +481,9 @@ function heat(G,done,left,cur){
 
 /* ---------- sheets ---------- */
 const ov=$('#ov'),sh=$('#sh');
-const open=(html,tall)=>{$('#shc').innerHTML=html;sh.classList.toggle('tall',!!tall);ov.hidden=false};
+// 안드로이드 뒤로 가기: 앱이 꺼지지 않고 열린 창부터 닫혀요 (기록 한 칸만 써요)
+const backSpot=()=>{try{if(!(history.state&&history.state.gg))history.pushState({gg:1},'')}catch(e){}};
+const open=(html,tall)=>{$('#shc').innerHTML=html;sh.classList.toggle('tall',!!tall);if(ov.hidden)backSpot();ov.hidden=false};
 const close=()=>{ov.hidden=true;P=null;sjob++};
 const head=(t,sub,btn='닫기')=>`<div class="shh"><div><h2>${t}</h2>${sub?`<p class="mut">${sub}</p>`:''}</div>${btn?`<button class="pill" data-act="close">${btn}</button>`:''}</div>`;
 function openPick(name,slots,single){P={name,slots,single,i:Math.max(0,slots.findIndex(s=>getS(s)==null))};drawPick()}
@@ -511,7 +517,7 @@ function showLaunch(){
   LG=S.game;drawLaunch();
   const going=!S.sample&&[...S.hole,...S.board].some(c=>c!=null);
   const r=$('#resume');r.hidden=!(going||S.sample);r.textContent=S.sample?'예시 판 둘러보기':'하던 판 이어서 보기';
-  close();$('#launch').hidden=false;
+  close();$('#launch').hidden=false;if(S&&!S.sample&&booted)backSpot();
 }
 function drawLaunch(){
   $('#gtab').innerHTML=[['holdem','텍사스 홀덤'],['sutda','섯다']].map(([g,t])=>`<button class="${g===LG?'on':''}" data-act="lg" data-g="${g}">${t}</button>`).join('')+'<span>고스톱 (곧)</span>';
@@ -562,7 +568,10 @@ document.addEventListener('click',e=>{
   if(a==='slot'){const k=b.dataset.k,i=+b.dataset.i,c=k==='hole'?S.hole[i]:S.board[i];
     if(k==='hole'&&c!=null&&hiding())return;
     if(c!=null)return openPick(`${slotName({k,i})} 바꾸기`,[{k,i}],true);
-    return openPick(slotName({k,i}),[{k,i}],true)}
+    // 빈 칸은 순서대로: 플랍 전에 턴 칸을 눌러도 플랍부터 채워요 (계산이 어긋나지 않게)
+    const o=order(),nx=nextSlot(),at=o.findIndex(x=>x.k===k&&x.i===i),ni=nx?o.findIndex(x=>x.k===nx.k&&x.i===nx.i):at;
+    const from=Math.min(at,ni),grp=o.slice(from).filter(x=>getS(x)==null&&(x.k==='hole'?x.k===o[from].k:o[from].k==='board'&&(o[from].i<3?x.i<3:x.i===o[from].i)));
+    return openPick(slotName(o[from]),grp.length?grp:[{k,i}],grp.length<2)}
   if(a==='undo'){if(hist.length){S=JSON.parse(hist.pop());render()}return}
   if(a==='launch')return showLaunch();
   if(a==='lg'){LG=b.dataset.g;return drawLaunch()}
@@ -587,6 +596,8 @@ document.addEventListener('pointerdown',e=>{if(hiding()&&e.target.closest('.slot
 for(const t of ['pointerup','pointercancel','blur'])window.addEventListener(t,()=>document.body.classList.remove('peek'));
 $('#cards').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+window.addEventListener('popstate',()=>{if(!ov.hidden)return close();if(!$('#launch').hidden&&!S.sample)$('#launch').hidden=true});
+let booted=false;
 let mq=matchMedia('(max-width:560px)');try{mq.addEventListener('change',()=>{if(S)render()})}catch(e){}
 const farObs=new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('far',!e.isIntersecting)},{rootMargin:'-60px 0px 0px 0px'});
 farObs.observe($('#pct'));
@@ -600,7 +611,7 @@ document.addEventListener('pointerdown',keepAwake,{passive:true});
 function start(d){
   let s=null;try{s=valid(d&&d.S)}catch(e){}
   if(!s){try{s=valid(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
-  S=s||sample();render();showLaunch();
+  S=s||sample();render();showLaunch();booted=true;
 }
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>({S}))}catch(e){}
