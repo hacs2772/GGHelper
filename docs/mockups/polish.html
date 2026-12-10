@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGHelper 다듬기 시안</title>
+<style>
+@font-face{font-family:"GG Sans";src:url(../../fonts/gg-sans.woff2) format("woff2");font-weight:45 930}
+@font-face{font-family:"GG Sans";src:url(fonts/gg-sans.woff2) format("woff2");font-weight:45 930}
+:root{--bg:#0a3524;--panel:#072a1c;--panel2:#0d3a28;--ink:#f2f7f3;--mute:#a6c6b4;--line:rgba(255,255,255,.13);--gold:#ffcf4a;--win:#5ee39b;--lose:#ff6b6b;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a;--hw:#b3122b}
+*{box-sizing:border-box}
+body{margin:0;background:#06180f;color:var(--ink);font:16px/1.5 "GG Sans",-apple-system,"Apple SD Gothic Neo",sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.top p{margin:0 0 6px;color:var(--mute)}
+.fix{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:16px 0 26px}
+.fix h2{font-size:18px;margin:0 0 6px}
+.fix ul{margin:0;padding-left:20px;display:grid;gap:3px;font-size:15px}
+.opts{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.opt h2{font-size:22px;margin:0 0 2px;letter-spacing:-.02em}
+.opt h2 b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1d1600;margin-right:8px;font-size:18px}
+.opt>p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.opt ul{margin:12px 0 0;padding-left:20px;font-size:15px;display:grid;gap:3px}
+.opt ul .minus{color:#ffb3a8}
+/* phone frame */
+.ph{width:min(100%,375px);height:667px;margin:0 auto;border-radius:30px;overflow:hidden;background:var(--bg);border:6px solid #000;position:relative;font-size:16px}
+.hd{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.03em;margin-right:auto}.logo b{color:var(--gold)}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:650;display:inline-flex;align-items:center;white-space:nowrap}
+.felt{margin:0 10px;border-radius:24px;padding:12px;background:radial-gradient(120% 90% at 50% 38%,#16855a 0%,#0f6142 45%,#0a4630 100%);box-shadow:inset 0 0 0 6px #05200f,inset 0 0 0 7px rgba(255,255,255,.1)}
+.seats{display:flex;gap:6px;flex-wrap:wrap}
+.chip{--cc:#d6343f;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:850;color:#fff;background:radial-gradient(circle,var(--cc) 0 49%,rgba(255,255,255,.85) 50% 54%,transparent 55%),repeating-conic-gradient(from 8deg,#fff 0 14deg,var(--cc) 14deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35);flex:none}
+.c1{--cc:#2563c9}.c2{--cc:#2b2d30}.c3{--cc:#7d42b8}.c4{--cc:#e0761e}.me{--cc:#e9b62c;color:#2a1d00}
+.out{filter:grayscale(1) brightness(.6);opacity:.55}
+.hint{margin:6px 2px 10px;font-size:14px;font-weight:650}.hint span{color:var(--mute)}
+.row{display:grid;gap:5px;grid-template-columns:repeat(2,1fr) 6px repeat(3,1fr) 4px repeat(2,1fr)}
+.lab{display:grid;gap:5px;grid-template-columns:repeat(2,1fr) 6px repeat(3,1fr) 4px repeat(2,1fr);font-size:13px;color:var(--mute);text-align:center;font-weight:650;margin-top:4px}
+/* old card */
+.oc{aspect-ratio:5/7;border-radius:9px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:850;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.oc b{font-size:22px;letter-spacing:-.05em}.oc i{font-style:normal;font-size:17px;margin-top:2px}
+/* new card: corner index + big suit */
+.nc{aspect-ratio:5/7;border-radius:8px;background:linear-gradient(#fff,#f3f1ea);position:relative;box-shadow:0 1px 0 rgba(0,0,0,.3),0 5px 10px rgba(0,0,0,.25);font-weight:850;line-height:1;overflow:hidden}
+.nc .ix{position:absolute;left:4px;top:4px;display:grid;justify-items:center;font-size:15px;letter-spacing:-.06em}
+.nc .ix i{font-style:normal;font-size:11px;margin-top:1px}
+.nc .pip{position:absolute;right:3px;bottom:2px;font-size:26px}
+.nc.big .ix{font-size:22px;left:6px;top:6px}.nc.big .ix i{font-size:15px}.nc.big .pip{font-size:44px;right:6px;bottom:4px}
+.r{color:var(--s1)}.k{color:var(--s0)}.bl{color:var(--s2)}.g{color:var(--s3)}
+.emp{aspect-ratio:5/7;border-radius:8px;border:2px dashed rgba(255,255,255,.3);background:rgba(0,0,0,.12)}
+.emp.nx{border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(255,207,74,.2)}
+.emp.pl{display:grid;place-items:center;color:rgba(255,255,255,.55);font-size:20px;font-weight:400}
+.res{display:flex;align-items:flex-end;justify-content:space-between;margin:10px 2px 4px}
+.eye{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);font-size:14px;font-weight:700;display:inline-flex;align-items:center}
+.sm{font-size:14px;color:var(--mute);font-weight:600}
+.pct{font-size:64px;font-weight:850;line-height:.92;letter-spacing:-.05em;text-align:right}.pct small{font-size:.42em;color:var(--mute);letter-spacing:0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 2px 0}.bar i{display:block}
+.leg{display:flex;justify-content:space-between;font-size:14px;margin:6px 2px 0}.leg b{font-weight:800}
+.pad{margin:10px 10px 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 8px}
+.padh{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}.padh span{color:var(--gold);font-weight:750;font-size:15px}
+.kp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.kp span{height:44px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:850;font-size:19px;letter-spacing:-.05em}
+.kp span.x{opacity:.16}
+.kp .sp{grid-column:1/-1;height:2px;background:none}
+.kp .e{background:none}
+/* B */
+.tabs{display:flex;gap:6px;margin:12px 10px 8px}
+.tabs span{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;white-space:nowrap}
+.tabs .on{background:var(--ink);color:#0a3524}
+.card{margin:0 10px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px}
+.card h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.mc{display:inline-block;background:#fff;border-radius:5px;padding:1px 5px;font-weight:800;font-size:14px;line-height:1.35;margin:2px 2px 0 0}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:10px 10px 14px;background:linear-gradient(transparent,var(--bg) 22%);display:flex;gap:8px}
+.dock span{height:56px;border-radius:16px;display:grid;place-items:center;font-weight:750;font-size:17px;border:1px solid var(--line);background:var(--panel2);padding:0 16px}
+.dock .go{flex:1;background:var(--gold);color:#1d1600;border:0}
+/* C */
+.table{margin:6px 8px 0;position:relative;height:320px}
+.rail{position:absolute;inset:0;border-radius:150px/120px;background:linear-gradient(#5a3a22,#3b2414);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.15)}
+.cloth{position:absolute;inset:14px;border-radius:136px/108px;background:radial-gradient(90% 80% at 50% 45%,#18905f 0%,#0f6142 55%,#0a4630 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 8px 18px rgba(0,0,0,.35)}
+.seat{position:absolute;transform:translate(-50%,-50%)}
+.mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:250px}
+.mid .b5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mine{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);display:flex;gap:6px}
+.mine .nc{width:62px}
+.cpct{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);text-align:center}
+.cpct b{font-size:46px;font-weight:850;letter-spacing:-.05em;line-height:1}.cpct small{font-size:20px;color:var(--mute)}
+.cpct div{font-size:13px;color:#cfe3d8;font-weight:650}
+/* hwatu */
+.hwsec{margin-top:40px}
+.hwsec h2{font-size:22px;margin:0 0 4px}
+.hwrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 4px}
+.hwrow .t{width:100%;font-weight:750;margin-top:8px}
+.hc{width:66px;aspect-ratio:5/8;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--hw);font-weight:850;line-height:1;position:relative;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.hc b{font-size:30px}.hc i{font-style:normal;font-size:12px;color:#fff;background:var(--hw);border-radius:5px;padding:1px 5px;margin-top:4px}
+.hn{width:66px;aspect-ratio:5/8;border-radius:8px;background:#fbf7ee;position:relative;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.3);display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 0;color:#2a1a10;text-align:center;line-height:1}
+.hn b{font-size:28px;font-weight:850;color:var(--hw)}
+.hn em{font-style:normal;font-size:12px;font-weight:700;color:#5a4a3a;display:block;margin-top:3px}
+.hn .band{height:22px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.hn .band.n{background:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <h1>GGHelper 다듬기 시안</h1>
+  <p>세 가지 중 하나를 고르거나 섞어도 돼요. 예: "B에 C 카드 모양". 모두 휴대폰(375×667) 크기 그대로예요.</p>
+</div>
+
+<div class="fix">
+  <h2>어느 시안이든 같이 고칠 것</h2>
+  <ul>
+    <li>빈 카드 칸에 "플랍"이 칸 안과 아래에 두 번 써 있어요 → 아래 한 번만</li>
+    <li>내리면 위에 "GG"만 남아 잘린 것처럼 보여요 → 작은 로고 그대로</li>
+    <li>리버까지 넣고 나면 꺼진 자판이 화면 절반을 차지해요 → 접고 결과를 위로</li>
+    <li>"새 판"을 누르면 인원을 다시 골라야 해요 → <b>같은 인원으로 바로 다음 판</b> 한 번에</li>
+    <li>새 버전을 올렸을 때 "새 버전이 있어요 · 눌러서 바꾸기" 알림</li>
+    <li>처음 한 번만 "카드를 꾹 누르면 잠깐 보여요" 알려 주기</li>
+  </ul>
+</div>
+
+<div class="opts">
+
+<!-- A -->
+<section class="opt">
+  <h2><b>A</b>지금 모양 다듬기</h2>
+  <p>자리 배치는 그대로, 카드와 움직임만 진짜처럼</p>
+  <div class="ph">
+    <div class="hd"><div class="logo"><b>GG</b>Helper</div><span class="pill">6명</span><span class="pill">족보</span></div>
+    <div class="felt">
+      <div class="seats"><span class="chip me">나</span><span class="chip c1">1</span><span class="chip c2 out">2</span><span class="chip c3">3</span><span class="chip c4 out">4</span><span class="chip">5</span></div>
+      <p class="hint">남은 상대 3명 · 다이 2명 <span>· 칩 눌러 다이</span></p>
+      <div class="row">
+        <div class="nc r"><div class="ix">A<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="nc r"><div class="ix">K<i>♥</i></div><div class="pip">♥</div></div><span></span>
+        <div class="nc r"><div class="ix">Q<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="nc g"><div class="ix">7<i>♣</i></div><div class="pip">♣</div></div>
+        <div class="nc r"><div class="ix">2<i>♥</i></div><div class="pip">♥</div></div><span></span>
+        <div class="emp nx"></div><div class="emp"></div>
+      </div>
+      <div class="lab"><span style="grid-column:1/3">내 패</span><span style="grid-column:4/7">플랍</span><span style="grid-column:8">턴</span><span style="grid-column:9">리버</span></div>
+      <div class="res"><div style="display:grid;gap:6px"><span class="eye">가리기</span><span class="sm">상대 3명 기준</span></div><div><div class="sm" style="text-align:right">이길 확률</div><div class="pct">50<small>%</small></div></div></div>
+      <div class="bar"><i style="width:50%;background:var(--win)"></i><i style="width:1%;background:#cfd8d3"></i><i style="width:49%;background:var(--lose)"></i></div>
+      <div class="leg"><span>이김 <b style="color:var(--win)">50%</b></span><span>비김 <b>0.8%</b></span><span>짐 <b style="color:var(--lose)">49%</b></span></div>
+    </div>
+    <div class="pad"><div class="padh"><span>턴 카드를 눌러요</span><span class="pill" style="color:var(--ink)">되돌리기</span></div>
+      <div class="kp">
+        <span class="k">A<small>♠</small></span><span class="k">K<small>♠</small></span><span class="k x">Q<small>♠</small></span><span class="k">J<small>♠</small></span><span class="k">10<small>♠</small></span><span class="k">9<small>♠</small></span><span class="k">8<small>♠</small></span>
+        <span class="k">7<small>♠</small></span><span class="k">6<small>♠</small></span><span class="k">5<small>♠</small></span><span class="k">4<small>♠</small></span><span class="k">3<small>♠</small></span><span class="k">2<small>♠</small></span><span class="e"></span>
+        <span class="sp"></span><span class="r">A<small>♥</small></span><span class="r x">K<small>♥</small></span><span class="r x">Q<small>♥</small></span><span class="r">J<small>♥</small></span><span class="r">10<small>♥</small></span><span class="r">9<small>♥</small></span><span class="r">8<small>♥</small></span>
+        <span class="r">7<small>♥</small></span><span class="r">6<small>♥</small></span><span class="r">5<small>♥</small></span><span class="r">4<small>♥</small></span><span class="r">3<small>♥</small></span><span class="r x">2<small>♥</small></span><span class="e"></span>
+        <span class="sp"></span><span class="bl">A<small>♦</small></span><span class="bl">K<small>♦</small></span><span class="bl">Q<small>♦</small></span><span class="bl">J<small>♦</small></span><span class="bl">10<small>♦</small></span><span class="bl">9<small>♦</small></span><span class="bl">8<small>♦</small></span>
+      </div>
+    </div>
+  </div>
+  <ul>
+    <li>카드에 진짜 카드처럼 귀퉁이 숫자 + 큰 무늬</li>
+    <li>카드를 누르면 자판에서 자리로 툭 날아가 놓여요</li>
+    <li>확률 숫자가 바뀔 때 휙 넘어가지 않고 올라가거나 내려가며 바뀌어요</li>
+    <li>빈 칸 글자를 빼서 테이블이 깔끔해져요</li>
+    <li class="minus">분석(나를 이기는 패 · 다음 카드)은 지금처럼 내려야 보여요</li>
+  </ul>
+</section>
+
+<!-- B -->
+<section class="opt">
+  <h2><b>B</b>한 화면에 다 보이게</h2>
+  <p>내리지 않아도 승률 · 내 족보 · 다음 카드가 다 보여요. 자판은 필요할 때만</p>
+  <div class="ph">
+    <div class="hd"><div class="logo"><b>GG</b>Helper</div><span class="pill">6명</span><span class="pill">족보</span></div>
+    <div class="felt" style="padding-bottom:12px">
+      <div class="seats"><span class="chip me">나</span><span class="chip c1">1</span><span class="chip c2 out">2</span><span class="chip c3">3</span><span class="chip c4 out">4</span><span class="chip">5</span></div>
+      <div class="row" style="margin-top:10px">
+        <div class="nc r"><div class="ix">A<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="nc r"><div class="ix">K<i>♥</i></div><div class="pip">♥</div></div><span></span>
+        <div class="nc r"><div class="ix">Q<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="nc g"><div class="ix">7<i>♣</i></div><div class="pip">♣</div></div>
+        <div class="nc r"><div class="ix">2<i>♥</i></div><div class="pip">♥</div></div><span></span>
+        <div class="emp nx"></div><div class="emp"></div>
+      </div>
+      <div class="res" style="margin-top:12px;align-items:center"><div><div class="sm">이길 확률 · 상대 3명</div><div class="leg" style="margin:2px 0 0;gap:10px;justify-content:flex-start"><span>짐 <b style="color:var(--lose)">49%</b></span><span>비김 <b>0.8%</b></span></div></div><div class="pct" style="font-size:58px">50<small>%</small></div></div>
+      <div class="bar"><i style="width:50%;background:var(--win)"></i><i style="width:1%;background:#cfd8d3"></i><i style="width:49%;background:var(--lose)"></i></div>
+    </div>
+    <div class="tabs"><span class="on">내 패</span><span>나를 이기는 패</span><span>다음 카드</span></div>
+    <div class="card">
+      <h3>A 하이카드</h3>
+      <div class="sm" style="color:var(--ink);font-size:15px">플러시 드로우 · ♥ 한 장이면 플러시</div>
+      <div style="margin-top:12px;font-size:15px"><b style="color:var(--win)">좋은 카드 14장</b> <span class="sm">· 다음 한 장에 31%</span></div>
+      <div style="margin-top:4px"><span class="mc r">J♥</span><span class="mc r">10♥</span><span class="mc r">8♥</span><span class="mc r">6♥</span><span class="mc r">5♥</span><span class="mc k">A♠</span><span class="mc bl">A♦</span><span class="mc k">K♠</span><span class="mc sm">+6</span></div>
+      <div class="sm" style="margin-top:10px">옆으로 밀면 다음 칸</div>
+    </div>
+    <div class="dock"><span>되돌리기</span><span class="go">턴 카드 넣기</span></div>
+  </div>
+  <ul>
+    <li>아래 노란 버튼을 누르면 자판이 올라오고, 한 장 넣으면 저절로 내려가요</li>
+    <li>분석은 세 칸으로 나눠 옆으로 밀어서 봐요</li>
+    <li>폰을 아래로 내릴 일이 거의 없어요</li>
+    <li class="minus">카드 한 장 넣을 때 버튼을 한 번 더 눌러요 (플랍은 한 번 열고 세 장)</li>
+  </ul>
+</section>
+
+<!-- C -->
+<section class="opt">
+  <h2><b>C</b>진짜 테이블처럼</h2>
+  <p>위에서 내려다본 둥근 테이블. 상대 칩이 둘레에, 내 패는 내 앞에</p>
+  <div class="ph">
+    <div class="hd"><div class="logo"><b>GG</b>Helper</div><span class="pill">6명</span><span class="pill">족보</span></div>
+    <div class="table">
+      <div class="rail"></div><div class="cloth"></div>
+      <span class="seat chip c1" style="left:12%;top:58%">1</span>
+      <span class="seat chip c2 out" style="left:14%;top:22%">2</span>
+      <span class="seat chip c3" style="left:50%;top:6%">3</span>
+      <span class="seat chip c4 out" style="left:86%;top:22%">4</span>
+      <span class="seat chip" style="left:88%;top:58%">5</span>
+      <div class="mid"><div class="b5">
+        <div class="nc r"><div class="ix">Q<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="nc g"><div class="ix">7<i>♣</i></div><div class="pip">♣</div></div>
+        <div class="nc r"><div class="ix">2<i>♥</i></div><div class="pip">♥</div></div>
+        <div class="emp nx"></div><div class="emp"></div>
+      </div></div>
+      <div class="cpct"><b>50</b><small>%</small><div>이길 확률 · 상대 3명</div></div>
+      <div class="mine"><div class="nc big r"><div class="ix">A<i>♥</i></div><div class="pip">♥</div></div><div class="nc big r"><div class="ix">K<i>♥</i></div><div class="pip">♥</div></div></div>
+    </div>
+    <div class="pad" style="margin-top:34px"><div class="padh"><span>턴 카드를 눌러요</span><span class="pill" style="color:var(--ink)">되돌리기</span></div>
+      <div class="kp">
+        <span class="k">A<small>♠</small></span><span class="k">K<small>♠</small></span><span class="k x">Q<small>♠</small></span><span class="k">J<small>♠</small></span><span class="k">10<small>♠</small></span><span class="k">9<small>♠</small></span><span class="k">8<small>♠</small></span>
+        <span class="k">7<small>♠</small></span><span class="k">6<small>♠</small></span><span class="k">5<small>♠</small></span><span class="k">4<small>♠</small></span><span class="k">3<small>♠</small></span><span class="k">2<small>♠</small></span><span class="e"></span>
+        <span class="sp"></span><span class="r">A<small>♥</small></span><span class="r x">K<small>♥</small></span><span class="r x">Q<small>♥</small></span><span class="r">J<small>♥</small></span><span class="r">10<small>♥</small></span><span class="r">9<small>♥</small></span><span class="r">8<small>♥</small></span>
+        <span class="r">7<small>♥</small></span><span class="r">6<small>♥</small></span><span class="r">5<small>♥</small></span><span class="r">4<small>♥</small></span><span class="r">3<small>♥</small></span><span class="r x">2<small>♥</small></span><span class="e"></span>
+        <span class="sp"></span><span class="bl">A<small>♦</small></span><span class="bl">K<small>♦</small></span><span class="bl">Q<small>♦</small></span><span class="bl">J<small>♦</small></span><span class="bl">10<small>♦</small></span><span class="bl">9<small>♦</small></span><span class="bl">8<small>♦</small></span>
+      </div>
+    </div>
+  </div>
+  <ul>
+    <li>가죽 테두리 테이블, 상대가 둘레에 앉아 있어서 누가 누군지 바로 보여요</li>
+    <li>내 패가 크게 내 앞에 (가리면 뒷면)</li>
+    <li>보기에는 가장 예뻐요</li>
+    <li class="minus">테이블이 자리를 많이 써서 자판이 더 아래로 내려가요</li>
+    <li class="minus">10명이면 둘레가 빽빽해져요</li>
+  </ul>
+</section>
+</div>
+
+<section class="hwsec">
+  <h2>섯다 카드 모양</h2>
+  <p class="sm" style="margin:0">그림은 따라 그리지 않고, 월 이름과 그 달 색 띠만 넣어요</p>
+  <div class="hwrow"><span class="t">지금</span>
+    <div class="hc"><b>1</b><i>광</i></div><div class="hc"><b>3</b><i>광</i></div><div class="hc"><b>4</b><i>열끗</i></div><div class="hc"><b>8</b><i>광</i></div><div class="hc"><b>10</b></div>
+  </div>
+  <div class="hwrow"><span class="t">바꾸면</span>
+    <div class="hn"><div><b>1</b><em>송학</em></div><div class="band" style="background:#b3122b">광</div></div>
+    <div class="hn"><div><b>3</b><em>벚꽃</em></div><div class="band" style="background:#b3122b">광</div></div>
+    <div class="hn"><div><b>4</b><em>흑싸리</em></div><div class="band" style="background:#2f3a2a">열끗</div></div>
+    <div class="hn"><div><b>8</b><em>공산</em></div><div class="band" style="background:#b3122b">광</div></div>
+    <div class="hn"><div><b>10</b><em>오동</em></div><div class="band n"></div></div>
+  </div>
+</section>
+</div>
+</body>
+</html>
