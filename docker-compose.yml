@@ -4,6 +4,7 @@
 #   켜기: start.bat 더블클릭 (처음이면 .env 를 만들어 줘요)
 #   또는: docker compose --profile public --env-file .env up -d --build --wait
 #   끄기: stop.bat
+#   도메인 없이 잠깐 휴대폰으로 보기: quick.bat (임시 주소, 토큰 필요 없음)
 #
 #   - 내 PC 확인용 주소: http://localhost:8092
 #   - 공유기 포트를 열지 않아요. tunnel(cloudflared)이 Cloudflare로 나가는 연결만 만들어요
@@ -30,7 +31,18 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?.env 에 TUNNEL_TOKEN 이 없어요}
+      # 비어 있으면 start.bat 이 먼저 알려 줘요. 여기서 필수로 두면 quick.bat(토큰 없이)이 안 켜져서 비워 둘 수 있게
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     depends_on:
       - web
     profiles: ["public"]
+
+  # 도메인 없이 잠깐 휴대폰으로 볼 때 (quick.bat): Cloudflare 임시 주소 https://아무글자.trycloudflare.com
+  # 계정 · 토큰 필요 없어요. 켤 때마다 주소가 바뀌고, 끄면 그 주소는 없어져요
+  quick:
+    image: cloudflare/cloudflared:latest
+    restart: "no"
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on:
+      - web
+    profiles: ["quick"]

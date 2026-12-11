@@ -13,6 +13,7 @@
 
 - **OracyBlock과 같은 방식으로 띄워요**: 사용자의 집 PC + Docker(`docker compose`) + Cloudflare Tunnel + 사용자가 살 도메인. 켜는 법 [`docs/deploy.md`](docs/deploy.md), `start.bat` / `stop.bat`
   - 컨테이너는 nginx 하나(`Dockerfile`, `deploy/nginx.conf`)와 터널 하나. DB · 서버 코드 없음. 내 PC 확인용 `http://localhost:8092` (asmrBlock 8088, OracyBlock 8090)
+  - 도메인 없이 잠깐 보기: `quick.bat` (compose profile `quick`, trycloudflare 임시 주소, 토큰 필요 없음)
   - 코드에 도메인을 적지 않아요. QR은 지금 열린 주소를 그대로 써요
   - 파일을 더하면 `Dockerfile`의 `COPY` 줄에도 넣어요
 - 휴대폰에서 앱처럼 쓰는 **PWA** (`manifest.webmanifest`, `sw.js`). 한 번 열면 인터넷 없이도 돼요
