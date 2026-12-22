@@ -294,7 +294,7 @@ let S,hist=[],job=0,P=null,sjob=0,LG='holdem';
 const isH=()=>S.game!=='sutda';
 /* ---------- cards ---------- */
 const cls=c=>isH()?`s${c&3}`:'hw';
-const MN=['','송학','매조','벚꽃','흑싸리','난초','모란','홍싸리','공산','국진','오동'];
+const MN=['','송학','매조','벚꽃','흑싸리','난초','모란','홍싸리','공산','국진','단풍'];
 const band=c=>{const t=SD.tagOf(c);return t?`<span class="band${t==='광'?'':' yk'}">${t}</span>`:''};
 const face=c=>isH()?`<span class="ix">${RK[c>>2]}<i>${SU[c&3]}</i></span><span class="pip">${SU[c&3]}</span>`:`<span class="hm"><b>${SD.month(c)}</b><em>${MN[SD.month(c)]}</em></span>${band(c)}`;
 const mini=c=>isH()?`<span class="mc s${c&3}">${RK[c>>2]}${SU[c&3]}</span>`:`<span class="mc hwm">${SD.label(c)}</span>`;
