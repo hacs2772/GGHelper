@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGHelper 사진 시안</title>
+<meta name="claude:search" content="Clickable Korean mockup of a phone game-night helper app, second look: plain white pages with camera-style photos of cards, hwatu, dice, paper and a keyboard, square corners and thin rules. Pick a game from a searchable list that can hold dozens of games and its helper opens: scoreboard, five-dice odds, mafia host, liar word game, go-stop score and StarCraft build timer.">
+<style>
+@font-face{font-family:"GG Sans";src:url(p/gg.woff2) format("woff2");font-weight:45 930;font-display:swap}
+@font-face{font-family:"GG Pen";src:url(p/pen.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"GG Print";src:url(p/print.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#6b6b6b;--line:#dcdcdc;--soft:#f3f3f1;--btn:#141414;--btni:#fff;--red:#c4161c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{word-break:keep-all;background:#fff;color:var(--ink);font:16px/1.5 "GG Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border-radius:0}
+button:focus-visible,input:focus-visible{outline:2px solid #1668d9;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25;letter-spacing:-.025em;font-weight:700}
+img{display:block;width:100%;height:auto}
+.side{display:none}
+#app{background:var(--bg);color:var(--ink);min-height:100%;padding-bottom:28px}
+#app.dark{color-scheme:dark;--bg:#111;--ink:#f1f1ef;--mute:#9c9c98;--line:#333;--soft:#1d1d1d;--btn:#f1f1ef;--btni:#111;--red:#e5484d}
+@media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,360px) 390px;gap:80px;justify-content:center;align-items:center;background:#e9e9e6!important}
+.side{display:block}.side h1{font-size:36px;margin-bottom:12px}.side p{color:#555;font-size:17px}
+#app{height:min(844px,96vh);min-height:0;overflow:auto;scrollbar-width:none;box-shadow:0 0 0 1px #0002,0 18px 50px #0003}}
+.in{max-width:520px;margin:0 auto;padding:0 16px}
+.hd{display:flex;align-items:center;gap:12px;height:54px;position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--line);margin:0 -16px 0;padding:0 16px}
+.hd h2{font-size:17px;margin-right:auto}
+.bk{height:54px;padding:0;border:0;background:none;font-size:15px;color:var(--mute);white-space:nowrap}
+.hd .bk:first-child{padding-right:12px;background:linear-gradient(var(--line),var(--line)) right center/1px 20px no-repeat}
+.card{padding:18px 0;border-bottom:1px solid var(--line)}
+.card.stage,.card:last-child{border:0}
+.card .tabs{margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:10px}
+.m{color:var(--mute);font-size:14px;font-weight:400}
+.go,.b{width:100%;min-height:52px;font-weight:600;font-size:16px;border:1px solid var(--ink);background:none;padding:6px 12px;border-radius:3px}
+.go{background:var(--btn);color:var(--btni);border-color:var(--btn)}
+.in>.go,.in>.b{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.in>.two{margin-top:16px}
+.tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
+.tabs button{flex:none;height:46px;padding:0;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;color:var(--mute);white-space:nowrap}
+.tabs .on{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.st{display:flex;align-items:center;min-height:54px}.st span{margin-right:auto}
+.st button{width:46px;height:44px;border:1px solid var(--line);background:none;font-size:20px;font-weight:400;line-height:1}
+.st b{width:62px;height:44px;line-height:42px;text-align:center;font-size:17px;font-weight:600;border:solid var(--line);border-width:1px 0;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(76px,25vw,108px);font-weight:300;letter-spacing:-.05em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stage{padding:26px 0 20px}.stage h1{font-size:28px;margin-bottom:6px}.stage .m{font-size:15px;margin-bottom:20px}.stage .chips{margin-bottom:18px}
+.phl{height:200px;margin:0 -16px;background:center/cover}
+/* 첫 화면 */
+.wm{display:flex;align-items:center;justify-content:space-between;height:54px;font-weight:800;font-size:19px;letter-spacing:-.04em}.wm span{font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.last{display:block;width:calc(100% + 32px);margin:0 -16px;padding:0;border:0;background:none;text-align:left}
+.last i{display:block;height:min(212px,54vw);background:center/cover}
+.last div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 14px}.last b{font-size:22px;letter-spacing:-.03em}.last span{font-size:14px;color:var(--mute)}
+.find{width:100%;height:46px;border:0;border-radius:0;background:var(--soft);padding:0 14px;font-size:16px}
+.gl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:10px 0;min-height:52px}
+.gl i{width:86px;height:64px;background:center/cover;grid-row:1/3}.gl b{font-size:17px;font-weight:600;letter-spacing:-.02em;align-self:end;line-height:1.3}.gl span{font-size:14px;color:var(--mute);align-self:start}
+.gl.no{grid-template-columns:minmax(0,1fr)}.gl.no b{font-weight:500;font-size:16px}
+.gh{font-size:13px;color:var(--mute);font-weight:400;padding:20px 0 4px;letter-spacing:0}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 -16px}
+.pg button{position:relative;aspect-ratio:1/.92;border:0;padding:0;background:#222 center/cover;text-align:left}
+.pg b{position:absolute;left:0;bottom:0;background:#111;color:#fff;font-size:15px;font-weight:600;padding:6px 11px 5px;line-height:1.3}
+.pg .no{background:#1d1d1d}.pg .no b{background:none;left:3px;bottom:3px;font-weight:500}
+.mock{margin:30px -16px 0;padding:14px 16px 4px;background:var(--soft);font-size:14px}.mock .two{margin-top:8px}.mock .b{min-height:44px;font-size:14px;border-color:var(--line)}.mock .on{background:var(--btn);color:var(--btni)}
+/* 점수판: 종이에 연필로 */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 0 0;border-bottom:1px solid #b9cbd8}
+.pl .n{font:34px/1 "GG Pen",cursive}.pl .n em{font:600 13px/1 "GG Sans",sans-serif;color:var(--red);margin-left:8px;vertical-align:6px}
+.pl .s{font:64px/.86 "GG Pen",cursive;font-variant-numeric:tabular-nums}
+.pl div{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);margin:2px -16px 0}
+.pl div button{height:44px;border:0;background:none;font-size:16px;color:#444;font-weight:500}.pl div button:active{background:#0001}
+#app[data-g=score]{--bg:#f8f6ef;--line:#c9d6de}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:-1px}
+.chip{height:56px;border:1px solid var(--line);margin:0 -1px -1px 0;background:none;font-size:16px;font-weight:600;padding:0}
+.chip.on{background:var(--btn);color:var(--btni);position:relative}.chip.off{color:var(--mute);text-decoration:line-through;opacity:.55}
+/* 주사위 사진 */
+.dice{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px -16px 14px;padding:22px 14px 14px;background:url(p/wood.jpg) center/cover}
+.dice button,.dk button{background:none;border:0;padding:0}
+.dice small{display:block;height:24px;font-size:13px;line-height:24px;text-align:center;color:#d8c6b8;margin-top:6px}
+.dice .k small{color:#fff;background:var(--red);font-weight:600}.dice button:not(.k) img{opacity:1}.dice.pick button:not(.k) img{opacity:.5}
+.dice .e{aspect-ratio:1;border:1px solid #fff6;margin:0 2px 34px;border-radius:4px}.dice .e.nx{border:2px solid #fff}
+.dk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:-14px -16px 0;padding:4px 14px 18px;background:#24140d}.dk button{min-height:48px}
+.say{font-size:23px;font-weight:700;letter-spacing:-.035em;line-height:1.3;margin-bottom:2px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;min-height:32px;font-size:15px}
+.bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.bar i{height:3px;background:var(--line)}.bar i::before{content:"";display:block;height:3px;width:var(--w);background:var(--ink)}
+.cells{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
+.cells button{min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 2px;font-size:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;color:#777}
+.cells b{font-size:18px;font-weight:600;color:var(--ink)}.cells .used b{font:32px/1 "GG Pen",cursive}.cells .used{color:var(--ink)}.cells .rec{background:#fbe9e9;color:var(--red);font-weight:700}.cells button:not(.used):not(.rec) b{color:#9a9a9a;font-weight:400}
+.roll+h1{margin-top:4px}.stage .st{margin-bottom:14px}
+.roll{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;gap:14px;margin:-26px -16px 18px;padding:34px 16px;background:url(p/wood.jpg) center/cover}
+/* 돌려 보기 */
+.pass{padding:22px 0}.pass h1{font-size:30px;margin:2px 0 16px}
+.secret{width:100%;height:min(330px,50vh);border:0;border-radius:6px;display:grid;place-content:center;justify-items:center;gap:6px;background:#141316 url(p/mback.jpg) center/auto 128%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;margin-bottom:14px;color:#fff;padding:0 22px}
+.secret b{font-size:16px;font-weight:500;background:#141316;padding:8px 14px}
+.secret.open{background:#141316;box-shadow:inset 0 0 0 12px #141316,inset 0 0 0 13px #8d8577}.secret.open b{font:800 58px/1.2 "GG Print",serif;background:none;padding:0}.secret.open span{font-size:16px;color:#c9c4b8}
+.secret.red b{color:#d9393a}
+#app[data-g=liar] .secret{background:#fbfaf5;color:#222;box-shadow:0 1px 0 #0002,0 8px 22px #0002;border-radius:1px}
+#app[data-g=liar] .secret b{background:none}#app[data-g=liar] .secret.open b{font:104px/1 "GG Pen",cursive;color:#1f2844}#app[data-g=liar] .secret.open span{color:#666}
+/* 고스톱 */
+.hwg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 4px}
+.hw{border:0;background:none;padding:0;font-size:13px;color:var(--mute);line-height:1.4}
+.hw i{display:block;aspect-ratio:180/283;border-radius:3px;background:url(p/hw.jpg) 0 0/1200% 200%;opacity:.3;margin-bottom:3px}
+.hw.on{color:var(--ink);font-weight:700}.hw.on i{opacity:1;box-shadow:0 2px 6px #0007}
+.sum{position:sticky;bottom:0;background:#141414;color:#fff;margin:0 -16px -28px;padding:12px 16px 16px;display:flex;align-items:center;gap:16px}
+.sum b{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap}.sum span{font-size:14px;line-height:1.4;color:#ccc}
+.tg button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line);background:none;padding:0;text-align:left}.tg button::after{content:"아니요";color:var(--mute)}.tg .on::after{content:"네, 두 배";color:var(--red);font-weight:700}
+/* 스타 */
+.bd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 0}
+.bd b{font-size:18px;font-weight:600}.bd span{color:var(--mute);font-size:14px;grid-column:1}.bd em{font-style:normal;grid-row:1/3;grid-column:2;font-size:14px}
+.now{padding:14px 0 18px;min-height:168px;display:grid;align-content:center}
+.now h1{font-size:clamp(38px,11.5vw,50px);letter-spacing:-.045em;line-height:1.12}.now p{font-size:16px;color:var(--mute)}
+.clk{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:6px 16px}
+.clk b{font-size:48px;font-weight:300;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.clk button{height:46px;padding:0 4px;border:0;background:none;font-size:15px;color:var(--mute)}
+#nx{display:flex;justify-content:space-between;gap:10px;padding:13px 16px;margin:0 -16px 14px;background:var(--soft);font-weight:600}#nx b{color:#ff7a70;white-space:nowrap}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:3em 3.6em minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.tl li:last-child{border:0}.tl span{color:var(--mute);font-variant-numeric:tabular-nums;font-size:15px}.tl .past{opacity:.4}.tl .cur{font-weight:700}.tl .cur span{color:var(--ink)}
+.foot{margin-top:16px;font-size:13px;color:var(--mute)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:488px;margin:0 auto;background:#141414;color:#fff;border-radius:3px;padding:14px 16px;z-index:9;box-shadow:0 0 0 1px #fff3}#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<section class="side"><h1>사진으로 바꾼 시안</h1><p>오른쪽 화면을 폰이라고 생각하고 눌러 보세요. 맨 아래에서 첫 화면 모양을 바꿔 볼 수 있어요.</p></section>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),R=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const die=n=>`<img src="p/die${n}.png" alt="${n}" width="118" height="118">`;
+let toastT;const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)};
+let voice=true;const speak=t=>{if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}};
+const head=(t,x='')=>`<div class="hd"><button class="bk" data-a="home">‹ 게임</button><h2>${t}</h2>${x}</div>`;
+const step=(l,v,k,u='')=>`<div class="st"><span>${l}</span><button data-a="dec" data-v="${k}" aria-label="${l} 줄이기">−</button><b>${v}${u}</b><button data-a="inc" data-v="${k}" aria-label="${l} 늘리기">+</button></div>`;
+const tabs=(k,cur,a)=>`<div class="tabs">${a.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+const chips=(a,act,on,off)=>`<div class="chips">${a.map((n,i)=>`<button class="chip${on===i?' on':''}${off&&off[i]?' off':''}" ${off&&off[i]?'disabled':''} data-a="${act}" data-v="${i}">${n}</button>`).join('')}</div>`;
+
+/* ---------- 게임 고르기 ---------- */
+const GM=[['holdem','텍사스 홀덤','내가 이길 확률','카드'],['sutda','섯다','내가 이길 확률','화투'],['gostop','고스톱 점수','먹은 패가 몇 점인지','화투'],['yacht','요트다이스','어떤 주사위를 남길지','주사위'],['mafia','마피아','폰이 사회자를 해요','모임'],['liar','라이어 게임','한 명만 낱말을 몰라요','모임'],['score','점수판','순서 뽑기, 타이머, 주사위','도구'],['star','스타 빌드','지금 뭘 지을지','PC']];
+// 게임이 많아졌을 때를 보여 주려고 넣은 이름 (만든 것이 아니에요)
+const MORE=[['세븐포커','카드'],['블랙잭','카드'],['원카드','카드'],['훌라','카드'],['도둑잡기','카드'],['맞고','화투'],['민화투','화투'],['윷놀이','주사위'],['주사위 야구','주사위'],['빙고','모임'],['초성 게임','모임'],['몸으로 말해요','모임'],['스피드 퀴즈','모임'],['밸런스 게임','모임'],['끝말잇기','모임'],['장기 시계','도구'],['바둑 시계','도구'],['체스 시계','도구'],['당구 점수','도구'],['볼링 점수','도구'],['탁구 점수','도구'],['스타2 빌드','PC']].map(x=>['',x[0],'',x[1]]);
+const CAT=['전체','카드','화투','주사위','모임','도구','PC'],hm={v:0,many:0,cat:'전체',q:''};
+const pic=k=>`style="background-image:url(p/${k}.jpg)"`;
+const row=g=>`<button class="gl${g[0]?'':' no'}" data-a="open" data-v="${g[0]}">${g[0]?`<i ${pic(g[0])}></i>`:''}<b>${g[1]}</b>${g[2]?`<span>${g[2]}</span>`:''}</button>`;
+const glist=()=>{const all=[...GM,...(hm.many?MORE:[])],q=hm.q.trim(),a=all.filter(g=>(hm.cat==='전체'||g[3]===hm.cat)&&(!q||g[1].includes(q)));
+if(!a.length)return `<p class="m" style="padding:26px 0">"${q.replace(/[&<>"]/g,'')}" 게임은 아직 없어요</p>`;
+if(hm.v)return `<div class="pg">${a.map(g=>`<button class="${g[0]?'':'no'}" ${g[0]?pic(g[0]):''} data-a="open" data-v="${g[0]}"><b>${g[1]}</b></button>`).join('')}</div>`;
+return hm.many&&hm.cat==='전체'&&!q?CAT.slice(1).map(c=>`<h2 class="gh">${c}</h2>`+a.filter(g=>g[3]===c).map(row).join('')).join(''):a.map(row).join('')};
+const Home=()=>`<div class="in"><div class="wm">GGHelper<span>친구 초대</span></div>${hm.v?'':`<button class="last" data-a="open" data-v="yacht"><i ${pic('yacht')}></i><div><b>요트다이스</b><span>지난번에 한 게임</span></div></button>`}<input class="find" id="find" type="search" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off">${tabs('cat',hm.cat,CAT.map(c=>[c,c]))}<div id="gl">${glist()}</div>
+<div class="mock">시안에서만 보이는 버튼이에요<div class="two"><button class="b ${hm.v?'':'on'}" data-a="hv" data-v="0">가. 목록</button><button class="b ${hm.v?'on':''}" data-a="hv" data-v="1">나. 사진 크게</button></div><button class="b" style="margin:8px 0 10px" data-a="hmany">${hm.many?'다시 8개로 보기':'게임이 30개로 늘면?'}</button></div></div>`;
+
+/* ---------- 점수판 + 도구 ---------- */
+const sc={tab:'score',names:['나','민지','준호','서연'],s:[12,18,9,15],h:[],low:0,pick:null,teams:null,tn:2,sec:60,left:60,run:0,dice:[4,2],dn:2};
+const Score=()=>{const T=sc.tab,best=(sc.low?Math.min:Math.max)(...sc.s);let b='';
+if(T==='score')b=`${sc.names.map((n,i)=>`<div class="pl${sc.s[i]===best?' top1':''}"><span class="n">${n}${sc.s[i]===best?'<em>1등</em>':''}</span><span class="s">${sc.s[i]}</span><div>${[-1,1,5,10].map(v=>`<button data-a="add" data-i="${i}" data-v="${v}">${v>0?'+':'−'}${Math.abs(v)}</button>`).join('')}</div></div>`).join('')}<div class="two"><button class="b" data-a="undo" ${sc.h.length?'':'disabled style="opacity:.45"'}>되돌리기</button><button class="b" data-a="low">${sc.low?'낮은':'높은'} 점수가 1등</button></div><div class="card">${step('사람',sc.names.length,'people','명')}</div>`;
+if(T==='first')b=`<div class="card stage"><h1>${sc.pick==null?'누가 먼저 할까요?':sc.names[sc.pick]+' 먼저!'}</h1><p class="m">버튼을 누르면 한 명을 골라 줘요</p>${chips(sc.names,'none',sc.pick)}<button class="go" data-a="pick">${sc.pick==null?'뽑기':'다시 뽑기'}</button></div>`;
+if(T==='team')b=`<div class="card">${step('팀',sc.tn,'tn','팀')}</div>${sc.teams?sc.teams.map((t,i)=>`<div class="card"><h3>${i+1}팀</h3>${chips(t,'none')}</div>`).join(''):''}<button class="go" data-a="team">${sc.teams?'다시 나누기':'팀 나누기'}</button>`;
+if(T==='time')b=`<div class="card stage"><div class="big" id="tm">${mmss(sc.left)}</div>${tabs('sec',sc.sec,[[30,'30초'],[60,'1분'],[180,'3분'],[300,'5분']])}<div class="two"><button class="b" data-a="treset">처음부터</button><button class="go" data-a="trun">${sc.run?'멈추기':'시작'}</button></div></div>`;
+if(T==='dice')b=`<div class="card stage"><div class="roll">${sc.dice.map(d=>`<div style="width:${sc.dn>3?72:104}px">${die(d)}</div>`).join('')}</div><h1>합계 ${sc.dice.reduce((a,x)=>a+x,0)}</h1>${step('주사위',sc.dn,'dn','개')}<button class="go" data-a="roll">굴리기</button></div>`;
+return `<div class="in">${head('점수판')}${tabs('stab',T,[['score','점수'],['first','먼저 할 사람'],['team','팀'],['time','타이머'],['dice','주사위']])}${b}</div>`};
+
+/* ---------- 요트다이스 ---------- */
+const CT=['1','2','3','4','5','6','초이스','포카드','풀하우스','작은 스트레이트','큰 스트레이트','요트'],sum=d=>d.reduce((a,x)=>a+x,0),cnt=d=>{const c=[0,0,0,0,0,0,0];d.forEach(x=>c[x]++);return c};
+const pts=(k,d)=>{const c=cnt(d),s=new Set(d),run=n=>[1,2,3].some(a=>a+n<=7&&[...Array(n)].every((_,i)=>s.has(a+i)));
+return k<6?c[k+1]*(k+1):k===6?sum(d):k===7?(Math.max(...c)>=4?sum(d):0):k===8?((c.includes(3)&&c.includes(2))||c.includes(5)?sum(d):0):k===9?(run(4)?15:0):k===10?(run(5)?30:0):c.includes(5)?50:0};
+const MS=[[[]]];for(let n=1;n<=5;n++){MS[n]=[];for(const a of MS[n-1])for(let d=a[a.length-1]||1;d<=6;d++)MS[n].push([...a,d])}
+const key=a=>[...a].sort().join('');
+// 남긴 주사위마다 기댓값: 하나씩 더 굴린 평균을 5개에서 0개까지 거꾸로 채워요
+const E=V=>{const e={...V};for(let n=4;n>=0;n--)for(const a of MS[n]){let t=0;for(let d=1;d<=6;d++)t+=e[key([...a,d])];e[key(a)]=t/6}return e};
+const subs=d=>{const o={};for(let m=0;m<32;m++){const a=d.filter((_,i)=>m>>i&1);o[key(a)]=1}return Object.keys(o)};
+const SUB={};for(const d of MS[5])SUB[key(d)]=subs(d);
+const solve=f=>{const V0={};for(const d of MS[5])V0[key(d)]=f(d);const e1=E(V0),V1={};for(const k in SUB)V1[k]=Math.max(...SUB[k].map(s=>e1[s]));const e2=E(V1);return{1:e1,2:e2}};
+const PAR=CT.map((_,k)=>{const s=solve(d=>pts(k,d)),V={};for(const q in SUB)V[q]=Math.max(...SUB[q].map(x=>s[2][x]));return E(V)['']});
+const IND=[7,8,9,10,11].map(k=>[k,solve(d=>pts(k,d)>0?1:0)]);
+const ya={d:[3,3,5,3,1],left:2,used:{0:2,4:15,8:19},keep:null};let yc=null,ykk='';
+const yBest=()=>{const u=Object.keys(ya.used).join();if(ykk!==u){ykk=u;yc=solve(d=>Math.max(...CT.map((_,k)=>k in ya.used?-99:pts(k,d)-PAR[k])))}const t=yc[ya.left];return SUB[key(ya.d)].reduce((a,b)=>t[b]>t[a]+1e-9?b:a)};
+const Yacht=()=>{const d=ya.d,full=d.length===5;let keep='',km=[];
+if(full&&ya.left){keep=yBest();const c=[...keep];km=d.map(x=>{const i=c.indexOf(String(x));if(i<0)return 0;c.splice(i,1);return 1});ya.keep=km}
+const open=CT.map((_,k)=>k).filter(k=>!(k in ya.used)),rec=full&&!ya.left?open.reduce((a,b)=>pts(b,d)-PAR[b]>pts(a,d)-PAR[a]?b:a,open[0]):-1;
+const all=keep.length===5,msg=!full?'나온 주사위를 눌러요':!ya.left||all?(ya.left?`이대로 좋아요. 더 굴리지 말고 적어요`:`"${CT[rec]}" 칸에 적어요`):!keep?'다섯 개 모두 다시 굴려요':`${[...keep].join(' ')} 남기고 ${5-keep.length}개 다시 굴려요`;
+const up=Object.keys(ya.used).filter(k=>k<6).reduce((a,k)=>a+ya.used[k],0),tot=Object.values(ya.used).reduce((a,x)=>a+x,0)+(up>=63?35:0);
+return `<div class="in">${head('요트다이스',`<b>${tot}점</b>`)}
+<div class="card"><p class="say">${open.length?msg:'다 적었어요! '+tot+'점'}</p><p class="m">${['마지막으로 굴린 주사위','두 번째로 굴린 주사위','첫 번째로 굴린 주사위'][ya.left]}</p>
+<div class="dice${full&&ya.left&&!all&&keep?' pick':''}">${[0,1,2,3,4].map(i=>d[i]?`<button data-a="ydel" data-v="${i}" class="${full&&ya.left&&km[i]?'k':''}" aria-label="${d[i]} 지우기">${die(d[i])}<small>${full&&ya.left?(km[i]?'남겨요':'다시'):''}</small></button>`:`<div class="e${i===d.length?' nx':''}"></div>`).join('')}</div>
+${full?(ya.left&&!all?`<button class="go" style="margin-top:8px" data-a="yroll">다시 굴렸어요</button>`:''):`<div class="dk">${[1,2,3,4,5,6].map(n=>`<button data-a="yadd" data-v="${n}" aria-label="${n}">${die(n)}</button>`).join('')}</div>`}</div>
+${full&&ya.left&&!all?`<div class="card"><h3>이렇게 남기면 나올 확률</h3>${IND.filter(([k])=>!(k in ya.used)).map(([k,s])=>[k,s[ya.left][keep]*100]).filter(x=>x[1]>1e-9).sort((a,b)=>b[1]-a[1]).map(([k,p])=>`<div class="bar"><span>${CT[k]}</span><i style="--w:${p}%"></i><b>${p&&p<.1?'<0.1':p.toFixed(p<10?1:0)}%</b></div>`).join('')}</div>`:''}
+<div class="card"><h3>점수표 <span class="m">${full?'누르면 그 칸에 적어요':''}</span></h3><div class="cells">${CT.map((n,k)=>{const u=k in ya.used;return `<button data-a="ycell" data-v="${k}" class="${u?'used':k===rec?'rec':''}" ${u||!full?'disabled':''}>${k<6?n+' 모으기':n.replace('스트레이트','스트')}<b>${u?ya.used[k]:full?pts(k,d):''}</b></button>`}).join('')}</div><p class="m" style="margin-top:8px">1~6 합계 ${up} / 63. 63점을 넘으면 35점을 더 받아요</p></div>
+<button class="b" data-a="ynew">처음부터</button></div>`};
+
+/* ---------- 돌려 보기 (마피아 · 라이어) ---------- */
+let peek=0;const passV=(i,n,big,sm)=>`<div class="pass"><p class="m">${n}명 중 ${i+1}번째</p><h1>${i+1}번에게 폰을 주세요</h1><button class="secret${peek?' open':''}${peek&&big==='마피아'?' red':''}" id="sec">${peek?`<b>${big}</b><span>${sm}</span>`:'<b>꾹 누르면 보여요</b>'}</button><button class="go" data-a="next">봤어요. ${i+1<n?'다음 사람':'시작하기'}</button></div>`;
+const nums=n=>[...Array(n)].map((_,i)=>i+1+'번');
+
+/* ---------- 마피아 ---------- */
+const mf={st:'set',n:7,maf:2,role:[],i:0,out:[],night:1,kill:null,save:null,msg:'',end:0,seen:null};
+const moon='<div class="phl" style="background-image:url(p/mafia.jpg);margin-top:-26px;margin-bottom:22px"></div>',sun='';
+const RD={마피아:'밤에 한 명을 골라요. 들키지 마세요',경찰:'밤에 한 명이 마피아인지 알아봐요',의사:'밤에 한 명을 지켜 줘요',시민:'마피아를 찾아요'};
+const MS2={sleep:['모두 눈을 감아요','밤이 됐어요'],maf:['마피아만 눈을 떠요','내보낼 사람을 눌러요'],pol:['경찰만 눈을 떠요','궁금한 사람을 눌러요'],doc:['의사만 눈을 떠요','지켜 줄 사람을 눌러요']};
+const Mafia=()=>{const s=mf.st,P=nums(mf.n);let b='';
+if(s==='set')b=`<div class="phl" style="background-image:url(p/mafia.jpg)"></div><div class="card">${step('사람',mf.n,'mn','명')}${step('마피아',mf.maf,'maf','명')}<p class="m">경찰 1명, 의사 1명, 시민 ${mf.n-mf.maf-2}명</p></div><div class="card"><h3>이렇게 해요</h3><p>폰을 돌려 가며 자기 역할을 몰래 봐요. 그다음은 폰을 가운데 두면 순서를 말로 알려 줘요. 사회자가 없어도 돼요.</p></div><button class="go" data-a="deal">역할 나누기</button>`;
+else if(s==='deal')b=passV(mf.i,mf.n,mf.role[mf.i],RD[mf.role[mf.i]]);
+else if(MS2[s])b=`<div class="card stage">${s==='sleep'?moon:''}<p class="m" style="margin:0">${mf.night}번째 밤</p><h1>${MS2[s][0]}</h1>${mf.seen!=null?`<h1 style="margin:22px 0">${P[mf.seen]}은 ${mf.role[mf.seen]==='마피아'?'마피아예요':'마피아가 아니에요'}</h1><button class="go" data-a="mnext">봤어요. 눈 감기</button>`:`<p class="m">${MS2[s][1]}</p>${s==='sleep'?'<button class="go" data-a="mnext">다 감았어요</button>':chips(P,'mtap',null,mf.out)}`}</div>`;
+else if(s==='day')b=`<div class="card stage">${sun}<h1>${mf.msg}</h1><p class="m">누가 마피아일까요? 이야기하고 투표해요</p><div class="big" id="tm" style="margin-bottom:14px">${mmss(Math.max(0,(mf.end-Date.now())/1000))}</div><button class="go" data-a="mvote">투표하기</button></div>`;
+else if(s==='vote')b=`<div class="card stage"><h1>누가 나가요?</h1><p class="m">표를 가장 많이 받은 사람을 눌러요</p>${chips(P,'mout',null,mf.out)}<button class="b" data-a="mout" data-v="-1">아무도 안 나가요</button></div>`;
+else b=`<div class="card stage">${s==='winc'?sun:moon}<h1>${s==='winc'?'시민이 이겼어요!':'마피아가 이겼어요!'}</h1><p class="m">마피아는 ${mf.role.map((r,i)=>r==='마피아'?P[i]:0).filter(Boolean).join(', ')}</p><button class="go" data-a="mset">한 판 더</button></div>`;
+return `<div class="in">${head('마피아',`<button class="bk" data-a="voice">소리 ${voice?'켬':'끔'}</button>`)}${b}</div>`};
+const mwin=()=>{const a=mf.role.filter((_,i)=>!mf.out[i]),m=a.filter(r=>r==='마피아').length;return !m?'winc':m*2>=a.length?'winm':''};
+const mgo=s=>{mf.st=s;mf.seen=null;if(MS2[s])speak(MS2[s][0]+'. '+MS2[s][1])};
+const mday=()=>{const k=mf.kill,sv=k===mf.save;if(!sv)mf.out[k]=1;mf.msg=sv?'아무도 안 나갔어요':`${k+1}번이 나갔어요`;speak('아침이 됐어요. '+mf.msg);mf.end=Date.now()+180000;mf.st=mwin()||'day'};
+
+/* ---------- 라이어 ---------- */
+const LW={음식:['김밥','수박','라면','붕어빵','피자','미역국','솜사탕','만두'],동물:['펭귄','기린','고슴도치','문어','캥거루','부엉이','하마','다람쥐'],장소:['놀이터','도서관','찜질방','공항','수영장','편의점','캠핑장','영화관'],물건:['우산','냉장고','칫솔','자전거','베개','손전등','리모컨','돋보기']};
+const li={st:'set',n:5,topic:'음식',word:'',liar:0,first:0,i:0,end:0};
+const Liar=()=>{const s=li.st;let b='';
+if(s==='set')b=`<div class="phl" style="background-image:url(p/liar.jpg)"></div><div class="card">${step('사람',li.n,'ln','명')}</div><div class="card"><h3>무엇으로 할까요?</h3><div class="two">${Object.keys(LW).map(t=>`<button class="${t===li.topic?'go':'b'}" data-a="set" data-k="topic" data-v="${t}">${t}</button>`).join('')}</div></div><button class="go" data-a="ldeal">시작하기</button>`;
+else if(s==='deal')b=passV(li.i,li.n,li.i===li.liar?'라이어':li.word,li.i===li.liar?`낱말을 몰라요. 아는 척해요 (${li.topic})`:'라이어에게 들키지 않게 설명해요');
+else if(s==='talk')b=`<div class="card stage"><h1>${li.first+1}번부터 한마디씩</h1><p class="m">낱말을 말하지 말고 설명해요. 주제는 ${li.topic}</p><div class="big" id="tm" style="margin-bottom:16px">${mmss(Math.max(0,(li.end-Date.now())/1000))}</div><button class="go" data-a="lshow">라이어 보기</button></div>`;
+else b=`<div class="card stage"><p class="m" style="margin:0">라이어는</p><h1 style="font-size:52px">${li.liar+1}번</h1><p class="m">낱말은 "${li.word}"였어요. 라이어가 낱말을 맞히면 라이어가 이겨요</p><button class="go" data-a="ldeal">한 판 더</button></div><button class="b" data-a="lset">사람 · 주제 바꾸기</button>`;
+return `<div class="in">${head('라이어 게임')}${b}</div>`};
+
+/* ---------- 고스톱 점수 ---------- */
+const MN=['','송학','매조','벚꽃','흑싸리','난초','모란','홍싸리','공산','국진','단풍','오동','비'];
+const GC=[...[1,3,8,11,12].map(m=>[m,'광']),...[2,4,5,6,7,8,9,10,12].map(m=>[m,[2,4,8].includes(m)?'열끗 새':'열끗']),...[1,2,3].map(m=>[m,'홍단']),...[6,9,10].map(m=>[m,'청단']),...[4,5,7].map(m=>[m,'초단']),[12,'비띠']];
+const gs={on:new Set([0,1,5,6,10,14,15,16]),pi:12,go:1,x:{}};
+const gPts=()=>{const h=[...gs.on].map(i=>GC[i]),n=t=>h.filter(c=>c[1]===t).length,L=[],kw=n('광'),bi=h.some(c=>c[1]==='광'&&c[0]===12),bird=n('열끗 새'),yk=bird+n('열끗'),ti=n('홍단')+n('청단')+n('초단')+n('비띠');
+if(kw>=3)L.push(kw===5?['오광',15]:kw===4?['사광',4]:bi?['비 삼광',2]:['삼광',3]);if(bird===3)L.push(['고도리',5]);if(yk>=5)L.push([`열끗 ${yk}장`,yk-4]);for(const t of['홍단','청단','초단'])if(n(t)===3)L.push([t,3]);if(ti>=5)L.push([`띠 ${ti}장`,ti-4]);if(gs.pi>=10)L.push([`피 ${gs.pi}장`,gs.pi-9]);
+let s=L.reduce((a,x)=>a+x[1],0),t=s,m=1;const why=L.map(x=>`${x[0]} ${x[1]}점`);
+if(gs.go&&s){t+=gs.go;why.push(`${gs.go}고 +${gs.go}`);if(gs.go>2)m*=2**(gs.go-2)}
+if(gs.x.shake)m*=2;if(gs.x.pi&&gs.pi>=10)m*=2;if(gs.x.kw&&kw>=3)m*=2;if(yk>=7)m*=2;if(m>1)why.push(`×${m}`);return{t:t*m,why:why.join(' · ')||'아직 점수가 없어요'}};
+const Gostop=()=>{const r=gPts(),g=(t,f)=>`<div class="card"><h3>${t}</h3><div class="hwg">${GC.map((c,i)=>f(c[1])?`<button class="hw${gs.on.has(i)?' on':''}" aria-pressed="${gs.on.has(i)}" aria-label="${c[0]}월 ${MN[c[0]]} ${c[1]}" data-a="gc" data-v="${i}"><i style="background-position:${i%12/11*100}% ${i>11?100:0}%"></i>${c[0]}월</button>`:'').join('')}</div></div>`;
+return `<div class="in">${head('고스톱 점수','<button class="bk" data-a="gclr">비우기</button>')}<p class="m" style="padding-top:14px">내가 먹은 패를 눌러요</p>${g('광',t=>t==='광')}${g('열끗',t=>t.startsWith('열끗'))}${g('띠',t=>/단|띠/.test(t))}<div class="card">${step('피 (쌍피는 2장)',gs.pi,'pi')}${step('고',gs.go,'go','고')}</div><div class="card"><h3>두 배가 되는 것</h3><div class="tg">${[['shake','흔들었어요'],['pi','상대 피박'],['kw','상대 광박']].map(([k,l])=>`<button class="${gs.x[k]?'on':''}" aria-pressed="${!!gs.x[k]}" data-a="gx" data-v="${k}">${l}</button>`).join('')}</div></div><div class="sum"><b>${r.t}점</b><span>${r.why}</span></div></div>`};
+
+/* ---------- 스타 빌드 (순서 · 인구수: Liquipedia, 시간: scripts/build-sc.py) ---------- */
+const SB=[
+{"n":"시즈 탱크 더블","r":"테란","v":"프로토스","d":"탱크로 지키면서 앞마당을 먹어요","w":"SCV","s":[[55,9,"서플라이 디팟"],[95,12,"배럭"],[95,12,"리파이너리","다 지으면 SCV 3기를 가스에"],[130,15,"서플라이 디팟"],[145,16,"팩토리"],[195,0,"머신 샵","팩토리가 다 지어지면 바로"],[205,21,"앞마당 커맨드"],[220,0,"시즈 탱크","머신 샵이 다 지어지면 바로"],[220,24,"서플라이 디팟"],[230,25,"시즈 모드 개발"]]},
+{"n":"원배럭 더블","r":"테란","v":"저그","d":"배럭 하나 짓고 빠르게 앞마당","w":"SCV","s":[[55,9,"서플라이 디팟"],[85,11,"배럭"],[135,15,"앞마당 커맨드"]]},
+{"n":"포지 더블","r":"프로토스","v":"저그","d":"캐논으로 막으면서 앞마당을 먹어요","w":"프로브","s":[[50,8,"파일런"],[85,11,"포지"],[135,15,"앞마당 넥서스"],[145,16,"파일런"],[160,17,"게이트웨이"],[175,18,"포토 캐논"],[185,19,"어시밀레이터","다 지으면 프로브 3기를 가스에"],[200,20,"사이버네틱스 코어"],[210,22,"질럿"]]},
+{"n":"노게이트 더블","r":"프로토스","v":"테란","d":"아주 빠르게 앞마당. 초반 공격은 조심","w":"프로브","s":[[50,8,"파일런"],[115,13,"앞마당 넥서스"],[130,14,"게이트웨이"],[145,15,"어시밀레이터","다 지으면 프로브 3기를 가스에"],[160,17,"게이트웨이"],[175,17,"사이버네틱스 코어"],[190,17,"질럿"],[200,21,"파일런"],[225,21,"드라군 2기"],[245,25,"드라군 사거리 업"],[255,27,"파일런"],[275,27,"드라군 2기"]]},
+{"n":"3해처리 뮤탈","r":"저그","v":"테란","d":"돈을 많이 벌고 뮤탈리스크로 흔들어요","w":"드론","s":[[55,9,"오버로드"],[100,12,"해처리"],[120,11,"스포닝 풀"],[160,13,"해처리"],[165,12,"익스트랙터","다 지으면 드론 3기를 가스에"],[175,0,"저글링 2마리","스포닝 풀이 다 지어지면 바로"],[195,16,"오버로드"],[210,0,"레어","가스 100이 모이면 바로"],[235,21,"익스트랙터","다 지으면 드론 3기를 가스에"],[245,0,"저글링 발업","가스 100이 모이면 바로"],[265,24,"오버로드"],[285,0,"스파이어","레어가 되면 바로"],[335,0,"오버로드 3기","스파이어가 반쯤 지어지면. 뮤탈 인구를 미리 만들어요"],[360,0,"뮤탈리스크 9기","스파이어가 다 지어지면 바로"]]},
+{"n":"12스포닝풀","r":"저그","v":"저그","d":"안전하게 시작해서 스파이어까지","w":"드론","s":[[55,9,"오버로드"],[90,12,"스포닝 풀"],[95,12,"익스트랙터","다 지으면 드론 3기를 가스에"],[135,11,"해처리"],[160,0,"저글링 6마리","스포닝 풀이 다 지어지면 바로"],[170,0,"저글링 발업","가스 100이 모이면 바로"],[190,0,"레어","가스 100이 모이면 바로"],[250,0,"스파이어","레어가 되면 바로"]]}];
+const st={race:'테란',b:null,t:0,run:0,last:0,x:1,said:-1};
+const Star=()=>{if(st.b==null)return `<div class="in">${head('스타 빌드')}<div class="phl" style="background-image:url(p/star.jpg)"></div>${tabs('race',st.race,[['테란','테란'],['프로토스','프로토스'],['저그','저그']])}${SB.map((b,i)=>b.r===st.race?`<button class="bd" data-a="sb" data-v="${i}"><b>${b.n}</b><span>${b.d}</span><em>${b.v} 상대</em></button>`:'').join('')}<p class="foot">스타크래프트 1 (브루드워) 기준. 순서와 인구수는 <a href="https://liquipedia.net/starcraft/" style="color:inherit">Liquipedia</a> (CC BY-SA)를 따랐어요. 시간은 생산 시간과 자원으로 계산한 어림값이라 10~15초쯤 다를 수 있어요. 블리자드와 관계없는 앱이에요.</p></div>`;
+const b=SB[st.b];return `<div class="in">${head(b.n,`<button class="bk" data-a="voice">소리 ${voice?'켬':'끔'}</button>`)}<div class="clk"><button data-a="sadj" data-v="-5" aria-label="5초 뒤로">−5초</button><b id="ck">${mmss(st.t)}</b><button data-a="sadj" data-v="5" aria-label="5초 앞으로">+5초</button></div><div class="now" id="nw"></div><div class="nx" id="nx"></div><div class="two" style="margin-bottom:12px"><button class="b" data-a="slist">다른 빌드</button><button class="go" data-a="srun">${st.run?'멈추기':st.t?'이어서':'게임 시작!'}</button></div><div class="card" style="padding:0"><ol class="tl" id="tl">${b.s.map(s=>`<li><span>${mmss(s[0])}</span><span>${s[1]?'인구 '+s[1]:''}</span>${s[2]}</li>`).join('')}</ol></div><button class="b" data-a="sx">시안용: ${st.x>1?'보통 빠르기로':'10배 빠르게 보기'}</button></div>`};
+const sPaint=()=>{if(!$('#nw'))return;const s=SB[st.b].s,i=s.findLastIndex(x=>x[0]<=st.t),c=s[i],n=s[i+1],sm=c?s.filter(x=>x[0]===c[0]):[];$('#ck').textContent=mmss(st.t);
+$('#nw').innerHTML=c?`<p>지금${c[1]?` · 인구 ${c[1]}`:''}</p><h1>${sm.map(x=>x[2]).join('<br>')}</h1><p>${sm.length<2&&c[3]||SB[st.b].w+' 계속 뽑아요'}</p>`:`<p>지금</p><h1>${SB[st.b].w} 계속</h1><p>게임이 시작되면 아래 버튼을 눌러요</p>`;
+$('#nx').innerHTML=n?`<span>다음: ${n[2]}</span><b>${Math.max(0,Math.ceil(n[0]-st.t))}초 뒤</b>`:'<span>빌드 끝! 이제 상대를 보면서 해요</span>';
+document.querySelectorAll('#tl li').forEach((e,j)=>e.className=c&&s[j][0]===c[0]?'cur':j<i?'past':'');
+if(st.run&&i>st.said){st.said=i;speak(sm.map(x=>x[2]).join(', '))}};
+
+/* ---------- 움직이기 ---------- */
+const V={score:Score,yacht:Yacht,mafia:Mafia,liar:Liar,gostop:Gostop,star:Star};let cur='';
+const draw=top=>{const y=[app.scrollTop,scrollY];app.dataset.g=cur;app.className=cur==='mafia'||cur==='star'||(!cur&&hm.v)?'dark':'';document.body.style.background=cur?getComputedStyle(app).getPropertyValue('--bg'):'';app.innerHTML=(V[cur]||Home)();if(top){app.scrollTop=0;scrollTo(0,0)}else{app.scrollTop=y[0];scrollTo(0,y[1])}if(cur==='star'&&st.b!=null)sPaint()};
+const route=()=>{$('#toast').hidden=true;const h=location.hash.slice(1);cur=V[h]?h:'';st.run=0;sc.run=0;peek=0;draw(1)};
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),NM=['나','민지','준호','서연','하람','지우','도윤','예린'];
+const bump=(k,d)=>{if(k==='people'){const n=lim(sc.names.length+d,2,8);sc.names=NM.slice(0,n);sc.s=NM.slice(0,n).map((_,i)=>sc.s[i]||0);sc.h=[];sc.pick=sc.teams=null;sc.tn=Math.min(sc.tn,n)}if(k==='tn'){sc.tn=lim(sc.tn+d,2,Math.min(4,sc.names.length));sc.teams=null}if(k==='dn'){sc.dn=lim(sc.dn+d,1,6);sc.dice=[...Array(sc.dn)].map(()=>1+R(6))}
+if(k==='mn'){mf.n=lim(mf.n+d,5,12);mf.maf=lim(mf.maf,1,Math.floor((mf.n-1)/3))}if(k==='maf')mf.maf=lim(mf.maf+d,1,Math.floor((mf.n-1)/3));if(k==='ln')li.n=lim(li.n+d,3,10);if(k==='pi')gs.pi=lim(gs.pi+d,0,30);if(k==='go')gs.go=lim(gs.go+d,0,9)};
+const A={hv(v){hm.v=+v;hm.q='';A.top=1},hmany(){hm.many^=1;hm.cat='전체';A.top=1},home(){location.hash='';if(!cur)draw(1)},open(v){V[v]?location.hash=v:toast(v?'이미 앱에 있는 화면이라 시안에는 뺐어요':'게임이 많아졌을 때를 보여 주는 이름이에요')},none(){},inc(v){bump(v,1)},dec(v){bump(v,-1)},
+set(v,e){const k=e.dataset.k;if(k==='stab'){sc.tab=v;sc.run=0}if(k==='sec'){sc.sec=sc.left=+v;sc.run=0}if(k==='topic')li.topic=v;if(k==='race')st.race=v;if(k==='cat')hm.cat=v},
+add(v,e){sc.h.push([...sc.s]);sc.s[e.dataset.i]+=+v},undo(){sc.s=sc.h.pop()},low(){sc.low^=1},pick(){const f=R(sc.names.length);let k=0;clearInterval(A.t);const no=matchMedia('(prefers-reduced-motion:reduce)').matches;if(no)sc.pick=f;else A.t=setInterval(()=>{k++;sc.pick=k<14?k%sc.names.length:f;if(k>=14)clearInterval(A.t);if(cur==='score'&&sc.tab==='first')draw()},80)},
+team(){const m=mix(sc.names);sc.teams=[...Array(sc.tn)].map((_,i)=>m.filter((_,j)=>j%sc.tn===i))},trun(){if(sc.left<=0)sc.left=sc.sec;sc.run=sc.run?0:Date.now()+sc.left*1000},treset(){sc.left=sc.sec;sc.run=0},roll(){sc.dice=sc.dice.map(()=>1+R(6))},
+yadd(v){if(ya.d.length<5)ya.d.push(+v)},ydel(v){ya.d.splice(v,1)},yroll(){ya.d=ya.d.filter((_,i)=>ya.keep[i]);ya.left--},ycell(v){ya.used[v]=pts(+v,ya.d);ya.d=[];ya.left=2},ynew(){ya.used={};ya.d=[];ya.left=2},
+voice(){voice=!voice;if(!voice)try{speechSynthesis.cancel()}catch(e){}},
+next(){const o=cur==='mafia'?mf:li;peek=0;if(++o.i>=o.n){if(o===mf)mgo('sleep');else{li.st='talk';li.end=Date.now()+180000}}},
+deal(){mf.role=mix([...Array(mf.n)].map((_,i)=>i<mf.maf?'마피아':i===mf.maf?'경찰':i===mf.maf+1?'의사':'시민'));Object.assign(mf,{st:'deal',i:0,out:[],night:1})},
+mnext(){mgo({sleep:'maf',pol:'doc'}[mf.st])},mtap(v){v=+v;if(mf.st==='maf'){mf.kill=v;mgo('pol')}else if(mf.st==='pol')mf.seen=v;else{mf.save=v;if(mf.out[mf.role.indexOf('의사')])mf.save=null;mday()}},mvote(){mf.st='vote'},mout(v){if(+v>=0){mf.out[v]=1;toast(`${+v+1}번은 ${mf.role[v]==='마피아'?'마피아였어요':'마피아가 아니었어요'}`)}const w=mwin();if(w)mf.st=w;else{mf.night++;mgo('sleep')}},mset(){mf.st='set'},
+ldeal(){Object.assign(li,{st:'deal',i:0,word:LW[li.topic][R(8)],liar:R(li.n),first:R(li.n)})},lshow(){li.st='end'},lset(){li.st='set'},
+gc(v){v=+v;gs.on.has(v)?gs.on.delete(v):gs.on.add(v)},gx(v){gs.x[v]=!gs.x[v]},gclr(){gs.on.clear();gs.pi=0;gs.go=0;gs.x={}},
+sb(v){Object.assign(st,{b:+v,t:0,run:0,said:-1,x:1})},slist(){st.b=null;st.run=0},srun(){st.run^=1;st.last=Date.now();if(st.run&&!st.t)speak('시작! '+SB[st.b].w+' 계속 뽑아요')},sadj(v){st.t=Math.max(0,st.t+ +v)},sx(){st.x=st.x>1?1:10}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,o=[cur,mf.st,li.st,st.b,mf.i,li.i].join();A[a](b.dataset.v,b);if(a!=='home'&&a!=='open')draw(A.top||o!==[cur,mf.st,li.st,st.b,mf.i,li.i].join());A.top=0});
+app.addEventListener('input',e=>{if(e.target.id==='find'){hm.q=e.target.value;$('#gl').innerHTML=glist()}});
+// 꾹 누르는 동안만 역할이 보여요
+const pk=v=>{if(peek===v)return;peek=v;const s=$('#sec');if(!s)return;const o=cur==='mafia'?mf:li,h=document.createElement('div');h.innerHTML=cur==='mafia'?Mafia():Liar();s.className=h.querySelector('#sec').className;s.innerHTML=h.querySelector('#sec').innerHTML};
+app.addEventListener('pointerdown',e=>{if(e.target.closest('#sec'))pk(1)});for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>pk(0));
+app.addEventListener('keydown',e=>{if(e.target.id==='sec'&&e.key===' ')pk(1)});addEventListener('keyup',()=>pk(0));app.addEventListener('contextmenu',e=>{if(e.target.closest('#sec'))e.preventDefault()});
+setInterval(()=>{const n=Date.now(),t=$('#tm');if(cur==='score'&&sc.run){sc.left=Math.max(0,(sc.run-n)/1000);if(t)t.textContent=mmss(Math.ceil(sc.left));if(!sc.left){sc.run=0;speak('시간 끝');draw()}}else if(t&&cur==='mafia')t.textContent=mmss(Math.max(0,(mf.end-n)/1000));else if(t&&cur==='liar')t.textContent=mmss(Math.max(0,(li.end-n)/1000));
+if(cur==='star'&&st.run){st.t+=(n-st.last)/1000*st.x;st.last=n;sPaint()}},200);
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
