@@ -2,6 +2,8 @@
    글꼴: scripts/build-font.sh 로 줄인 것 (fonts/OFL*.txt) */
 @font-face{font-family:"GG Sans";src:url(fonts/gg-sans.woff2) format("woff2");font-weight:45 930;font-display:swap}
 @font-face{font-family:"GG Pen";src:url(fonts/gg-pen.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"GG Receipt";src:url(fonts/gg-receipt.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"GG Receipt";src:url(fonts/gg-receipt-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"GG Print";src:url(fonts/gg-print.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#646464;--line:#dcdcdc;--soft:#f3f3f1;--btn:#141414;--btni:#fff;--red:#c4161c;--good:#0d7a48;--st:env(safe-area-inset-top,0px)}
 .dark{color-scheme:dark;--bg:#111;--ink:#f1f1ef;--mute:#a3a39f;--line:#333;--soft:#1d1d1d;--btn:#f1f1ef;--btni:#111;--red:#ff7a70;--good:#5fd39a}

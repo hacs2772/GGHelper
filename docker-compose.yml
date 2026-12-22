@@ -9,6 +9,7 @@
 #   - 내 PC 확인용 주소: http://localhost:8092
 #   - 공유기 포트를 열지 않아요. tunnel(cloudflared)이 Cloudflare로 나가는 연결만 만들어요
 #   - DB가 없어요. 판 기록은 각자 휴대폰 안에만 남아요
+#   - 메이플 · 롤 기록은 api 가 읽어서 data 자리(볼륨)에 둬요 (30일 동안 아무도 안 보면 지워요). 열쇠가 없으면 그냥 꺼져 있어요
 # =====================================================
 name: gghelper
 
@@ -20,6 +21,29 @@ services:
       - "127.0.0.1:8092:80"   # 내 PC에서만 확인용 (asmrBlock 8088, OracyBlock 8090)
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      - api
+
+  # 메이플 · 롤 기록을 읽는 작은 서버. 열쇠는 여기에만 있고 바깥으로 문을 열지 않아요 (web 이 /api 만 넘겨줘요)
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      NEXON_KEY: ${NEXON_KEY:-}
+      NEXON_PER_SEC: ${NEXON_PER_SEC:-5}
+      RIOT_KEY: ${RIOT_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_DAILY: ${AI_DAILY:-50}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -46,3 +70,6 @@ services:
     depends_on:
       - web
     profiles: ["quick"]
+
+volumes:
+  data:

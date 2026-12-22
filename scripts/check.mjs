@@ -162,7 +162,27 @@ console.log('9) 고스톱');
   for (const [c, o, w] of T) { const r = G.score({ on: at(c), ...o }); ok(r.total === w, `${c || '피'} ${JSON.stringify(o)} → ${r.total}점 (정답 ${w}점)`); }
 }
 
-console.log('10) 파일 목록');
+console.log('10) 롤 · 메이플 기록 세기');
+{
+  const LOL = require('../calc/lol.js'), MAPLE = require('../calc/maple.js'), SAMPLE = require('../calc/sample.js'), at = s => Date.parse(s + '+09:00'), near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
+  const g = (t, min, w, c = '아리', pos = '미드') => [at(t), min * 60, pos ? '솔로랭크' : '칼바람', pos, c, w, 5, 2, 5, 20], now = at('2026-12-22T12:00:00');
+  // 밤 11시에 져서 12시 5분 전에 끝, 10분 뒤 또 시작(지고 바로) → 이기고 끝. 다음 날 낮에 지고 끝
+  const p = LOL.stat([g('2026-12-21T14:00:00', 30, 0, '가렌', '탑'), g('2026-12-19T23:25:00', 30, 0), g('2026-12-20T00:05:00', 30, 1), g('2026-12-20T00:40:00', 60, 1, '럭스', '')], { now, all: true });
+  ok(p.n === 4 && near(p.hr, 2.5) && near(p.wr, .5), `${p.n}판 ${p.hr}시간 승률 ${p.wr}`);
+  ok(near(p.goL, .5) && near(p.goW, .5) && near(p.night, .75), `지고 바로 ${p.goL} · 이기고 바로 ${p.goW} · 밤 ${p.night} (정답 0.5 · 0.5 · 0.75)`);
+  ok(new Date(p.most.t).toISOString().slice(0, 10) === '2026-12-20' && p.most.sec === 5400 && p.days === 3, '자정이 지난 판은 다음 날로 세요'); ok(p.hours[23] === 1 && p.hours[0] === 2 && p.hours[14] === 1, '시작한 시각');
+  ok(p.months.length === 25 && p.months[24] === 9000, `달 ${p.months.length}칸`); ok(p.rift === 3 && p.pos[0].nm === '미드' && near(p.kp, .5), `자리 ${p.pos.map(x => x.nm + x.n).join(' ')} · 킬 참여 ${p.kp}`);
+  ok(LOL.stat([g('2026-12-22T11:20:00', 30, 0)], { now, all: true }).goL === null, '방금 끝난 판은 아직 몰라서 빼요'); ok(LOL.stat([], { now }) === null, '한 판도 없으면 없음');
+  // 어림: 모두 한 시간에 1,000점씩 받는 사람이 예전에 300시간을 더 했으면 전체 400시간
+  const R = []; ['가', '나', '다', '라'].forEach((c, i) => { for (let k = 0; k < 25; k++) R.push(g(`2026-0${i + 1}-${String(k + 1).padStart(2, '0')}T15:00:00`, 60, k % 2, c)); });
+  ok(LOL.stat(R, { now, all: true, mastery: { 가: 325000, 나: 25000, 다: 25000, 라: 25000 } }).old === 400, '시작부터 어림 400시간'); ok(LOL.stat(R, { now, all: true, mastery: { 가: 25000, 나: 25000, 다: 25000, 라: 25000 } }).old === 0, '2년보다 전 기록이 없으면 어림을 안 보여 줘요');
+  ok(near(MAPLE.gain([279, 99.5], [280, 1]), 1.5) && MAPLE.gain([280, 5], [280, 4]) === 0 && MAPLE.gain(null, [1, 1]) === 0, '레벨이 오른 날 · 경험치가 깎인 날 · 기록 없는 날');
+  const lv = Array.from({ length: 91 }, (_, i) => [280, i < 81 ? 10 : 10 + (i - 80) * 2]), m = MAPLE.stat({ cls: '비숍', tr: { 의지: 3, 매력: 9 }, gear: [{ s: '모자', st: 20, p: '유니크' }, { s: '벨트', st: 22, p: '' }, { s: '신발', st: 18, p: '유니크' }] }, lv, Date.UTC(2026, 8, 23));
+  ok(m.on === 10 && m.best === 10 && near(m.sum, 20, .001), `사냥한 날 ${m.on} · 연달아 ${m.best} · ${m.sum}%`); ok(m.weak.map(x => x.s).join('') === '벨트신발모자' && m.stars === 60 && m.tr[0][0] === '매력', '약한 장비 순서: ' + m.weak.map(x => x.s).join(' ')); ok(MAPLE.man(33600) === '3억 3,600만' && MAPLE.man(0) === '0' && MAPLE.man(20000) === '2억', '메소 읽기');
+  for (const x of [...SAMPLE.lol(now), ...SAMPLE.maple(now)]) ok(x.title && x.say.length > 2 && !/undefined|NaN|null/.test(JSON.stringify(x.say) + x.title), `예시 ${x.nm}: ${x.title}`);
+}
+
+console.log('11) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
@@ -183,6 +203,7 @@ console.log('10) 파일 목록');
     if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js 목록에 ${f}가 없어요`);
     ok(f.includes('/') ? dock.includes(`COPY ${f.split('/')[0]}/`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
   }
+  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
   ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
   for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }

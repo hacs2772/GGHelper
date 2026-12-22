@@ -1,7 +1,7 @@
 # GGHelper 열기 (내 PC + Docker + Cloudflare Tunnel)
 
 OracyBlock을 켜는 방법과 같아요. 처음 한 번만 1~4단계를 하고, 그다음부터는 `start.bat`만 더블클릭하면 돼요.
-DB가 없어서 OracyBlock보다 훨씬 가벼워요 (nginx 하나 + 터널 하나).
+DB가 없어서 OracyBlock보다 훨씬 가벼워요 (웹 하나 + 기록 읽는 작은 서버 하나 + 터널 하나).
 
 ## 준비물
 
@@ -47,6 +47,8 @@ git clone https://github.com/hacs2772/GGHelper.git
 2. 처음이면 메모장이 열려요. `TUNNEL_TOKEN=CHANGE_ME`를 2단계 토큰으로 바꾸고 저장
 3. **start.bat 다시 더블클릭** → "켜졌어요!"가 나오면 끝
 
+메이플 · 롤을 이름으로 찾으려면 열쇠가 더 필요해요. 나중에 넣어도 돼요: [`keys.md`](keys.md)
+
 ## 5단계. 확인
 
 하나씩 눌러 볼 목록: [`phone-check.md`](phone-check.md)
@@ -75,7 +77,7 @@ git clone https://github.com/hacs2772/GGHelper.git
 
 ## 끄기
 
-**stop.bat** 더블클릭. 판 기록은 각자 휴대폰에 있어서 지워지지 않아요.
+**stop.bat** 더블클릭. 판 기록은 각자 휴대폰에 있어서 지워지지 않아요. 서버가 읽어 둔 메이플 · 롤 기록도 PC에 남아 있다가 30일 동안 아무도 안 보면 지워져요.
 
 ## 사이트가 꺼지면 알림 (선택)
 

@@ -3,18 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- 시안: 진짜 앱(app.js · games/)에 메이플 · 롤 · 주식을 더한 모습. 아티팩트에 올릴 때는 아래 base 줄을 빼요 -->
+<!-- 시안: 진짜 앱(app.js · games/)에 주식을 더한 모습. 아티팩트에 올릴 때는 아래 base 줄을 빼요 -->
 <base href="../../../">
 <title>GGHelper 새 게임 시안</title>
-<meta name="claude:search" content="Clickable Korean mockup of a phone game-helper app with three new helpers added to its photo grid. Type a MapleStory or League of Legends nickname to see hours played, main champion and position, weakest gear, meso per hour and a playful personality reading, shown as a printed receipt, a magazine-style article or a dark stats page, plus friend comparison. A stock page lists holdings typed in by hand with returns, alerts and rule-based picks. Sample data only.">
+<meta name="claude:search" content="Clickable Korean mockup of a stock helper inside a phone game-helper app: picks with reasons, price alerts and a hand-typed portfolio. All data invented.">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="stylesheet" href="app.css">
 <style>
 @font-face{font-family:"GG Sans";src:url(docs/mockups/data/sans.woff2) format("woff2");font-weight:45 930;font-display:swap}
-@font-face{font-family:"GG Print";src:url(docs/mockups/data/print.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"GG Receipt";src:url(docs/mockups/data/code.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"GG Receipt";src:url(docs/mockups/data/codeb.woff2) format("woff2");font-weight:700;font-display:swap}
 </style>
 </head>
 <body>
@@ -29,9 +26,11 @@
 <script src="calc/yacht-table.js"></script>
 <script src="calc/yacht.js"></script>
 <script src="calc/gostop.js"></script>
+<script src="calc/lol.js"></script>
+<script src="calc/maple.js"></script>
+<script src="calc/sample.js"></script>
 <script src="app.js"></script>
 <script src="docs/mockups/data/sim.js"></script>
-<script src="docs/mockups/data/me.js"></script>
 <script src="docs/mockups/data/stock.js"></script>
 <script src="games/table.js"></script>
 <script src="games/gostop.js"></script>
@@ -39,6 +38,9 @@
 <script src="games/mafia.js"></script>
 <script src="games/liar.js"></script>
 <script src="games/score.js"></script>
+<script src="games/me.js"></script>
+<script src="games/maple.js"></script>
+<script src="games/lol.js"></script>
 <script src="games/star.js"></script>
 <script>GG.boot()</script>
 </body>

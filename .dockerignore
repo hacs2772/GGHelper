@@ -4,3 +4,6 @@ docs
 scripts
 *.md
 .env
+server/node_modules
+server/test.mjs
+server/fake.mjs

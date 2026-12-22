@@ -23,4 +23,5 @@ GG.add({
 5. `sh scripts/build-font.sh` → `node scripts/build-sw.mjs` → `node scripts/check.mjs`
 
 종류(`cat`)를 새로 만들려면 `app.js`의 `CATS`에 더해요. 게임이 하나도 없는 종류는 화면에 안 나와요.
+이름으로 기록을 찾는 게임(PC 게임)은 `games/me.js`의 `ME.game({...})`을 써요. 이름 적기 · 읽는 중 · 영수증 · 자세히 · 친구 비교 · 사진 보내기가 다 들어 있어요 (`games/lol.js`가 예). 기록은 `server/`에 읽는 파일을 하나 더 만들어요.
 폰을 돌려 보는 게임은 `GG.pass(...)`, 사람 고르기는 `GG.whos(...)`를 써요 (`games/liar.js`가 가장 짧은 예).

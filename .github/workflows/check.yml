@@ -18,3 +18,5 @@ jobs:
           node-version: 22
       - name: 족보 판정 · 승률 검사
         run: node scripts/check.mjs
+      - name: 기록 서버 검사 (가짜 넥슨 · 라이엇 · AI로)
+        run: cd server && npm ci --no-fund --no-audit && node test.mjs
