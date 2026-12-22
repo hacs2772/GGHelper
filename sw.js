@@ -1,5 +1,5 @@
 // GGHelper: 한 번 열면 인터넷 없이도 돼요. scripts/build-sw.mjs 가 만든 파일이라 손으로 고치지 않아요
-const V = 'gghelper-435dfb26d5';
+const V = 'gghelper-2c8c8f427d';
 const SHELL = [
   './',
   './index.html',

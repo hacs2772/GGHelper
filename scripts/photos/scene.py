@@ -112,17 +112,6 @@ if name=='yacht':
     ground('walnut');world('interior',.4,80);light(-30,24,34,20,58000);light(28,4,20,20,5000,(.8,.88,1))
     for a in((3,2,-3.2,.2,14),(3,1,-.5,-1.2,-9),(3,5,2.3,.5,33),(5,1,4.2,3.3,-22),(1,4,-3.4,3.4,20)):dice(*a)
     cam((2,-16,12.5),(.3,1.0,.6),62,2.2,(-.4,-1,1))
-if name=='mafia':
-    ground('black');world('night',.05);light(-9,13,17,3,8500,(1,.66,.36));light(24,10,20,14,1800,(.4,.55,1))
-    slab(6.3,8.8,.05,.3,tex('maf',.35,.3),blk,.2,-.2,.05,-8)
-    for t,x,y,r in(('mback',-7.6,4.4,16),('mback',7.6,5.2,-20),('mback',.6,10.8,3),('mback',-6.5,14,-12)):slab(6.3,8.8,.05,.3,tex(t,.35,.3),blk,x,y,0,r)
-    cam((3,-20,20),(0,2.6,0),58,2,(0,-1,0))
-if name=='liar':
-    ground('oak');world('interior',.5,60);light(-30,26,34,16,60000)
-    e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
-    for t,x,y,r,z in(('n1',-5.6,.4,12,0),('n2',3.2,-.6,-7,.03),('n1',-1.2,8,-10,0),('n1',9.6,7.4,15,0)):
-        o=slab(8.4,5.6,.025,.04,tex(t,.85,0,.05),e,x,y,z,r)
-    cam((-1,-21,21),(.6,2.4,0),58,2.4,(0,-.5,0))
 if name=='score':
     ground('oak');world('interior',.5,30);light(-32,24,32,16,60000);e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
     for k in range(5):slab(14.4,18,.02,.08,tex('sheet',.85,0,.04) if k==4 else e,e,random.uniform(-.1,.1),0,k*.022,7)
@@ -133,21 +122,6 @@ if name=='score':
     part(.38,.38,13,0,y,6);part(.37,.1,1.5,7.25,wd,32);part(.1,.015,.4,8.2,blk,16);part(.39,.39,1,-7,mat('fe',Base_Color=(.5,.5,.48),Metallic=1.,Roughness=.3)[0],32);part(.36,.36,1,-8,mat('er',Base_Color=(.6,.2,.2),Roughness=.7)[0],32)
     g.location=(4.6,-5.6,.5);g.rotation_euler=(0,.01,math.radians(148))
     cam((-3,-19,24),(.2,-.6,0),52,2.8,(0,-1,0))
-if name=='star':
-    ground('black');world('night',.12);light(-30,26,20,14,16000,(.35,.6,1));light(32,16,24,16,9000,(1,.72,.5))
-    kc=mat('kc',Base_Color=(.018,.019,.022),Roughness=.42)[0];lg,N,L,bb=mat('lg',Base_Color=(.9,.95,1),Emission_Color=(.55,.8,1),Emission_Strength=.5);pl=slab(40,15,1,.6,blk,blk,0,.2,0)
-    f=bpy.data.fonts.load(bpy.utils.system_resource('DATAFILES')+'/fonts/'+[x for x in os.listdir(bpy.utils.system_resource('DATAFILES')+'/fonts') if 'Inter' in x or 'DejaVuSans' in x][0])
-    for j,row in enumerate(['1234567890','QWERTYUIOP','ASDFGHJKL;','ZXCVBNM,./']):
-        for i,ch in enumerate(row):
-            x=-9+i*1.9+[0,.9,1.4,2.3][j]-1;y=3.6-j*1.9
-            bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.scale=(1.75,1.75,.8);o.location=(x,y,1.75)
-            bpy.ops.object.transform_apply(location=False,scale=True)
-            for v in o.data.vertices:
-                if v.co.z>0:v.co.x*=.76;v.co.y=v.co.y*.78+.06
-            m=o.modifiers.new('b','BEVEL');m.width=.14;m.segments=4;o.data.materials.append(kc)
-            for p in o.data.polygons:p.use_smooth=True
-            c=bpy.data.curves.new('t','FONT');c.body=ch;c.size=.62;c.font=f;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.004;t=bpy.data.objects.new('t',c);C.objects.link(t);t.location=(x-.2,y+.3,2.16);c.materials.append(lg)
-    slab(38,1.2,.3,.1,lg,lg,0,6.3,.9);cam((-10,-14,12),(-3.2,.4,1.6),62,3.2,(-4.8,-.6,2))
 if name in('felt','wool'):
     # 홀덤 · 섯다 탁자 바탕: 위에서 똑바로 내려다본 천
     ground(name);world('interior',.25,40);light(-26,24,34,18,52000);cam((0,3,62),(0,3.01,0),50,8)
@@ -161,40 +135,6 @@ if name=='og':
     cam((-1.5,-26,25),(-.3,1.8,0),44,3.6,(4,-1,0))
 if name.startswith('die'):
     n=int(name[3]);dice(n,{1:2,2:1,3:1,4:1,5:1,6:2}[n],0,0,0);world('interior',.6,80);light(-26,16,34,18,62000);S.render.film_transparent=True;cam((0,-5.2,17),(0,-.04,.8),150,16)
-if name=='maple':
-    ground('walnut');world('interior',.28,40);light(-30,30,34,16,64000)
-    def leaf(x,y,z,s,r,curl,seed,tl=0):
-        n=60;me=bpy.data.meshes.new('lf');vs=[];fs=[]
-        for j in range(n+1):
-            for i in range(n+1):
-                u=i/n-.5;v=j/n-.5;d=math.hypot(u,v+.16)
-                h=curl*(d*d*2.4)+.030*math.sin(u*17+seed)*d*2+.022*math.cos(v*15+seed*2)*d*2-.05*abs(math.sin(math.atan2(u,v+.16)*4.9))*d
-                vs.append((u*s,v*s,max(.0,h+.012)*s))
-        for j in range(n):
-            for i in range(n):a=j*(n+1)+i;fs.append((a,a+1,a+n+2,a+n+1))
-        me.from_pydata(vs,[],fs);uv=me.uv_layers.new()
-        for l in me.loops:i=l.vertex_index;uv.data[l.index].uv=((i%(n+1))/n,(i//(n+1))/n)
-        for p in me.polygons:p.use_smooth=True
-        m,N,L,b=mat('lf',Roughness=.46);t=N.new('ShaderNodeTexImage');t.image=bpy.data.images.load(f'{B}/tex/leaf.png');L.new(t.outputs[0],b.inputs['Base Color']);L.new(t.outputs[1],b.inputs['Alpha']);b.inputs['Coat Weight'].default_value=.18;b.inputs['Coat Roughness'].default_value=.35
-        q=N.new('ShaderNodeTexImage');q.image=bpy.data.images.load(f'{B}/tex/leafv.png');q.image.colorspace_settings.name='Non-Color';u=N.new('ShaderNodeBump');u.inputs['Strength'].default_value=.5;u.inputs['Distance'].default_value=.06;L.new(q.outputs[0],u.inputs['Height']);L.new(u.outputs[0],b.inputs['Normal'])
-        me.materials.append(m);o=bpy.data.objects.new('lf',me);C.objects.link(o);o.location=(x,y,z);o.rotation_euler=(math.radians(tl),0,math.radians(r))
-    gd,N,L,b=mat('gold',Base_Color=(.86,.52,.12),Metallic=1.,Roughness=.24);q=N.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=9;q.inputs['Detail'].default_value=8;u=N.new('ShaderNodeBump');u.inputs['Strength'].default_value=.10;L.new(q.outputs[0],u.inputs['Height']);L.new(u.outputs[0],b.inputs['Normal'])
-    def coin(x,y,z,tx=0,ty=0):
-        bpy.ops.object.empty_add();g=bpy.context.object
-        def put(o):o.data.materials.append(gd);o.parent=g;[setattr(p,'use_smooth',True) for p in o.data.polygons]
-        bpy.ops.mesh.primitive_cylinder_add(radius=1.5,depth=.2,vertices=128);o=bpy.context.object;m=o.modifiers.new('b','BEVEL');m.width=.04;m.segments=3;put(o)
-        try:bpy.ops.object.shade_auto_smooth(angle=math.radians(35))
-        except Exception:pass
-        for rr,mr in((1.4,.055),(1.02,.03)):
-            bpy.ops.mesh.primitive_torus_add(major_radius=rr,minor_radius=mr,major_segments=128);o=bpy.context.object;o.location.z=.1;put(o)
-        bpy.ops.mesh.primitive_cylinder_add(radius=.52,depth=.12,vertices=5);o=bpy.context.object;o.location.z=.09;m=o.modifiers.new('b','BEVEL');m.width=.05;m.segments=3;o.data.materials.append(gd);o.parent=g
-        g.location=(x,y,z);g.rotation_euler=(tx,ty,random.random()*6)
-    random.seed(3)
-    for i in range(6):coin(6.0+random.uniform(-.1,.1),4.2+random.uniform(-.1,.1),.1+i*.215)
-    for i in range(3):coin(9.0+random.uniform(-.1,.1),6.4+random.uniform(-.1,.1),.1+i*.215)
-    coin(5.6,.2,.1);coin(7.7,1.0,.24,.0,-.13);coin(-7.6,8.2,.1)
-    leaf(-.6,.6,.03,11.5,17,.11,1.);leaf(-9.5,11,.03,9,-60,.16,3.)
-    cam((-2.5,-20,22),(1.2,1.4,.2),60,2.0,(-.4,-.8,.4))
 if name=='desk':
     ground('walnut');world('interior',.22,40);light(-26,24,34,18,42000);cam((0,3,62),(0,3.01,0),50,8)
 if name=='stock':
@@ -212,39 +152,5 @@ if name=='stock':
         bpy.ops.mesh.primitive_cylinder_add(radius=1.3,depth=.19,vertices=128);o=bpy.context.object;o.location=(9.4+random.uniform(-.08,.08),4.6+random.uniform(-.08,.08),.2+i*.2);m=o.modifiers.new('b','BEVEL');m.width=.035;m.segments=3;o.data.materials.append(sv)
         bpy.ops.mesh.primitive_torus_add(major_radius=1.2,minor_radius=.04,major_segments=96);t=bpy.context.object;t.location=o.location;t.location.z+=.095;t.data.materials.append(sv)
     cam((-4,-19,22),(.6,.2,0),52,2.6,(-.4,-.6,0))
-if name=='mouse':
-    ground('black');world('night',.10);light(-26,24,22,12,17000,(.35,.72,1));light(26,14,20,12,15000,(1,.66,.32));light(4,-24,26,20,1500)
-    bd,N,L,b=mat('bd',Base_Color=(.020,.021,.024),Roughness=.40);b.inputs['Coat Weight'].default_value=.12;b.inputs['Coat Roughness'].default_value=.3
-    gl=mat('gl',Base_Color=(.1,.5,.6),Emission_Color=(.10,.75,1.),Emission_Strength=3.2)[0];rb=mat('rb',Base_Color=(.012,.012,.013),Roughness=.75)[0]
-    nx,ny=150,240;vs=[];fs=[];LN=6.2
-    def wd(y):t=(y/LN);return 3.05*(1-.16*math.exp(-((t-.12)/.30)**2))*max(0,1-abs(t)**5.2)**.42
-    def hz(x,y):
-        t=y/LN;w=max(wd(y),1e-4);e=min(1,abs(x)/w);p=3.75*(.62+.38*math.cos((t+.22)*1.75))*max(0,1-abs(t)**7)**.34
-        z=p*max(0,1-e**3.0)**.40
-        if t>-.05:z-=.13*math.exp(-(x/.055)**2)*min(1,(t+.05)*9)
-        z-=.10*math.exp(-((t+.05)/.012)**2)*(1 if e<.93 else 0)
-        if t>.28 and t<.72 and abs(x)<.52:z-=.42*(1-(abs(x)/.52)**6)*(1-((t-.5)/.22)**6)
-        return max(0,z)+.18
-    for j in range(ny+1):
-        y=-LN+2*LN*j/ny;w=wd(y)
-        for i in range(nx+1):
-            s=-1+2*i/nx;s=math.copysign(1-(1-abs(s))**1.6,s);x=s*w;vs.append((x,y,hz(x,y)))
-    for j in range(ny):
-        for i in range(nx):a=j*(nx+1)+i;fs.append((a,a+1,a+nx+2,a+nx+1))
-    me=bpy.data.meshes.new('ms');me.from_pydata(vs,[],fs);[setattr(p,'use_smooth',True) for p in me.polygons];me.materials.append(bd);ms=bpy.data.objects.new('ms',me);C.objects.link(ms)
-    # 옆 빛줄: 바닥 둘레
-    cu=bpy.data.curves.new('r','CURVE');cu.dimensions='3D';cu.bevel_depth=.05;sp=cu.splines.new('POLY');pp=[(wd(y)*1.0,y) for y in [-LN*.985+1.97*LN*k/90 for k in range(91)]];pp+=[(-x,y) for x,y in pp[::-1]];sp.points.add(len(pp)-1)
-    for q,(x,y) in zip(sp.points,pp):q.co=(x,y,.16,1)
-    sp.use_cyclic_u=True;cu.materials.append(gl);ro=bpy.data.objects.new('r',cu);C.objects.link(ro)
-    bpy.ops.mesh.primitive_cylinder_add(radius=.92,depth=.56,vertices=96,rotation=(0,math.pi/2,0));wh=bpy.context.object;wh.location=(0,LN*.5,3.0);wh.data.materials.append(rb);m=wh.modifiers.new('b','BEVEL');m.width=.09;m.segments=4
-    for p in wh.data.polygons:p.use_smooth=True
-    for k in range(30):
-        a=k/30*math.tau;bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.scale=(.40,.07,.06);o.location=(0,LN*.5+.93*math.cos(a),3.0+.93*math.sin(a));o.rotation_euler=(a-math.pi/2,0,0);o.data.materials.append(rb)
-    for sx in(-1,1):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.80,minor_radius=.035,major_segments=80,rotation=(0,math.pi/2,0));o=bpy.context.object;o.location=(sx*.27,LN*.5,3.0);o.data.materials.append(gl)
-    g=bpy.data.objects.new('g',None);C.objects.link(g)
-    for o in[ms,ro]+[o for o in C.objects if o.type=='MESH' and o.name.split('.')[0] in('Cylinder','Cube','Torus')]:o.parent=g
-    g.rotation_euler=(0,0,math.radians(140));g.location=(1.2,0,0)
-    cam((-8,-22,15),(1.6,.2,1.2),58,2.2,(-.2,-2.4,2.4))
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
 S.render.threads_mode='FIXED';S.render.threads=TH;S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.render.image_settings.file_format='PNG';S.render.filepath=f'{B}/r/{name}.png';bpy.ops.render.render(write_still=True)
