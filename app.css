@@ -37,10 +37,11 @@ a{color:inherit}
 .in>.go,.in>.b,.in>.two{margin-top:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stack{display:grid;gap:8px}
-.tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 7px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-width:30px;height:48px;padding:0;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;color:var(--mute);white-space:nowrap}
-.tabs .on{color:var(--ink);font-weight:700;border-color:var(--ink)}
+/* 글자는 짧아도 누르는 자리는 44px 넘게 */
+.tabs button{flex:none;min-width:48px;height:48px;padding:0 9px;border:0;background:none;font-size:15px;color:var(--mute);white-space:nowrap}
+.tabs .on{color:var(--ink);font-weight:700;background:linear-gradient(var(--ink),var(--ink)) center bottom/calc(100% - 18px) 2px no-repeat}
 .stp{display:flex;align-items:center;min-height:54px}.stp span{margin-right:auto}
 .stp button{width:46px;height:44px;border:1px solid var(--line);background:none;font-size:20px;font-weight:400;line-height:1;padding:0}
 .stp b{width:62px;height:44px;line-height:42px;text-align:center;font-size:17px;font-weight:600;border:solid var(--line);border-width:1px 0;font-variant-numeric:tabular-nums}
