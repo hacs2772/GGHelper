@@ -31,6 +31,8 @@ const GG = (() => {
   const head = (t, x = '') => `<div class="hd"><button class="nv" data-a="home">‹ 게임</button><h2>${t}</h2>${x}</div>`;
   const step = (l, v, k, u = '') => `<div class="stp"><span>${l}</span><button data-a="bump" data-v="-1" data-k="${k}" aria-label="${l} 줄이기">−</button><b>${v}${u}</b><button data-a="bump" data-v="1" data-k="${k}" aria-label="${l} 늘리기">+</button></div>`;
   const tabs = (a, now, L) => `<div class="tabs">${L.map(([v, l]) => `<button data-a="${a}" data-v="${v}" class="${String(now) === String(v) ? 'on' : ''}"${String(now) === String(v) ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
+  // 우리 서버(api/)에 묻기. body 가 있으면 보내기
+  const ask = async (p, body) => { const r = await fetch('api/' + p, { cache: 'no-store', ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw Error(r.status); return r.json(); };
   let toastT; const toast = (t, ms = 2600) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); };
 
   /* ---------- 같이 하는 사람 이름 (점수판 · 마피아 · 라이어가 같이 써요) ---------- */
@@ -205,5 +207,5 @@ const GG = (() => {
       navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
     });
   }
-  return { add, boot, load, save, draw, sheet, shead, close, mark, toast, speak, hush, beep, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
 })();

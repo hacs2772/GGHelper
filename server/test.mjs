@@ -3,13 +3,18 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { gate } from './gate.mjs';
-import { fake, keys, log, hit, over, S, GAMES, today } from './fake.mjs';
+import { fake, keys, stockKeys, priceOf, log, hit, over, S, GAMES, today, F } from './fake.mjs';
+import { bell, goodSub } from './bell.mjs';
+import { stock } from './stock.mjs';
+import * as push from 'web-push';
+import { createECDH, randomBytes } from 'node:crypto';
+import STOCK from '../calc/stock.js';
 const here = new URL('.', import.meta.url).pathname, DAY = 864e5, wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, m) => { console.log((c ? '  맞음 ' : '  틀림 ') + m); if (!c) bad++; };
 
 /* ---------- 진짜 서버 켜기 ---------- */
 const dir = fs.mkdtempSync(os.tmpdir() + '/gg-'); let port = 18090, kid;
-const boot = async env => { const e = { ...process.env }; for (const k of ['NEXON_KEY', 'RIOT_KEY', 'ANTHROPIC_API_KEY', 'AI_MODEL']) delete e[k]; for (const k in e) if (/proxy/i.test(k)) delete e[k];
+const boot = async env => { const e = { ...process.env }; for (const k of ['NEXON_KEY', 'RIOT_KEY', 'STOCK_KEY', 'ANTHROPIC_API_KEY', 'AI_MODEL']) delete e[k]; for (const k in e) if (/proxy/i.test(k)) delete e[k];
   kid = spawn(process.execPath, [here + 'index.mjs'], { env: { ...e, PORT: ++port, DATA_DIR: dir, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); kid.out = ''; for (const s of [kid.stdout, kid.stderr]) s.on('data', d => kid.out += d); for (let i = 0; i < 80 && !kid.out.includes('켜졌어요'); i++) await wait(50); };
 const stop = async () => { const p = new Promise(r => kid.on('exit', r)); kid.kill('SIGTERM'); await p; };
 const get = async (p, q) => (await fetch(`http://127.0.0.1:${port}/api/${p}${q ? '?q=' + encodeURIComponent(q) : ''}`)).json();
@@ -23,7 +28,7 @@ console.log('1) 속도 지키기');
 }
 
 console.log('2) 열쇠가 없을 때');
-await boot({}); { const on = await get('on'); ok(!on.maple && !on.lol && !on.ai, JSON.stringify(on)); ok((await get('lol', '아무개')).why === 'off', '이름을 물으면 off'); ok((await fetch(`http://127.0.0.1:${port}/api/etc`)).status === 404, '없는 주소는 404'); } await stop();
+await boot({}); { const on = await get('on'); ok(!on.maple && !on.lol && !on.stock && !on.push && !on.ai, JSON.stringify(on)); ok((await get('stock/rec')).why === 'off', '주식도 off'); ok((await get('lol', '아무개')).why === 'off', '이름을 물으면 off'); ok((await fetch(`http://127.0.0.1:${port}/api/etc`)).status === 404, '없는 주소는 404'); } await stop();
 
 console.log('3) 롤');
 await boot(keys);
@@ -62,6 +67,34 @@ await stop();
 console.log('6) 열쇠가 끝났을 때');
 { S.keyBad = true; for (const f of fs.readdirSync(dir)) if (f.startsWith('lol-')) { const P = JSON.parse(fs.readFileSync(dir + '/' + f)); P.at = 1; fs.writeFileSync(dir + '/' + f, JSON.stringify(P)); }
   await boot(keys); const r = await till('lol', '졸린오리'); ok(r.state === 'ok' && r.why === 'key' && r.data.n > 200, '예전 기록은 그대로 보여 줘요'); ok((await till('lol', '새사람')).why === 'key', '새 사람은 key'); ok(!/NK|RK|AK/.test(kid.out), '로그에 열쇠가 없어요'); await stop(); }
+
+console.log('7) 주식');
+S.keyBad = false; const postTo = (p, b, h = {}) => fetch(`http://127.0.0.1:${port}/api/${p}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: `http://127.0.0.1:${port}`, ...h }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+const ec = createECDH('prime256v1'); ec.generateKeys(); const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: ec.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url') } };
+{
+  await boot({ ...keys, ...stockKeys }); const on = await get('on'); ok(on.stock && on.push.length > 80, '주식 켜짐, 알람 열쇠 ' + on.push.length + '글자');
+  const seen = [], t0 = Date.now(), r = await till('stock/rec', '', undefined, seen); ok(seen.some(x => x.state === 'read' && x.got > 0 && x.of === 420), '모으는 중에는 몇 일째인지 알려 줘요'); ok(r.state === 'ok' && r.days === 420 - STOCK.HOLD - STOCK.NEED, `${r.days}일 치 성적, ${((Date.now() - t0) / 1000).toFixed(1)}초`);
+  ok(r.rules.map(x => x.id).join() === 'up,turn,rush' && r.base.n > 5000, `아무거나 ${r.base.n}번 중 ${(r.base.up * 100).toFixed(0)}%`); for (const x of r.rules) console.log('     ', x.l, x.hit + '/' + x.n, x.now.map(y => y.nm + ': ' + y.why.join(', ')).join(' | '));
+  ok(r.rules[0].now.some(x => x.nm === '오름전자') && r.rules[1].now.some(x => x.nm === '돌아선조선') && r.rules[2].now.some(x => x.nm === '북적게임즈'), '심어 둔 회사를 다 찾아요'); ok(r.rules.every(x => x.now.length <= 5 && !x.now.some(y => y.nm === '없어진상사')), '없어진 회사는 추천 안 해요');
+  const f = await get('stock/find', '전자'); ok(f.list[0].nm === '오름전자' && f.list[0].p === priceOf(0, 0), `${f.list[0].nm} ${f.list[0].p}`); ok((await get('stock/find', '000020')).list[0].nm === '쪼갠식품' && !(await get('stock/find', '코넥스')).list.length && !(await get('stock/find', '없어진')).list.length, '번호로도 찾고, 코넥스와 없어진 회사는 안 나와요');
+  const m = await (await fetch(`http://127.0.0.1:${port}/api/stock/my?c=000020,000010,zzz`)).json(); ok(m.list.length === 2 && m.list[0].h.length === 60 && m.list[0].ev.length === 1 && Math.abs(m.list[0].ev[0][1] - .2) < .001, `쪼갠 날을 알려 줘요 ${JSON.stringify(m.list[0].ev)}`);
+  ok((await postTo('stock/bell', { sub, list: [] }, { origin: 'https://evil.example' })).status === 403, '다른 사이트에서 보낸 것은 안 받아요'); ok((await postTo('stock/bell', 'x'.repeat(30000))).status === 413 && (await postTo('stock/bell', '{')).status === 400, '너무 길거나 깨진 것');
+  ok(!(await (await postTo('stock/bell', { sub: { ...sub, endpoint: 'https://127.0.0.1/x' }, list: [{ c: '000010', hi: 1 }] })).json()).ok, '엉뚱한 알람 주소는 안 받아요'); ok((await (await postTo('stock/bell', { sub, list: [{ c: '000010', hi: 99999, lo: 0, u: 10, d: 0 }] })).json()).n === 1, '알람을 걸어요');
+  const pk = { n: 40, in: 26, low: 20, lowin: 9, act: 60, up: 24, upw: 5, good: 20, quiet: 8, end: 12 }, a = await (await postTo('poker', pk)).json(); ok(a.ok && a.title && a.t.in, 'AI가 포커 숫자를 읽어요: ' + a.title); ok(!(await (await postTo('poker', { ...pk, in: 41 })).json()).ok && !(await (await postTo('poker', { ...pk, n: 5 })).json()).ok, '말이 안 되거나 적은 숫자는 안 보내요');
+  await stop(); ok(!/S\+K|S%2BK/.test(kid.out), '로그에 열쇠가 없어요'); const c0 = hit('/1160100'); await boot({ ...stockKeys }); await wait(500); ok((await get('stock/rec')).state === 'ok' && hit('/1160100') - c0 <= 6, `껐다 켜면 저장한 것으로 바로, ${hit('/1160100') - c0}번만 물어봤어요`); ok(JSON.parse(fs.readFileSync(dir + '/bells.json')) && Object.keys(JSON.parse(fs.readFileSync(dir + '/bells.json'))).length === 1, '걸어 둔 알람도 남아 있어요'); await stop();
+  S.keyBad = true; const d2 = fs.mkdtempSync(os.tmpdir() + '/gg-'); await boot({ ...stockKeys, DATA_DIR: d2 }); await wait(300); ok((await get('stock/rec')).why === 'key', '열쇠가 틀리면 key'); await stop(); fs.rmSync(d2, { recursive: true }); S.keyBad = false;
+}
+
+console.log('8) 알람');
+{
+  const box = {}, out = [], B = bell({ rd: async f => box[f] ? JSON.parse(box[f]) : null, wr: async (f, v) => { box[f] = JSON.stringify(v); }, send: async (s, b, o) => { push.generateRequestDetails(s, b, o); if (s.endpoint.endsWith('gone')) throw Object.assign(Error(), { statusCode: 410 }); out.push(JSON.parse(b)); } }); await B.start();
+  ok(goodSub(sub) && goodSub({ ...sub, endpoint: 'https://web.push.apple.com/Qx' }) && !goodSub({ ...sub, endpoint: 'https://push.apple.com.evil.kr/' }) && !goodSub({ ...sub, endpoint: 'http://fcm.googleapis.com/x' }) && !goodSub({}), '폰 회사 주소만');
+  const co = (p, f = 1) => new Map([['000010', { nm: '오름전자', p, f }]]), L = [{ c: '000010', hi: 11000, lo: 9500, u: 10, d: 5 }], O = 'https://gg.example'; B.set({ sub, list: L }, O);
+  await B.day(co(10900), '20261201'); ok(!out.length, '안 닿으면 조용'); await B.day(co(11050), '20261202'); ok(out.length === 1 && out[0].t === '오름전자 +10%에 닿았어요' && out[0].b === '12월 2일 끝난 값 11,050원', JSON.stringify(out[0])); await B.day(co(11200), '20261203'); ok(out.length === 1, '한 번 울리면 또 안 울려요');
+  B.set({ sub, list: L }, O); await B.day(co(11300), '20261204'); ok(out.length === 1, '같은 값으로 다시 보내도 또 안 울려요'); await B.day(co(9400), '20261205'); ok(out.length === 2 && /−5%/.test(out[1].t), '반대쪽은 따로 울려요');
+  B.set({ sub, list: [{ ...L[0], hi: 12000, u: 20 }] }, O); await B.day(co(2300, .2), '20261208'); ok(out.length === 2, '5대 1로 쪼갠 날은 걸어 둔 값도 바꿔서 안 울려요'); await B.day(co(2450), '20261209'); ok(out.length === 3 && /\+20%/.test(out[2].t), '쪼갠 뒤에도 맞게 울려요');
+  ok((await B.test({ sub })).ok && (await B.test({ sub })).why === 'busy', '시험 알람은 20초에 한 번'); const g = { ...sub, endpoint: sub.endpoint + 'gone' }; B.set({ sub: g, list: L }, O); ok(B.size === 2, '두 대'); await B.day(co(20000), '20261210'); ok(B.size === 1, '앱을 지운 폰은 목록에서 빼요'); B.set({ sub, list: [] }, O); ok(B.size === 0, '빈 목록이면 지워요');
+}
 
 fake.close(); fake.closeAllConnections(); fs.rmSync(dir, { recursive: true });
 console.log(bad ? `\n${bad}개 틀림` : '\n모두 통과'); process.exit(bad ? 1 : 0);

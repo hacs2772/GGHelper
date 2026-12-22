@@ -47,7 +47,7 @@ git clone https://github.com/hacs2772/GGHelper.git
 2. 처음이면 메모장이 열려요. `TUNNEL_TOKEN=CHANGE_ME`를 2단계 토큰으로 바꾸고 저장
 3. **start.bat 다시 더블클릭** → "켜졌어요!"가 나오면 끝
 
-메이플 · 롤을 이름으로 찾으려면 열쇠가 더 필요해요. 나중에 넣어도 돼요: [`keys.md`](keys.md)
+메이플 · 롤을 이름으로 찾거나 주식 추천 · 알람을 켜려면 열쇠가 더 필요해요. 나중에 넣어도 돼요: [`keys.md`](keys.md)
 
 ## 5단계. 확인
 

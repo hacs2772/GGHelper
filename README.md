@@ -6,6 +6,8 @@
 | 게임 | 하는 일 |
 |---|---|
 | 텍사스 홀덤 · 섯다 | 카드를 누르면 이길 확률, 나를 이길 수 있는 패 (내 패는 바로 가려져요) |
+| 세븐포커 | 처음에 버릴 카드와 펼칠 카드, 남들이 펼친 카드까지 넣은 이길 확률 |
+| 포커 스타일 | 홀덤 · 세븐포커에서 다이 · 콜 · 레이즈를 누르면 내 버릇, 선수라면 어떻게 했을지 (어림) |
 | 고스톱 점수 | 먹은 패를 누르면 몇 점인지 |
 | 요트다이스 | 어떤 주사위를 남기고 어느 칸에 적을지 |
 | 마피아 | 폰이 사회자. 역할 나누기, 밤 순서를 말로 |
@@ -13,10 +15,11 @@
 | 점수판 | 점수, 먼저 할 사람, 팀, 타이머, 주사위 |
 | 메이플스토리 | 캐릭터 이름을 넣으면 90일 기록 영수증, 약한 장비, 시간당 메소 재기 |
 | 리그 오브 레전드 | 이름을 넣으면 2년 동안 쓴 시간, 주 챔피언 · 포지션, 성향 영수증 |
+| 주식 | 산 것을 적으면 수익률, 조건에 맞는 회사와 예전에 맞은 비율, 걸어 둔 값에 닿으면 알람 (사고파는 기능은 없어요) |
 | 스타 빌드 | 시간마다 무엇을 지을지 (스타크래프트 1) |
 
 - 정한 내용: [`docs/concept.md`](docs/concept.md)
-- 메이플 · 롤을 켜는 열쇠: [`docs/keys.md`](docs/keys.md)
+- 메이플 · 롤 · 주식을 켜는 열쇠: [`docs/keys.md`](docs/keys.md)
 - 게임 더하는 법: [`docs/add-game.md`](docs/add-game.md)
 - AI 작업 가이드: [`CLAUDE.md`](CLAUDE.md)
 
@@ -25,9 +28,9 @@
 | 파일 | 내용 |
 |---|---|
 | `index.html`, `app.css`, `app.js` | 뼈대: 첫 화면, 뒤로 가기, 저장, 창, 이름, 말하기 |
-| `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다, `me.js`는 메이플과 롤이 같이 쓰는 뼈대) |
-| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `lol.js`, `maple.js`, 지어낸 예시 `sample.js` |
-| `server/` | 메이플 · 롤 기록을 읽는 작은 서버. 검사 `node server/test.mjs` |
+| `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다, `me.js`는 메이플과 롤, `style.js`는 홀덤과 세븐포커가 같이 쓰는 뼈대) |
+| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `lol.js`, `maple.js`, `stock.js`, 지어낸 예시 `sample.js` |
+| `server/` | 메이플 · 롤 기록과 주식 값을 읽고 알람을 보내는 작은 서버. 검사 `node server/test.mjs` |
 | `photos/` | 직접 만든 사진. 만드는 법 [`scripts/photos/`](scripts/photos) |
 | `fonts/` | 줄인 글꼴 네 가지 (Pretendard, 나눔손글씨 펜, 나눔명조, 나눔고딕코딩. 모두 OFL). `sh scripts/build-font.sh` |
 | `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
@@ -37,6 +40,7 @@
 | `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + 기록 서버 + Cloudflare 터널 (`start.bat` / `stop.bat`) |
 
 스타 빌드의 순서와 인구수는 [Liquipedia](https://liquipedia.net/starcraft/) (CC BY-SA)를 따랐어요.
+주식 값: 금융위원회 주식시세정보 ([공공데이터포털](https://www.data.go.kr/data/15094808/openapi.do), 공공누리 제1유형).
 
 MapleStory: Data based on NEXON Open API.
 GGHelper isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

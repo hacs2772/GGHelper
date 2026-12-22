@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GGHelper</title>
-<meta name="claude:search" content="GGHelper is a phone-first Korean helper app for home game nights. It opens on a grid of camera-style photos where you pick a game: Texas Hold'em and Sutda win odds with your hand hidden, Go-Stop scoring with drawn hwatu cards, Yacht dice advice, a talking Mafia host, the Liar word game, a scoreboard with timer and dice, MapleStory and League of Legends play records printed as a receipt, and StarCraft build timers. Works offline.">
+<meta name="claude:search" content="GGHelper is a phone-first Korean helper app for home game nights. It opens on a grid of camera-style photos where you pick a game: Texas Hold'em, Seven Poker and Sutda win odds with your hand hidden, Go-Stop scoring with drawn hwatu cards, Yacht dice advice, a talking Mafia host, the Liar word game, a scoreboard with timer and dice, MapleStory and League of Legends play records printed as a receipt, a stock diary with screened picks and price alerts, and StarCraft build timers. Works offline.">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GGHelper">
-<meta name="description" content="게임할 때 옆에 두는 도우미. 홀덤 · 섯다 승률, 고스톱 점수, 요트다이스, 마피아, 라이어 게임, 점수판, 메이플 · 롤 기록 영수증">
+<meta name="description" content="게임할 때 옆에 두는 도우미. 홀덤 · 섯다 · 세븐포커 승률, 고스톱 점수, 요트다이스, 마피아, 라이어 게임, 점수판, 메이플 · 롤 기록 영수증, 주식 수익률과 알람">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GGHelper">
-<meta property="og:description" content="게임할 때 옆에 두는 도우미. 홀덤 · 섯다 · 고스톱 · 요트다이스 · 마피아 · 점수판">
+<meta property="og:description" content="게임할 때 옆에 두는 도우미. 홀덤 · 세븐포커 · 섯다 · 고스톱 · 요트다이스 · 마피아 · 점수판">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,10 +38,15 @@
 <script src="calc/gostop.js"></script>
 <script src="calc/lol.js"></script>
 <script src="calc/maple.js"></script>
+<script src="calc/stock.js"></script>
 <script src="calc/sample.js"></script>
+<script src="calc/seven.js"></script>
+<script src="calc/play.js"></script>
 <script src="app.js"></script>
 <!-- 게임 하나 = 파일 하나. 여기 놓은 순서가 첫 화면 순서예요 -->
+<script src="games/style.js"></script>
 <script src="games/table.js"></script>
+<script src="games/seven.js"></script>
 <script src="games/gostop.js"></script>
 <script src="games/yacht.js"></script>
 <script src="games/mafia.js"></script>
@@ -50,6 +55,7 @@
 <script src="games/me.js"></script>
 <script src="games/maple.js"></script>
 <script src="games/lol.js"></script>
+<script src="games/stock.js"></script>
 <script src="games/star.js"></script>
 <script>GG.boot()</script>
 </body>

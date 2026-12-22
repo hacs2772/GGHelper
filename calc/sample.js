@@ -1,6 +1,6 @@
-/* 예시 사람들 (메이플 · 롤). 사람도 숫자도 지어낸 거예요. 열쇠가 없거나 먼저 구경하고 싶을 때만 보여 주고, 화면에 늘 "예시"라고 적어요
+/* 예시 사람들 (메이플 · 롤)과 예시 회사들 (주식). 사람도 회사도 숫자도 지어낸 거예요. 열쇠가 없거나 먼저 구경하고 싶을 때만 보여 주고, 화면에 늘 "예시"라고 적어요
    기록만 지어내고, 통계는 진짜와 똑같이 calc/lol.js · calc/maple.js 가 세요 */
-(function (root, f) { if (typeof module === 'object' && module.exports) module.exports = f(require('./lol.js'), require('./maple.js')); else root.SAMPLE = f(root.LOL, root.MAPLE); })(typeof self !== 'undefined' ? self : this, function (LOL, MAPLE) {
+(function (root, f) { if (typeof module === 'object' && module.exports) module.exports = f(require('./lol.js'), require('./maple.js'), require('./stock.js')); else root.SAMPLE = f(root.LOL, root.MAPLE, root.STOCK); })(typeof self !== 'undefined' ? self : this, function (LOL, MAPLE, STOCK) {
   const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pick = (r, o) => { const e = Object.entries(o); let x = r() * e.reduce((a, b) => a + b[1], 0); for (const [k, w] of e) if ((x -= w) < 0) return k; return e[0][0]; };
   const nor = (r, m, s) => m + s * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2832 * r());
@@ -54,5 +54,15 @@
       return { ...s, hunts, title: MAPLE.title(s), say: MAPLE.say(s) };
     });
   }
-  return { lol, maple };
+  // 예시 회사 열둘, 두 해 값. 추천과 예전 성적은 진짜와 똑같이 calc/stock.js 가 세요
+  async function stock() {
+    const N = 420, CO = [['가나전자', 71200, 1], ['다라식품', 312000, 2], ['마바조선', 48500, 5], ['사아게임즈', 27300, 9], ['자차제약', 9840, 13], ['카타화학', 156500, 17], ['파하은행', 58900, 21], ['거너항공', 21450, 26], ['더러건설', 13700, 31], ['머버반도체', 187000, 34], ['서어화장품', 94300, 39], ['저처에너지', 36200, 45]].map(([nm, last, seed], k) => {
+      const r = rng(seed * 4447), vol = .009 + r() * .016, p = new Float64Array(N), w = new Float64Array(N); let dr = 0, v = 1, hot = 0;
+      for (let i = 0; i < N; i++) { if (i % 45 === 0) dr = nor(r, .0004, .0013); if (r() < .012 || nm === '더러건설' && i === N - 3) hot = 3; const x = nor(r, dr, vol) + (hot ? .012 : 0); v *= 1 + x; p[i] = v; w[i] = 9000 * Math.exp(nor(r, 0, .3)) * (hot ? 2.6 : 1); if (hot) hot--; }
+      const u = last > 1e5 ? 500 : last > 2e4 ? 50 : 10, z = last / v; for (let i = 0; i < N; i++) p[i] = Math.round(p[i] * z / u) * u; return { c: 'EX' + String(k).padStart(4, '0'), nm, s: 0, e: N - 1, p, w, m: new Float64Array(N).fill(9000) };
+    });
+    const co = CO.map(x => ({ c: x.c, nm: x.nm, p: x.p[N - 1], r: x.p[N - 1] / x.p[N - 2] - 1, h: [...x.p.slice(-60)], ev: [] })), mine = (k, b, n, u, d) => ({ ...co[k], b, n, u, d, at: co[k].p });
+    return { co, rec: { state: 'ok', ...await STOCK.scan({ days: N, co: CO }) }, L: [mine(0, 64800, 25, 15, 5), mine(6, 61500, 40, 0, 10), mine(3, 25100, 60, 20, 0), { ...mine(9, 0, 0, 5, 5), at: 183500 }] };
+  }
+  return { lol, maple, stock };
 });

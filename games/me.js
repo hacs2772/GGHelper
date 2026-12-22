@@ -93,7 +93,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
   const send = { send() { navigator.share({ files: [shot] }).catch(() => { }); return false; }, down() { const a = document.createElement('a'), u = URL.createObjectURL(shot); a.href = u; a.download = shot.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); return false; } };
 
   /* ---------- 서버에 묻기 ---------- */
-  let on = null; const ask = async p => { const r = await fetch('api/' + p, { cache: 'no-store' }); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw Error(r.status); return r.json(); };
+  let on = null; const ask = GG.ask;
   const WHY = { none: '그 이름을 못 찾았어요. 한 글자씩 다시 봐 주세요', empty: '최근 2년 동안 한 판이 없어요', key: '기록을 읽는 열쇠가 끝났어요. 앱 주인에게 알려 주세요', busy: '게임 회사가 점검 중이거나 바빠요. 조금 있다 다시 해요', full: '지금은 찾는 사람이 너무 많아요. 내일 다시 해요', off: '아직 이름으로 못 찾아요', net: '인터넷이 안 돼요' };
 
   /* o { id, name, find, ask 물어보는 말, label, hint, clean(적은 이름), sub(p), receipt(p, 사람들), nums(p, 사람들), steps(ai), vs: [{ l, h, win, v, t }], foot, need, tabs, view(탭, p), act, home(), enter, tick } */

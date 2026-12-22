@@ -17,9 +17,9 @@ const face=c=>isH()?`<span class="ix">${RK[c>>2]}<i>${SU[c&3]}</i></span><span c
 const mini=c=>isH()?`<span class="mc s${c&3}">${RK[c>>2]}${SU[c&3]}</span>`:`<span class="mh"><i class="hp" ${hpos(c)}></i>${SD.label(c)}</span>`;
 const cname=c=>isH()?`${RK[c>>2]} ${SUN[c&3]}`:`${SD.month(c)}월 ${MN[SD.month(c)]} ${SD.tagOf(c)}`;
 /* ---------- 판 ---------- */
-const blank=(n,game)=>({game,n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},seen:[],sample:false,hide:false,at:0});
+const blank=(n,game)=>({game,n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},seen:[],sample:false,hide:false,at:0,did:{},hid:0});
 const sample=()=>Object.assign(blank(6,'holdem'),{hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},sample:true});
-const valid=(s,game)=>{if(!s||typeof s!=='object')return null;if(!Array.isArray(s.seen))s.seen=[];if(s.game!=='sutda')s.game='holdem';
+const valid=(s,game)=>{if(!s||typeof s!=='object')return null;if(!Array.isArray(s.seen))s.seen=[];if(!s.did)s.did={};if(s.game!=='sutda')s.game='holdem';
   return s.game===game&&Number.isInteger(s.n)&&s.n>=2&&s.n<=10&&Array.isArray(s.hole)&&s.hole.length===2&&Array.isArray(s.board)&&s.board.length===5&&s.folds&&typeof s.folds==='object'&&s.shown&&typeof s.shown==='object'?s:null};
 const save=()=>put1(S.game,S);
 const known=i=>(S.shown[i]||[]).filter(c=>c!=null);
@@ -68,6 +68,7 @@ const HTML=()=>`<div class="in tb" data-game="${S.game}">${head(isH()?'홀덤':'
 <section class="felt" aria-label="탁자"><div class="seats" id="seats"></div><p class="hint" id="left"></p><div class="cards" id="cards"></div><div class="blab" id="blab"></div><p class="tip" id="tip" hidden></p></section>
 <section class="res"><div class="rl"><p><b>이길 확률</b> <span class="m" id="sub"></span></p><button class="b eye" id="eye" data-a="eye" hidden>내 패 가리기</button></div><div id="pct">?</div></section>
 <div class="wtl" aria-hidden="true"><span class="w" id="bw"></span><span class="t" id="bt"></span><span class="l" id="bl"></span></div><div class="legend" id="leg"></div>
+${isH()?'<section class="did" id="did"></section>':''}
 <section class="pad" id="pad" aria-label="카드 자판"><div class="padh"><b id="phint"></b><button class="nv" id="undo" data-a="undo">되돌리기</button><button class="nv" id="nexth" data-a="next">다음 판</button></div><div id="kp"></div></section>
 <div class="dead" id="dead"></div>
 </div><div class="info">
@@ -93,11 +94,11 @@ function render(){
   $('#cards').innerHTML=S.hole.map((c,i)=>slot(c,'hole',i,'내 패')).join('')+(isH()?'<span></span>'+S.board.map((c,i)=>slot(c,'board',i,i<3?'플랍':i===3?'턴':'리버')+(i===2?'<span></span>':'')).join(''):'');
   $('#blab').innerHTML=isH()?'<span style="grid-column:1/3">내 패</span><span style="grid-column:4/7">플랍</span><span style="grid-column:8">턴</span><span style="grid-column:9">리버</span>':'';
   const rest=isH()?S.board.filter((c,i)=>i<3&&c==null).length:0;
-  const done=!nx||(!oppsLeft()&&S.hole.every(c=>c!=null));
-  $('#phint').textContent=!oppsLeft()?'모두 다이했어요':!nx?'판 끝! 다음 판을 눌러요':nx.k==='hole'?(S.hole[0]==null&&S.hole[1]==null?'받은 내 패 두 장을 눌러요':'내 패 한 장 더'):nx.i<3?`플랍 카드 (${rest}장 남음)`:nx.i===3?'턴 카드를 눌러요':'리버 카드를 눌러요';
+  const out=isH()&&STYLE.out(S.did),done=!nx||out||(!oppsLeft()&&S.hole.every(c=>c!=null));
+  $('#phint').textContent=out?'다이했어요. 다음 판을 눌러요':!oppsLeft()?'모두 다이했어요':!nx?'판 끝! 다음 판을 눌러요':nx.k==='hole'?(S.hole[0]==null&&S.hole[1]==null?'받은 내 패 두 장을 눌러요':'내 패 한 장 더'):nx.i<3?`플랍 카드 (${rest}장 남음)`:nx.i===3?'턴 카드를 눌러요':'리버 카드를 눌러요';
   $('#kp').innerHTML=done?'':keys('key');$('#pad').classList.toggle('done',done);
   $('#undo').disabled=!hist.length;
-  applyHide();save();analyze();
+  applyHide();save();eqNow=null;analyze();drawDid();
 }
 
 function madeText(h,b){
@@ -183,12 +184,16 @@ function analyzeH(){
   };
   step();
 }
+// 이번 차례에 내가 한 것 적기 · 선수라면 (games/style.js)
+let eqNow=null;const stOf=()=>{const k=S.board.filter(c=>c!=null).length;return k<3?0:k-2};
+const ctx=()=>({g:'holdem',st:stOf(),l:['처음 두 장','플랍','턴','리버'][stOf()],eq:eqNow,opp:oppsLeft(),ready:S.hole.every(c=>c!=null)&&oppsLeft()>0,s:S,save(all){save();if(all)render();else drawDid()}});
+const drawDid=()=>{const e=$('#did');if(e)e.innerHTML=STYLE.row(ctx())};
 function paint(G,nx,done,opp,k,cur,left,nk){
   let w=0,t=0,n=0;const cat=new Float64Array(9);
   for(const g of G){if(!g.n)continue;n++;w+=g.w/g.n;t+=g.t/g.n;for(let i=0;i<9;i++)cat[i]+=g.cat[i]/g.n}
   if(!n)return;w/=n;t/=n;
   const W=w*100,T=t*100,L=Math.max(0,100-W-T);
-  setPct(W);
+  setPct(W);eqNow=(W+T/2)/100;
   $('#sub').textContent=(nk?`상대 ${opp}명 · 보인 카드 반영`:`상대 ${opp}명 기준`)+(done?'':' · 계산 중');
   bar(W,T,L);
   if(k<5){let h='';for(let i=8;i>=0;i--){const p=cat[i]/n*100;if(p<.05&&i!==cur)continue;h+=`<div class="bar${i===cur?' cur':''}"><span>${CAT[i]}</span><i style="--w:${Math.min(100,p).toFixed(1)}%"></i><b>${p<.1?'&lt;0.1':pf(p)}%</b></div>`}$('#dist').innerHTML=h}
@@ -298,13 +303,14 @@ const A={
   sc(v,b){const x=+b.dataset.x,opp=+$('#sg').dataset.opp,d=ST.D[opp],i=Math.floor(x/13),j=x%13;
     $('#sinfo').innerHTML=`<b>${b.textContent} ${i===j?'페어':i<j?'수딧':'오프수트'}</b> · 상위 ${Math.max(1,Math.round(TOP[x]))}% · 이김 ${pf(d.w[x]/10)}% · 비김 ${pf(d.t[x]/10)}%`},
 };
+Object.assign(A,STYLE.act(ctx));
 for(const k in A){const f=A[k];A[k]=(v,b)=>{f(v,b);return false}} // 이 화면은 바뀐 곳만 스스로 고쳐요
 document.addEventListener('pointerdown',e=>{if(S&&on()&&hiding()&&e.target.closest('.slot.hole')){document.body.classList.add('peek');$('#tip').hidden=true}});
 for(const t of ['pointerup','pointercancel','blur'])addEventListener(t,()=>document.body.classList.remove('peek'));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#cards'))e.preventDefault()});
 try{matchMedia('(max-width:560px)').addEventListener('change',()=>{if(S&&on()&&!big)render()})}catch(e){}
 // 숫자가 화면 위로 지나가면 맨 위 줄에 승률을 보여 줘요
-const far=()=>{const p=on()&&$('#pct');document.body.classList.toggle('far',!!p&&p.getBoundingClientRect().bottom<60)};
+const far=()=>{const p=$('.tb')&&$('#pct');document.body.classList.toggle('far',!!p&&p.offsetParent!==null&&p.getBoundingClientRect().bottom<60)};
 addEventListener('scroll',far,{passive:true});
 
 const game=(id,o)=>{G[id]={id,cat:'카드',dark:true,act:A,...o,
@@ -316,7 +322,7 @@ const game=(id,o)=>{G[id]={id,cat:'카드',dark:true,act:A,...o,
   },
   leave(){job++;document.body.classList.remove('hid','far','peek')},
   back(){if(!big||!going())return false;big=false;GG.draw(1);return true},
-  onclose(){P=null},
+  onclose(){P=null;STYLE.close()},
   view:()=>big?LAUNCH():HTML(),
   drawn(){job++;document.body.classList.remove('hid','far');if(!big){shownP=goalP=null;render()}},
 };GG.add(G[id])};
@@ -415,6 +421,7 @@ const css=`
 .sinfo{min-height:1.6em;font-size:16px;margin-top:10px}
 .gd{margin:0;display:grid;gap:12px}.gd dt{font-weight:700}.gd dd{margin:0;color:var(--mute);font-size:15px}
 `;
-game('holdem',{name:'텍사스 홀덤',find:'포커 카드 승률 확률',css});
+GG.cardCss=css+STYLE.css; // 세븐포커도 같은 탁자 모양을 써요
+game('holdem',{name:'텍사스 홀덤',find:'포커 카드 승률 확률 스타일 홍진호 임요환',css:GG.cardCss});
 game('sutda',{name:'섯다',cat:'화투',find:'화투 승률 확률',css});
 }

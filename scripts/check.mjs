@@ -182,7 +182,41 @@ console.log('10) 롤 · 메이플 기록 세기');
   for (const x of [...SAMPLE.lol(now), ...SAMPLE.maple(now)]) ok(x.title && x.say.length > 2 && !/undefined|NaN|null/.test(JSON.stringify(x.say) + x.title), `예시 ${x.nm}: ${x.title}`);
 }
 
-console.log('11) 파일 목록');
+console.log('11) 세븐포커');
+{
+  const V = require('../calc/seven.js'), E = require('../calc/engine.js'), at = s => s.split(' ').map(E.C), sc = (s, su = true) => { const c = at(s); return V.score(c, c.length, su); }, near = (a, b, e) => Math.abs(a - b) < e;
+  // 센 순서대로. 앞의 것이 늘 이겨야 해요
+  const O = ['10h Jh Qh Kh Ah 2c 3d', 'Ad 2d 3d 4d 5d 9c Kc', '9c 10c Jc Qc Kc 2d 2h', 'Qs Qd Qh Qc 5d 5h 2c', 'Ks Kd Kh 7c 7s 2d 3h', 'Ad Jd 8d 6d 2d Kc Kh', '10c Jd Qs Kh Ac 2c 2d', 'As 2d 3h 4c 5s Kc 9d', '9c 10h Js Qd Kc 2h 4d', '6c 7h 8s 9d 10c 2h Kd', '8s 8d 8h Kc 3d 4h Jd', 'Js Jh 4d 4c Ac 2d 8h', '10s 10d Ac 3h 6c 8d Kh', 'As Kd 9c 7h 5d 3c 2s'];
+  for (let i = 1; i < O.length; i++) ok(sc(O[i - 1]) > sc(O[i]), `${O[i - 1]} 가 ${O[i]} 를 이겨야 해요`);
+  ok(sc('10s 10c Ad 3h 6c 8d Kh') > sc('10d 10h Ac 3s 6d 8c Kd'), '무늬: 스페이드가 있는 페어가 이겨요'); ok(sc('Ad 9d 7d 4d 2d') > sc('Ah 9h 7h 4h 2h') && sc('Ah 9h 7h 4h 2h') > sc('Ac 9c 7c 4c 2c') && sc('As 9s 7s 4s 2s') > sc('Ad 9d 7d 4d 2d'), '무늬 순서 ♠ ♦ ♥ ♣'); ok(sc('Ad 9d 7d 4d 2d', false) === sc('Ah 9h 7h 4h 2h', false), '무늬를 끄면 비겨요');
+  ok(sc('As 2d 3h 4c 5c') > sc('Ad 2s 3s 4s 5s'), '백스트레이트의 무늬는 에이스로');
+  // 정답을 다 세어 본 것과 비교: 내 패 일곱 장, 상대는 네 장이 보이고 세 장은 몰라요
+  const me = at('Ks Kd 9c 9h 4s 2d Jc'), op = at('Qh Jh 10h 3c'), dead = at('Ac 5h'), u = new Set([...me, ...op, ...dead]), D = [...Array(52).keys()].filter(c => !u.has(c)), mine = V.score(me, 7, true); let w = 0, n = 0;
+  for (let a = 0; a < D.length; a++) for (let b = a + 1; b < D.length; b++) for (let c = b + 1; c < D.length; c++) { n++; if (V.score([...op, D[a], D[b], D[c]], 7, true) < mine) w++; }
+  const r = V.odds(me, [op], dead, true, 60000); ok(near(r.w, w / n, .008), `다 세어 보면 ${(w / n * 100).toFixed(1)}%, 계산은 ${(r.w * 100).toFixed(1)}%`);
+  for (const k of [1, 4]) { const x = V.odds([], Array(k).fill([]), [], true, 60000); ok(near(x.w, 1 / (k + 1), .008) && x.t === 0, `아무 카드도 없으면 ${k + 1}명이 똑같이 ${(x.w * 100).toFixed(1)}%`); }
+  const g = V.run(V.start(at('As Ah Kd'), [[], at('7c')], [], true), 20000); ok(g.beat[0] / g.n > .2 && near(g.beat[0] / g.n, g.beat[1] / g.n, .06), `상대마다 ${(g.beat[0] / g.n * 100).toFixed(0)}% ${(g.beat[1] / g.n * 100).toFixed(0)}%`);
+  const f = V.first(at('As 2c Ah 7d'), 4, true, 6000); ok([1, 3].includes(f.drop) && ![0, 2].includes(f.open), 'A 두 장은 숨기고 다른 것을 버리거나 펼쳐요');
+}
+
+console.log('12) 포커 스타일');
+{
+  const P = require('../calc/play.js'), near = (a, b, e = 1e-9) => Math.abs(a - b) < e; ok(near(P.zOf(1 / 6, 5), 0) && near(P.zOf(.5, 1), 0) && P.zOf(.49, 5) > 1.4, '보통 패는 몇 명이든 0');
+  const H = [...Array(12).fill({ s: [[0, 0, -.4]] }), ...Array(6).fill({ s: [[0, 1, -.2], [1, 1, .7], [2, 1, .1], [3, 1, .2]] }), ...Array(6).fill({ s: [[0, 2, .9], [1, 0, -.3]] })], c = P.count(H), p = P.clean(c);
+  ok(c.n === 24 && c.in === 12 && c.low === 18 && c.lowin === 6 && c.act === 30 && c.up === 6 && c.upw === 0 && c.good === 12 && c.quiet === 6 && c.end === 6, JSON.stringify(c)); ok(p && near(p.pin, .5) && near(p.pup, .2) && P.title(p) === '돌다리도 두드리는 사람', P.title(p)); ok(P.clean({ ...c, n: 3 }) === null && P.clean({ ...c, up: 99 }) === null && P.clean({ n: 'x' }) === null, '이상한 숫자는 안 받아요'); ok(P.say(p).every(x => x.t && x.v && !/NaN|undefined/.test(x.v)), '문장');
+  for (const [eq, opp, st] of [[.95, 3, 0], [.02, 3, 2]]) { const a = P.pro(eq, opp, st).map(x => x.a); ok(new Set(a).size === 1 && a[0] === (eq > .5 ? 2 : 0), '아주 좋거나 나쁜 패는 다섯 명이 다 같아요'); } ok(new Set(P.pro(.3, 3, 0).map(x => x.a)).size > 1, '애매한 패는 갈려요'); ok(P.pro(.3, 3, 0).every(x => x.from && x.w), '근거를 늘 같이');
+}
+
+console.log('13) 주식');
+{
+  const K = require('../calc/stock.js'), N = 300, mk = (c, f, w = () => 5000) => ({ c, nm: c, s: 0, e: N - 1, p: Float64Array.from({ length: N }, (_, i) => f(i)), w: Float64Array.from({ length: N }, (_, i) => w(i)), m: new Float64Array(N).fill(5000) });
+  const T = { days: N, co: [mk('up', i => 1000 * 1.004 ** i), mk('flat', () => 1000), mk('down', i => 9000 * .996 ** i), mk('small', i => 1000 * 1.004 ** i, () => 10), { ...mk('gone', i => 1000 * 1.004 ** Math.min(i, 200)), e: 200 }] }, R = await K.scan(T), [a, b] = R.rules;
+  ok(a.now.map(x => x.c).join() === 'up', '꾸준히 오르는: ' + a.now.map(x => x.c).join()); ok(b.now.length === 0 && a.up === 1 && a.n > 5, `${a.hit}/${a.n}`); ok(near(R.base.up, 1, 1) && R.base.n === 3 * 150 + 71, `아무거나 ${R.base.n}번 (작은 회사는 빼고, 없어진 회사는 넣고)`); ok(near(a.avg, 1.004 ** 20 - 1, .01), `한 달 뒤 평균 ${(a.avg * 100).toFixed(1)}%`);
+  ok(/비슷/.test(K.verdict({ n: 400, up: .52 }, { up: .5 })) && /못 맞/.test(K.verdict({ n: 400, up: .4 }, { up: .5 })) && /잘 맞/.test(K.verdict({ n: 400, up: .6 }, { up: .5 })) && /믿기/.test(K.verdict({ n: 5, up: 1 }, { up: .5 })), '한마디'); ok(K.ring({ hi: 110, lo: 90 }, 110) === 'u' && K.ring({ hi: 110, lo: 90 }, 90) === 'd' && K.ring({ hi: 0, lo: 0 }, 5) === '' && K.pct(-1.26) === '−1.3%', '알람 값');
+  function near(x, y, e) { return Math.abs(x - y) <= e; }
+}
+
+console.log('14) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
@@ -203,7 +237,7 @@ console.log('11) 파일 목록');
     if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js 목록에 ${f}가 없어요`);
     ok(f.includes('/') ? dock.includes(`COPY ${f.split('/')[0]}/`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
   }
-  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
+  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
   ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
   for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }

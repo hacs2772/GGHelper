@@ -1,19 +1,27 @@
-// 가짜 넥슨 · 라이엇 · AI. 검사할 때만 써요 (test.mjs). 사람 이름은 졸린오리 · 감자튀김만 있어요
+// 가짜 넥슨 · 라이엇 · 공공데이터 · AI. 검사할 때만 써요 (test.mjs). 사람 이름은 졸린오리 · 감자튀김만 있어요
 import http from 'node:http';
 const DAY = 864e5, wait = ms => new Promise(r => setTimeout(r, ms));
 export const log = [], hit = p => log.filter(x => x.p.startsWith(p)).length;
 export const T0 = Date.now(), GAMES = 260, over = { riot: 0, nexon: 0 }, win = { riot: [], nexon: [] };
 const fast = (who, n, ms) => { const t = Date.now(), L = win[who] = win[who].filter(x => t - x < ms); L.push(t); if (L.length > n) { over[who]++; return true; } };
-export const S = { extra: 0, flaky: 1, keyBad: false, lim429: 0, slow: 0 }; // 검사에서 바꿔 보는 것
+export const S = { extra: 0, flaky: 1, keyBad: false, lim429: 0, slow: 0, day: 0, cut: 0 }; // 검사에서 바꿔 보는 것
 const matchOf = no => {
   const i = 1000 + GAMES + S.extra - no, t = no > 1000 + GAMES ? T0 - 36e5 : T0 - (i + 1) * 2 * DAY / 2.0 - 36e5, me = { puuid: 'PU', championId: no % 3 ? 103 : 64, championName: 'Ahri', teamPosition: no % 5 ? 'MIDDLE' : 'JUNGLE', teamId: 100, win: no % 2 === 0, kills: 5, deaths: 3, assists: 7 };
   return { metadata: { matchId: 'KR_' + no }, info: { gameStartTimestamp: Math.round(t), gameEndTimestamp: 1, gameDuration: no === 1100 ? 200 : 1800, queueId: no % 4 ? 420 : 450, mapId: no % 4 ? 11 : 12, endOfGameResult: 'GameComplete', participants: [no % 4 ? me : { ...me, teamPosition: '' }, ...Array.from({ length: 4 }, () => ({ puuid: 'x', teamId: 100, kills: 3 })), ...Array.from({ length: 5 }, () => ({ puuid: 'y', teamId: 200, kills: 9 }))] } };
 };
 const kst = new Date(Date.now() + 9 * 36e5), ymd = t => new Date(t).toISOString().slice(0, 10), T = Date.parse(ymd(+kst)); export const today = T;
 const lvl = t => { const d = Math.round((T - t) / DAY); return d < 0 ? 0 : d <= 30 ? 280 + (30 - d) * .02 : 280; }; // 30일 전부터 날마다 2%씩
+/* 가짜 주식: 회사 40개와 이름만 많은 코넥스 1,100개 (두 쪽으로 나뉘어 와요).
+   000010 오름전자 날마다 조금씩 · 000020 쪼갠식품 100번째 전날에 5대 1 · 000030 없어진상사 60번째 전날부터 없음 · 000040 돌아선조선 · 000050 북적게임즈 */
+export const HOL = 20; const kd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, ''), DAYS = (() => { const L = []; for (let i = 1; L.length < 700; i++) { const t = T - i * DAY; if (new Date(t).getUTCDay() % 6 && i !== HOL) L.push(kd(t)); } return L; })();
+const ago = d => DAYS.indexOf(d), CN = ['오름전자', '쪼갠식품', '없어진상사', '돌아선조선', '북적게임즈'];
+const wob = (k, a) => { let x = Math.imul(k * 7919 + a * 104729 + 13, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296 - .5; };
+const walk = Array.from({ length: 40 }, (_, k) => { const p = []; let v = 10000 + k * 1000; for (let a = 0; a < 700; a++) { p.push(v); v /= 1 + (k === 0 ? .004 + wob(k, a) * .004 : k === 3 ? (a < 9 ? .008 : a < 80 ? -.006 : 0) + wob(k, a) * .01 : k === 4 ? (a < 3 ? .02 : 0) + wob(k, a) * .02 : wob(k, a) * .03); } return p; });
+export const priceOf = (k, a) => Math.round(k === 1 && a >= 100 ? walk[k][a] * 5 : walk[k][a]);
+const stockDay = d => { const a = ago(d); if (a < 0 || a < S.cut) return []; const o = []; for (let k = 0; k < 40; k++) { if (k === 2 && a < 60) continue; const p = priceOf(k, a), b = k === 1 && a === 99 ? Math.round(walk[1][100]) : priceOf(k, a + 1); o.push({ basDt: d, srtnCd: String((k + 1) * 10).padStart(6, '0'), isinCd: 'K', itmsNm: CN[k] || '회사' + k, mrktCtg: k % 2 ? 'KOSDAQ' : 'KOSPI', clpr: String(p), vs: String(p - b), fltRt: '.27', mkp: '1', hipr: '1', lopr: '1', trqu: '1', trPrc: String((k === 4 && a < 3 ? 90 : k ? 20 + k : 95) * 1e8), lstgStCnt: '1', mrktTotAmt: String((5000 + k) * 1e8) }); } for (let i = 0; i < 1100; i++) o.push({ basDt: d, srtnCd: String(900000 + i), itmsNm: '코넥스' + i, mrktCtg: 'KONEX', clpr: '100', vs: '0', trPrc: '1', mrktTotAmt: '1' }); return o; };
 export const fake = http.createServer(async (q, s) => {
   const u = new URL(q.url, 'http://x'), p = u.pathname, out = (c, v, h = {}) => { s.writeHead(c, { 'content-type': 'application/json', ...h }); s.end(JSON.stringify(v)); }; let body = ''; for await (const c of q) body += c;
-  if (S.slow) await wait(S.slow); log.push({ p, q: u.searchParams, h: q.headers, body });
+  if (S.slow && !p.startsWith('/1160100')) await wait(p.startsWith('/1160100') ? 0 : S.slow); log.push({ p, q: u.searchParams, h: q.headers, body });
   if (p === '/api/versions.json') return out(200, ['1.1.1']);
   if (p.endsWith('/champion.json')) return out(200, { data: { Ahri: { key: '103', name: '아리' }, LeeSin: { key: '64', name: '리 신' } } });
   if (p.startsWith('/riot') || p.startsWith('/lol')) {
@@ -37,9 +45,14 @@ export const fake = http.createServer(async (q, s) => {
     if (k === 'user/union') return out(200, { union_level: 8240 }); if (k === 'character/dojang') return out(200, { dojang_best_floor: 58 }); if (k === 'character/popularity') return out(200, { popularity: 211 });
     if (k === 'ranking/overall') return out(200, { ranking: [{ character_name: '감자튀김', ranking: Q.get('class') === '마법사-비숍' ? 6120 : Q.get('world_name') ? 121400 : 121400 }] });
   }
+  if (p === '/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3') {
+    const Q = u.searchParams; if (Q.get('serviceKey') !== 'S+K/=' || S.keyBad) return out(403, { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR', returnAuthMsg: '등록되지 않은 서비스키', returnReasonCode: '30' } } });
+    const L = stockDay(Q.get('basDt')), n = +Q.get('numOfRows'), pg = +Q.get('pageNo'); return out(200, { response: { header: { resultCode: '00', resultMsg: 'NORMAL SERVICE.' }, body: { numOfRows: n, pageNo: pg, totalCount: L.length, items: { item: L.slice((pg - 1) * n, pg * n) } } } });
+  }
   if (p === '/v1/models') return out(200, { data: [{ id: 'claude-opus-a', type: 'model', created_at: '2025-01-01T00:00:00Z', display_name: 'a' }, { id: 'claude-opus-b', type: 'model', created_at: '2026-01-01T00:00:00Z', display_name: 'b' }, { id: 'claude-other-c', type: 'model', created_at: '2026-06-01T00:00:00Z', display_name: 'c' }], has_more: false, first_id: null, last_id: null });
   if (p === '/v1/messages') { const b = JSON.parse(body), ids = b.output_config.format.schema.required, o = Object.fromEntries(ids.map(i => [i, i === 'night' ? '밤이 되면 87% 켜져요' : '가짜 AI가 쓴 ' + i])); o.title = '지고는 못 자는 미드'; return out(200, { id: 'm', type: 'message', role: 'assistant', model: b.model, content: [{ type: 'text', text: JSON.stringify(o) }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } }); }
   out(404, {});
 }).listen(0, '127.0.0.1'); await wait(100);
 export const F = 'http://127.0.0.1:' + fake.address().port;
 export const keys = { NEXON_KEY: 'NK', NEXON_URL: F, NEXON_PER_SEC: 40, RIOT_KEY: 'RK', RIOT_URL: F, DDRAGON_URL: F, ANTHROPIC_API_KEY: 'AK', ANTHROPIC_BASE_URL: F };
+export const stockKeys = { STOCK_KEY: 'S+K/=', STOCK_URL: F, STOCK_PER_SEC: 2000 };

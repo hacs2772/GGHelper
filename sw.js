@@ -1,5 +1,5 @@
 // GGHelper: 한 번 열면 인터넷 없이도 돼요. scripts/build-sw.mjs 가 만든 파일이라 손으로 고치지 않아요
-const V = 'gghelper-dc4abb29c6';
+const V = 'gghelper-435dfb26d5';
 const SHELL = [
   './',
   './index.html',
@@ -9,8 +9,11 @@ const SHELL = [
   './calc/gostop.js',
   './calc/lol.js',
   './calc/maple.js',
+  './calc/play.js',
   './calc/sample.js',
+  './calc/seven.js',
   './calc/starting.js',
+  './calc/stock.js',
   './calc/sutda.js',
   './calc/yacht-table.js',
   './calc/yacht.js',
@@ -21,7 +24,10 @@ const SHELL = [
   './games/maple.js',
   './games/me.js',
   './games/score.js',
+  './games/seven.js',
   './games/star.js',
+  './games/stock.js',
+  './games/style.js',
   './games/table.js',
   './games/yacht.js',
   './vendor/qrcode.js',
@@ -55,7 +61,9 @@ const SHELL = [
   './photos/mback.jpg',
   './photos/paper.jpg',
   './photos/score.jpg',
+  './photos/seven.jpg',
   './photos/star.jpg',
+  './photos/stock.jpg',
   './photos/sutda.jpg',
   './photos/wood.jpg',
   './photos/wool.jpg',
@@ -75,4 +83,13 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit || fetch(e.request)));
+});
+// 주식 알람 (server/bell.mjs 가 보내요). 누르면 주식 화면이 열려요
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch (x) { }
+  e.waitUntil(self.registration.showNotification(m.t || 'GGHelper', { body: m.b || '', icon: 'icon-192.png' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => L.length ? L[0].focus().then(c => c.navigate('./#stock')) : self.clients.openWindow('./#stock')));
 });

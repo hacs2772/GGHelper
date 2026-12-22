@@ -1,5 +1,6 @@
 /* GGHelper 기록 서버: 열쇠를 여기에만 두고, 게임 회사에서 기록을 읽어 숫자로 바꿔 줘요.
-   GET /api/on              무엇이 켜져 있는지 { maple, lol, ai }
+   GET /api/on              무엇이 켜져 있는지 { maple, lol, stock, push, ai }
+   /api/stock/...           주식 (stock.mjs) · 알람 (bell.mjs)   POST /api/poker  내 포커 숫자를 AI가 읽어요
    GET /api/maple?q=이름    GET /api/lol?q=이름%23태그
      { state: read 읽는 중 · ok · err, why, step, got, of, at, data }  data 는 읽는 중에도 먼저 나온 만큼 있어요 */
 import http from 'node:http';
@@ -9,6 +10,7 @@ import { Stop } from './gate.mjs';
 import { riot } from './riot.mjs';
 import { nexon } from './nexon.mjs';
 import { FACTS } from './facts.mjs';
+import PLAY from '../calc/play.js';
 
 const E = process.env, DIR = E.DATA_DIR || '/data', HOUR = 36e5, DAY = 24 * HOUR, FRESH = 6 * HOUR, KEEP = 30 * DAY;
 await fs.mkdir(DIR, { recursive: true });
@@ -18,8 +20,9 @@ const wr = async (f, v) => { const t = `${DIR}/${f}.${Math.random().toString(36)
 const SRC = {};
 if (E.NEXON_KEY) SRC.maple = nexon({ key: E.NEXON_KEY, base: E.NEXON_URL || undefined, perSec: +E.NEXON_PER_SEC || 5 });
 if (E.RIOT_KEY) SRC.lol = riot({ key: E.RIOT_KEY, base: E.RIOT_URL || undefined, ddragon: E.DDRAGON_URL || undefined, names: await rd('champ'), keepNames: v => wr('champ', v).catch(() => { }) });
+let ST = null, BL = null; if (E.STOCK_KEY) { const [{ stock }, { bell }] = await Promise.all([import('./stock.mjs'), import('./bell.mjs')]); BL = bell({ rd, wr }); await BL.start(); ST = stock({ key: E.STOCK_KEY, base: E.STOCK_URL || undefined, dir: DIR, perSec: +E.STOCK_PER_SEC || 5, onDay: (co, d) => BL.day(co, d) }); ST.start().catch(e => console.log('주식을 못 켰어요', e.message)); }
 let talk = null; if (E.ANTHROPIC_API_KEY) try { talk = (await import('./ai.mjs')).ai({ key: E.ANTHROPIC_API_KEY, model: E.AI_MODEL || '' }); } catch (e) { console.log('AI를 못 켰어요', e.message); }
-const NAME = { maple: '메이플스토리', lol: '리그 오브 레전드' }, CAP = E.AI_DAILY === undefined || E.AI_DAILY === '' ? 50 : +E.AI_DAILY || 0;
+const NAME = { maple: '메이플스토리', lol: '리그 오브 레전드', poker: '친구끼리 치는 포커' }, CAP = E.AI_DAILY === undefined || E.AI_DAILY === '' ? 50 : +E.AI_DAILY || 0;
 
 /* ---------- AI: 한 사람 일주일에 한 번, 모두 합쳐 하루 CAP 번 ---------- */
 let spent = await rd('ai') || { d: '', n: 0 };
@@ -27,7 +30,15 @@ async function reading(game, P, p) {
   if (!talk || P.ai && Date.now() - P.ai.at < 7 * DAY) return;
   const d = new Date(Date.now() + 9 * HOUR).toISOString().slice(0, 10); if (spent.d !== d) spent = { d, n: 0 }; if (spent.n >= CAP) return;
   spent.n++; wr('ai', spent).catch(() => { });
-  try { const r = await talk(NAME[game], FACTS[game](p), SRC[game].say(p)); P.ai = { at: Date.now(), title: r.title, t: r.t }; console.log('AI', game, 'tokens', (r.used || []).join(' + ')); } catch (e) { console.log('AI가 못 썼어요', e.status || '', e.message); }
+  try { const r = await talk(NAME[game], FACTS[game](p), (game === 'poker' ? PLAY : SRC[game]).say(p)); P.ai = { at: Date.now(), title: r.title, t: r.t }; console.log('AI', game, 'tokens', (r.used || []).join(' + ')); } catch (e) { console.log('AI가 못 썼어요', e.status || '', e.message); }
+}
+
+/* ---------- 포커: 폰이 센 숫자만 받아서 읽어 줘요. 아무것도 저장하지 않아요 ---------- */
+const same = new Map();
+async function poker(b, ip) {
+  if (!talk) return { ok: false, why: 'off' }; const p = PLAY.clean(b); if (!p) return { ok: false, why: 'few' };
+  const k = JSON.stringify(p), P = same.get(k) || {}; if (!P.ai) { if (many('p' + ip, 5)) return { ok: false, why: 'full' }; await reading('poker', P, p); if (P.ai) { if (same.size > 300) same.clear(); same.set(k, P); } }
+  return P.ai ? { ok: true, title: P.ai.title, t: P.ai.t } : { ok: false, why: 'busy' };
 }
 
 /* ---------- 사람 하나: 읽기 · 저장 ---------- */
@@ -57,10 +68,11 @@ function view(S) {
 
 /* ---------- 받는 곳 ---------- */
 const news = new Map(); // 한 곳에서 하루에 새 이름 40개까지
-const many = ip => { const d = Math.floor(Date.now() / DAY), x = news.get(ip); if (!x || x.d !== d) { if (news.size > 5000) news.clear(); news.set(ip, { d, n: 1 }); return false; } return ++x.n > 40; };
+const many = (ip, max = 40) => { const d = Math.floor(Date.now() / DAY), x = news.get(ip); if (!x || x.d !== d) { if (news.size > 5000) news.clear(); news.set(ip, { d, n: 1 }); return false; } return ++x.n > max; };
 async function api(url, ip) {
-  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, ai: !!talk };
-  const game = url.pathname.slice(5); if (!NAME[game]) return null;
+  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', ai: !!talk };
+  const sk = /^\/api\/stock\/(find|my|rec)$/.exec(url.pathname); if (sk) return ST ? ST.api[sk[1]]((url.searchParams.get(sk[1] === 'my' ? 'c' : 'q') || '').normalize('NFC').slice(0, 300)) : { state: 'err', why: 'off' };
+  const game = url.pathname.slice(5); if (game !== 'maple' && game !== 'lol') return null;
   if (!SRC[game]) return { state: 'err', why: 'off' };
   let q = (url.searchParams.get('q') || '').normalize('NFC').trim();
   if (game === 'lol') { let [n, t] = q.split('#').map(s => s.trim()); q = n ? `${n}#${t || 'KR1'}` : ''; }
@@ -72,15 +84,24 @@ async function api(url, ip) {
   }
   return view(S);
 }
+// 폰이 보내는 것: 알람 목록 · 시험 알람 · 포커 숫자. 우리 화면에서 보낸 것만 받아요
+async function post(url, req, ip) {
+  const o = req.headers.origin || ''; let host = ''; try { host = new URL(o).host; } catch (e) { } if (!/^application\/json/.test(req.headers['content-type'] || '') || host !== (req.headers['x-forwarded-host'] || req.headers.host)) return [403, {}];
+  let s = ''; for await (const c of req) { s += c; if (s.length > 20000) return [413, {}]; } let b = null; try { b = JSON.parse(s); } catch (e) { } if (!b || typeof b !== 'object') return [400, {}];
+  if (url.pathname === '/api/stock/bell') return [200, BL ? BL.set(b, 'https://' + host) : { ok: false, why: 'off' }];
+  if (url.pathname === '/api/stock/test') return [200, BL ? await BL.test(b) : { ok: false, why: 'off' }];
+  if (url.pathname === '/api/poker') return [200, await poker(b, ip)];
+  return [404, {}];
+}
 const srv = http.createServer(async (req, res) => {
   const out = (c, v) => { res.writeHead(c, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(v)); };
   try {
-    const url = new URL(req.url, 'http://x'); if (req.method !== 'GET') return out(405, {});
+    const url = new URL(req.url, 'http://x'); const ip = req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress; if (req.method === 'POST') return out(...await post(url, req, ip)); if (req.method !== 'GET') return out(405, {});
     if (url.pathname === '/ping') return out(200, { ok: 1 });
-    const v = await api(url, req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress); out(v ? 200 : 404, v || {});
+    const v = await api(url, ip); out(v ? 200 : 404, v || {});
   } catch (e) { console.log('잘못', e.message); out(500, { state: 'err', why: 'busy' }); }
 });
-srv.listen(+E.PORT || 8080, () => console.log('켜졌어요', srv.address().port, 'maple', !!SRC.maple, 'lol', !!SRC.lol, 'ai', !!talk));
+srv.listen(+E.PORT || 8080, () => console.log('켜졌어요', srv.address().port, 'maple', !!SRC.maple, 'lol', !!SRC.lol, 'stock', !!ST, 'ai', !!talk));
 
 // 30일 동안 아무도 안 본 기록은 지워요 (넥슨: 받은 기록은 30일 안에 새로 받거나 지우기)
 async function sweep() {

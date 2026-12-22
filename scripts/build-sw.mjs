@@ -24,6 +24,15 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit || fetch(e.request)));
 });
+// 주식 알람 (server/bell.mjs 가 보내요). 누르면 주식 화면이 열려요
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch (x) { }
+  e.waitUntil(self.registration.showNotification(m.t || 'GGHelper', { body: m.b || '', icon: 'icon-192.png' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => L.length ? L[0].focus().then(c => c.navigate('./#stock')) : self.clients.openWindow('./#stock')));
+});
 `;
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { writeFileSync(at('sw.js'), build()); console.log('sw.js 새로 만들었어요'); }
