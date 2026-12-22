@@ -1,0 +1,26 @@
+# 게임 하나 더하기
+
+게임 하나 = 파일 하나 + 사진 한 장이에요. 첫 화면 · 찾기 · 종류 · 뒤로 가기 · 저장 · 이름 적기 · 말하기는 `app.js`에 이미 있어서 그대로 써요.
+
+1. **사진**: `scripts/photos/scene.py`에 장면을 더해서 만들고 `photos/<id>.jpg` (900×600)로 넣어요
+2. **계산**(있으면): `calc/<이름>.js`. 브라우저 기능 없이. `scripts/check.mjs`에 정답 몇 개를 적어 검사해요
+3. **화면**: `games/<id>.js`
+
+```js
+{
+let s = Object.assign({ n: 4 }, GG.load('myid', {}));
+GG.add({
+  id: 'myid', name: '게임 이름', cat: '모임', find: '찾을 때 쓸 다른 이름',
+  keep: () => GG.save('myid', s),                    // 버튼을 누를 때마다 폰에 저장
+  view: () => `<div class="in">${GG.head('게임 이름')}<div class="card">${GG.step('사람', s.n, 'n', '명')}</div></div>`,
+  act: { bump(v) { s.n = GG.lim(s.n + +v, 2, 12); } }, // data-a="bump" 버튼을 누르면
+  css: `...`,                                         // 이 게임을 열었을 때만 켜져요
+});
+}
+```
+
+4. `index.html` 아래쪽에 `<script src="games/<id>.js"></script>` 한 줄. 놓은 순서가 첫 화면 순서예요
+5. `sh scripts/build-font.sh` → `node scripts/build-sw.mjs` → `node scripts/check.mjs`
+
+종류(`cat`)를 새로 만들려면 `app.js`의 `CATS`에 더해요. 게임이 하나도 없는 종류는 화면에 안 나와요.
+폰을 돌려 보는 게임은 `GG.pass(...)`, 사람 고르기는 `GG.whos(...)`를 써요 (`games/liar.js`가 가장 짧은 예).

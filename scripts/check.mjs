@@ -4,10 +4,11 @@
 // 3) 잘 알려진 승률(AA 대 1명 약 85% 등)과 맞는지
 // 4) 살아 있는 상대의 카드가 보였을 때 그 사람 패로 넣어서 계산하는지
 // 5) 넛츠 6) 섯다 족보 · 특수 패 · 승률 7) 스타팅 핸드 표
-// 8) 화면이 불러오는 파일이 인터넷 없이 쓰기(sw.js) · 서버(Dockerfile) 목록에 다 있는지
+// 8) 요트다이스 점수 · 전략 표 9) 고스톱 점수
+// 10) 화면이 불러오는 파일이 다 있는지, 인터넷 없이 쓰기(sw.js) · 서버(Dockerfile) 목록이 맞는지
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const E = require('../engine.js');
+const E = require('../calc/engine.js');
 let bad = 0;
 const ok = (cond, msg) => { if (!cond) { bad++; console.log('  틀림: ' + msg); } };
 const cards = s => s.split(' ').map(E.C);
@@ -91,7 +92,7 @@ console.log('5) 넛츠 (나를 이기는 패)');
 }
 
 console.log('6) 섯다');
-const SD = require('../sutda.js');
+const SD = require('../calc/sutda.js');
 {
   const id = (m, sp) => (m - 1) * 2 + (sp ? 0 : 1);
   const H = (a, b) => SD.hand(a, b);
@@ -120,7 +121,7 @@ const SD = require('../sutda.js');
 
 console.log('7) 스타팅 핸드 표');
 {
-  const ST = require('../starting.js');
+  const ST = require('../calc/starting.js');
   const r1 = ST.rank(1, E.C('As'), E.C('Ah')), r2 = ST.rank(1, E.C('7s'), E.C('2h')), r3 = ST.rank(5, E.C('As'), E.C('Ks'));
   ok(r1.top < 1 && Math.abs(r1.w + r1.t / 2 - 85.2) < 1.2, `AA 한 명: 상위 ${r1.top.toFixed(1)}%, ${r1.w}%`);
   ok(r2.top > 90, `72o 한 명: 상위 ${r2.top.toFixed(1)}%`);
@@ -128,21 +129,62 @@ console.log('7) 스타팅 핸드 표');
   let sum = 0; for (let i = 0; i < 169; i++) sum += ST.weight(i); ok(sum === 1326, `시작 패 조합 수 ${sum}`);
 }
 
-console.log('8) 파일 목록');
+console.log('8) 요트다이스');
 {
-  const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-  const html = rd('index.html'), sw = rd('sw.js'), dock = rd('Dockerfile');
-  const files = new Set(['index.html', 'sw.js', 'manifest.webmanifest']);
-  for (const m of html.matchAll(/(?:src|href)="([^"#:?]+\.[a-z0-9]+)"/g)) files.add(m[1]);
-  for (const m of html.matchAll(/url\(([^)"':]+)\)/g)) files.add(m[1]);
-  for (const m of rd('manifest.webmanifest').matchAll(/"src":\s*"([^"]+)"/g)) files.add(m[1].replace(/^\.\//, ''));
-  for (const f of files) {
-    ok(fs.existsSync(new URL('../' + f, import.meta.url)), `${f} 파일이 없어요`);
-    if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js SHELL에 ${f}가 없어요`);
-    const dir = f.includes('/') ? f.split('/')[0] + '/' : null;
-    ok(dir ? dock.includes(`COPY ${dir}`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
+  const Y = require('../calc/yacht.js');
+  const T = [[0, [1, 1, 3, 1, 6], 3], [5, [6, 6, 1, 2, 3], 12], [6, [1, 2, 3, 4, 6], 16], [7, [5, 5, 5, 5, 2], 22], [7, [5, 5, 5, 2, 2], 0], [8, [5, 5, 5, 2, 2], 19], [8, [5, 5, 5, 2, 3], 0],
+    [9, [1, 2, 3, 4, 4], 15], [9, [3, 4, 5, 6, 1], 15], [9, [1, 2, 3, 5, 6], 0], [10, [2, 3, 4, 5, 6], 30], [10, [1, 2, 3, 4, 6], 0], [11, [4, 4, 4, 4, 4], 50], [11, [4, 4, 4, 4, 1], 0]];
+  for (const [k, d, w] of T) ok(Y.pts(k, d) === w, `${Y.NAMES[k]} ${d.join('')} → ${Y.pts(k, d)} (정답 ${w})`);
+  // 처음 다섯 개를 굴린 모든 경우(7,776가지)마다 가장 좋은 것을 남겼을 때 평균
+  const first = e => { let t = 0; for (const d of Y.MS[5]) { let w = 120; for (let n = 1; n < 7; n++) for (let c = d.filter(x => x === n).length; c > 1; c--) w /= c; let b = -1; for (let m = 0; m < 32; m++) b = Math.max(b, e[Y.key(d.filter((_, i) => m >> i & 1))]); t += w * b; } return t / 7776; };
+  const yo = first(Y.solve(d => Y.pts(11, d) ? 1 : 0)[2]) * 100;
+  ok(Math.abs(yo - 4.603) < .001, `세 번 굴려 요트 ${yo.toFixed(3)}% (정답 4.603%)`);
+  ok(Y.total({ 0: 3, 1: 6, 2: 9, 3: 12, 4: 15, 5: 18 }) === 98 && Y.total({ 0: 2, 1: 6, 2: 9, 3: 12, 4: 15, 5: 18 }) === 62, '63점 보너스 35');
+  // 표(C로 계산)의 평균 점수가, 다음 칸 표로 여기서 다시 계산한 평균과 같은지: 아무 상황 40가지
+  let far = 0, seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  for (let i = 0; i < 40; i++) {
+    const used = {}; for (let k = 0; k < 12; k++) if (rnd(12) < i % 12) used[k] = k < 6 ? (k + 1) * rnd(5) : 0;
+    if (Object.keys(used).length === 12) continue;
+    far = Math.max(far, Math.abs(first(Y.plan(used)[2]) - Y.average(used)));
   }
-  ok(!/cdn\.|https:\/\/[^"]*\.(css|js|woff2?)"/.test(html), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
+  ok(far < .06, `전략 표와 다시 계산한 값의 차이 최대 ${far.toFixed(3)}점`);
+  ok(Math.abs(Y.average() - 191.77) < .05, `가장 잘했을 때 평균 ${Y.average().toFixed(2)}점`);
+}
+
+console.log('9) 고스톱');
+{
+  const G = require('../calc/gostop.js'), at = s => s.split(' ').filter(Boolean).map(x => { const m = parseInt(x, 10), t = x.replace(/^\d+/, ''); const i = G.CARDS.findIndex(c => c[0] === m && c[1] === t); ok(i >= 0, `${x} 카드가 없어요`); return i; });
+  ok(G.CARDS.length === 24, `그림 카드 ${G.CARDS.length}장`);
+  const T = [['1광 3광 8광', {}, 3], ['1광 3광 12광', {}, 2], ['1광 3광 8광 12광', {}, 4], ['1광 3광 8광 11광 12광', {}, 15], ['1광 3광', {}, 0], ['2열끗 4열끗 8열끗', {}, 5], ['2열끗 4열끗 5열끗 6열끗 8열끗', {}, 6],
+    ['1홍단 2홍단 3홍단', {}, 3], ['6청단 9청단 10청단', {}, 3], ['4초단 5초단 7초단', {}, 3], ['1홍단 2홍단 6청단 9청단 12비띠', {}, 1], ['1홍단 2홍단 3홍단 6청단 9청단', {}, 4], ['', { pi: 9 }, 0], ['', { pi: 12 }, 3],
+    ['1광 3광 8광', { go: 1 }, 4], ['1광 3광 8광', { go: 2 }, 5], ['1광 3광 8광', { go: 3 }, 12], ['1광 3광 8광', { go: 4 }, 28], ['', { go: 2 }, 0], ['1광 3광 8광', { shake: 1 }, 6], ['1광 3광 8광', { shake: 2, gwangbak: true }, 24],
+    ['1광 3광 8광', { pibak: true }, 3], ['', { pi: 10, pibak: true }, 2], ['5열끗 6열끗 7열끗 9열끗 10열끗 12열끗 2열끗', {}, 6], ['1홍단 2홍단 3홍단 2열끗 4열끗 8열끗', { pi: 12, go: 1 }, 12]];
+  for (const [c, o, w] of T) { const r = G.score({ on: at(c), ...o }); ok(r.total === w, `${c || '피'} ${JSON.stringify(o)} → ${r.total}점 (정답 ${w}점)`); }
+}
+
+console.log('10) 파일 목록');
+{
+  const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
+  const { build } = await import('./build-sw.mjs');
+  const html = rd('index.html'), sw = rd('sw.js'), dock = rd('Dockerfile'), games = fs.readdirSync(new URL('../games/', import.meta.url)), calc = fs.readdirSync(new URL('../calc/', import.meta.url));
+  ok(sw === build(), 'sw.js가 옛날 거예요. node scripts/build-sw.mjs 를 돌려요 (안 그러면 폰에 옛 화면이 남아요)');
+  const files = new Set(['sw.js', 'manifest.webmanifest']);
+  for (const m of html.matchAll(/(?:src|href)="([^"#:?]+\.[a-z0-9]+)"/g)) files.add(m[1]);
+  for (const m of rd('manifest.webmanifest').matchAll(/"src":\s*"([^"]+)"/g)) files.add(m[1].replace(/^\.\//, ''));
+  const code = ['app.css', 'app.js', ...games.map(g => 'games/' + g)].map(rd).join('\n');
+  for (const m of code.matchAll(/url\(((?:photos|fonts)\/[^)$]+)\)/g)) files.add(m[1]);
+  for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
+  // 게임마다 첫 화면 사진이 있는지
+  const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
+  ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); for (const id of ids) files.add(`photos/${id}.jpg`);
+  for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);
+  for (const f of files) {
+    ok(has(f), `${f} 파일이 없어요`);
+    if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js 목록에 ${f}가 없어요`);
+    ok(f.includes('/') ? dock.includes(`COPY ${f.split('/')[0]}/`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
+  }
+  ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
+  for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }
 
 console.log(bad ? `\n${bad}개 틀림` : '\n모두 통과');

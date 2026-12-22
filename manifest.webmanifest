@@ -1,14 +1,14 @@
 {
   "name": "GGHelper · Good Game Helper",
   "short_name": "GGHelper",
-  "description": "카드를 넣으면 바로 나오는 승률. 텍사스 홀덤 · 섯다",
+  "description": "게임할 때 옆에 두는 도우미. 홀덤 · 섯다 승률, 고스톱 점수, 요트다이스, 마피아, 라이어 게임, 점수판",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a3524",
-  "theme_color": "#0a3524",
+  "background_color": "#111111",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "icon-192.png",
@@ -27,11 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

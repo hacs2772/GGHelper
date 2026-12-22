@@ -142,6 +142,17 @@ if name=='star':
             for p in o.data.polygons:p.use_smooth=True
             c=bpy.data.curves.new('t','FONT');c.body=ch;c.size=.62;c.font=f;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.004;t=bpy.data.objects.new('t',c);C.objects.link(t);t.location=(x-.2,y+.3,2.16);c.materials.append(lg)
     slab(38,1.2,.3,.1,lg,lg,0,6.3,.9);cam((-10,-14,12),(-3.2,.4,1.6),62,3.2,(-4.8,-.6,2))
+if name in('felt','wool'):
+    # 홀덤 · 섯다 탁자 바탕: 위에서 똑바로 내려다본 천
+    ground(name);world('interior',.25,40);light(-26,24,34,18,52000);cam((0,3,62),(0,3.01,0),50,8)
+if name.startswith('chip'):
+    chips(0,0,1,[(.72,.46,.03),(.45,.02,.03),(.02,.06,.30),(.02,.02,.024),(.15,.03,.24),(.62,.17,.015)][int(name[4])],5);world('interior',.6,80);light(-20,18,40,18,62000);S.render.film_transparent=True;cam((0,-.4,24),(0,0,.2),200,16)
+if name=='icon':
+    ground('felt');world('interior',.3,60);light(-24,20,34,18,62000);dice(1,2,0,0,24,0,2.6);cam((1.2,-9.5,15),(0,.05,1.1),92,5,(0,-.6,2.4))
+if name=='og':
+    ground('walnut');world('interior',.12,200);light(-20,34,38,18,62000)
+    card('KH',9.6,-.4,-13,.05);card('AS',6.1,.1,8,0);hwa('h8k',13.6,8.2,-9,0);hwa('h3',9.8,8.8,7,.0);dice(1,5,1.6,-3.6,24);dice(3,2,3.4,5.6,-14);chips(-1.6,9.2,6,(.45,.02,.03),1)
+    cam((-1.5,-26,25),(-.3,1.8,0),44,3.6,(4,-1,0))
 if name.startswith('die'):
     n=int(name[3]);dice(n,{1:2,2:1,3:1,4:1,5:1,6:2}[n],0,0,0);world('interior',.6,80);light(-26,16,34,18,62000);S.render.film_transparent=True;cam((0,-5.2,17),(0,-.04,.8),150,16)
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03

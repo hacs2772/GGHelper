@@ -1,27 +1,38 @@
 # GGHelper
 보드게임을 위한 아니 포커를 위한
 
-**Good Game Helper.** 친구들끼리 포커 칠 때 옆에 두는 확률 도우미.
-카드를 탭해서 넣으면 지금 이길 확률, 기다릴 만한 카드, 최종 족보 확률, 나를 이길 수 있는 패를 바로 보여 줘요. 텍사스 홀덤과 섯다.
+**Good Game Helper.** 친구들끼리 놀 때 휴대폰을 옆에 두는 게임 도우미. 켜면 게임을 고르고, 고르면 그 게임에 맞는 도우미가 나와요.
+
+| 게임 | 하는 일 |
+|---|---|
+| 텍사스 홀덤 · 섯다 | 카드를 누르면 이길 확률, 나를 이길 수 있는 패 (내 패는 바로 가려져요) |
+| 고스톱 점수 | 먹은 패를 누르면 몇 점인지 |
+| 요트다이스 | 어떤 주사위를 남기고 어느 칸에 적을지 |
+| 마피아 | 폰이 사회자. 역할 나누기, 밤 순서를 말로 |
+| 라이어 게임 | 낱말 나누기, 타이머 |
+| 점수판 | 점수, 먼저 할 사람, 팀, 타이머, 주사위 |
+| 스타 빌드 | 시간마다 무엇을 지을지 (스타크래프트 1) |
 
 - 정한 내용: [`docs/concept.md`](docs/concept.md)
-- 첫 화면 시안: [`docs/mockups/first-screen.html`](docs/mockups/first-screen.html)
+- 게임 더하는 법: [`docs/add-game.md`](docs/add-game.md)
 - AI 작업 가이드: [`CLAUDE.md`](CLAUDE.md)
 
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 화면 전체 |
-| `engine.js` | 홀덤 족보 판정 · 몬테카를로 승률 · 나를 이기는 패 (브라우저 기능 안 씀) |
-| `sutda.js` | 섯다 족보 · 특수 패 · 승률 |
-| `starting.js` | 스타팅 핸드 표 (`node scripts/build-starting.mjs 20000`로 다시 만듦) |
+| `index.html`, `app.css`, `app.js` | 뼈대: 첫 화면, 뒤로 가기, 저장, 창, 이름, 말하기 |
+| `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다) |
+| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js` |
+| `photos/` | 직접 만든 사진. 만드는 법 [`scripts/photos/`](scripts/photos) |
+| `fonts/` | 줄인 글꼴 세 개 (Pretendard, 나눔손글씨 펜, 나눔명조. 모두 OFL). `sh scripts/build-font.sh` |
 | `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
-| `fonts/` | 글꼴 GG Sans (Pretendard를 줄인 것, OFL). 다시 만들기: `sh scripts/build-font.sh` |
-| `og.jpg` | 카카오톡 등에 주소를 보낼 때 뜨는 미리보기 그림 |
-| `scripts/check.mjs` | 엔진 검사 (`node scripts/check.mjs`) |
-| `manifest.webmanifest`, `sw.js`, `icon*` | 홈 화면 앱 · 인터넷 없이 쓰기 |
+| `og.jpg` | 카카오톡 등에 주소를 보낼 때 뜨는 그림 |
+| `sw.js` | 인터넷 없이 쓰기. `node scripts/build-sw.mjs`가 만들어요 |
+| `scripts/check.mjs` | 계산 · 파일 검사 (`node scripts/check.mjs`) |
 | `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + Cloudflare 터널 (`start.bat` / `stop.bat`) |
+
+스타 빌드의 순서와 인구수는 [Liquipedia](https://liquipedia.net/starcraft/) (CC BY-SA)를 따랐어요.
 
 ## 휴대폰에 앱처럼 넣기
 

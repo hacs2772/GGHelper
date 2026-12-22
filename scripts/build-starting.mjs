@@ -1,10 +1,10 @@
 // 스타팅 핸드 표 만들기: node scripts/build-starting.mjs
-// 시작 패 169가지를 상대 1~9명과 각 N판씩 끝까지 돌려서 starting.js 에 저장해요.
+// 시작 패 169가지를 상대 1~9명과 각 N판씩 끝까지 돌려서 calc/starting.js 에 저장해요.
 // 표 칸 순서: 행 i, 열 j (0 = A ... 12 = 2). i<j 는 같은 무늬(수딧), i>j 는 다른 무늬, i=j 는 페어
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const E = require('../engine.js');
+const E = require('../calc/engine.js');
 const N = +(process.argv[2] || 20000);
 const out = {};
 for (let opp = 1; opp <= 9; opp++) {
@@ -40,5 +40,5 @@ const js = `/* GGHelper 스타팅 핸드 표 (scripts/build-starting.mjs 가 만
   if (typeof module === 'object' && module.exports) module.exports = api; else root.GGStart = api;
 })(typeof self !== 'undefined' ? self : this);
 `;
-writeFileSync(new URL('../starting.js', import.meta.url), js);
-console.log('starting.js', js.length, 'bytes');
+writeFileSync(new URL('../calc/starting.js', import.meta.url), js);
+console.log('calc/starting.js', js.length, 'bytes');

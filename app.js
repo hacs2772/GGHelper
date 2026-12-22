@@ -1,0 +1,209 @@
+/* GGHelper 뼈대: 첫 화면(게임 고르기), 화면 바꾸기, 뒤로 가기, 저장, 창, 이름, 말하기.
+   게임은 games/*.js 가 GG.add({...}) 로 하나씩 끼워 넣어요. 더하는 법은 docs/add-game.md */
+const GG = (() => {
+  const $ = s => document.querySelector(s), app = $('#app'), root = document.documentElement;
+  const games = [], by = {}, CATS = ['카드', '화투', '주사위', '모임', '도구', 'PC'];
+  let cur = null, spot = false, homeY = 0;
+
+  /* ---------- 게임 끼우기 ----------
+     id 주소와 저장 이름 · name 이름 · cat 종류(CATS 중 하나) · find 찾을 때 쓸 다른 이름 · photo 첫 화면 사진 · dark 어두운 화면인지
+     css 이 게임만의 모양 · view() 화면 글 · act {버튼 이름(v, 버튼)} · step() 바뀌면 맨 위로 올릴 화면 이름
+     enter() 들어올 때 · leave() 나갈 때 · back() 뒤로 가기를 직접 처리했으면 true · tick(지금, 보이는지) 0.2초마다 */
+  const add = g => { games.push(g); by[g.id] = g; };
+  // 지금 연 게임의 모양만 켜요. 게임이 수십 개여도 이름이 서로 부딪히지 않아요
+  const look = document.head.appendChild(document.createElement('style'));
+
+  /* ---------- 저장: 이 폰 안에만 ---------- */
+  const PRE = 'gghelper.v1', mem = {}, kk = k => k ? PRE + '.' + k : PRE;
+  const load = (k, d) => { try { const s = kk(k) in mem ? mem[kk(k)] : localStorage.getItem(kk(k)); return s == null ? d : JSON.parse(s); } catch (e) { return d; } };
+  const save = (k, v) => { const s = JSON.stringify(v); mem[kk(k)] = s; try { localStorage.setItem(kk(k), s); } catch (e) { } };
+
+  /* ---------- 자주 쓰는 것 ---------- */
+  const R = n => Math.floor(Math.random() * n);
+  const mix = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = R(i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const pic = f => `style="background-image:url(photos/${f})"`;
+  const die = n => `<img src="photos/die${n}.png" alt="${n}" width="118" height="118">`;
+  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const buzz = n => { try { navigator.vibrate && navigator.vibrate(n || 8); } catch (e) { } };
+  const head = (t, x = '') => `<div class="hd"><button class="nv" data-a="home">‹ 게임</button><h2>${t}</h2>${x}</div>`;
+  const step = (l, v, k, u = '') => `<div class="stp"><span>${l}</span><button data-a="bump" data-v="-1" data-k="${k}" aria-label="${l} 줄이기">−</button><b>${v}${u}</b><button data-a="bump" data-v="1" data-k="${k}" aria-label="${l} 늘리기">+</button></div>`;
+  const tabs = (a, now, L) => `<div class="tabs">${L.map(([v, l]) => `<button data-a="${a}" data-v="${v}" class="${String(now) === String(v) ? 'on' : ''}"${String(now) === String(v) ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
+  let toastT; const toast = (t, ms = 2600) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); };
+
+  /* ---------- 같이 하는 사람 이름 (점수판 · 마피아 · 라이어가 같이 써요) ---------- */
+  const NMAX = 12; let names = load('names', []); if (!Array.isArray(names)) names = [];
+  const nm = i => (names[i] || '').trim() || `${i + 1}번`;
+  // 받침이 있으면 앞의 것, 없으면 뒤의 것: J('민지', '이', '가') → 민지가
+  const J = (w, a, b) => { const c = w.charCodeAt(w.length - 1); const has = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 > 0 : /[013678lmnrLMNR]$/.test(w); return w + (has ? a : b); };
+  const whos = (n, a, on, off) => `<div class="whos">${[...Array(n)].map((_, i) => `<button class="who${on === i ? ' on' : ''}${off && off[i] ? ' off' : ''}" ${off && off[i] || !a ? 'disabled' : ''} data-a="${a}" data-v="${i}">${esc(nm(i))}</button>`).join('')}</div>`;
+  const nameBtn = '<button class="b" data-a="names">이름 적기</button>';
+  let nameN = NMAX;
+  function editNames(n) {
+    nameN = n;
+    sheet(shead('이름 적기', '한 번 적으면 다른 게임에서도 그대로 써요', '다 됐어요') + `<div class="nms">${[...Array(n)].map((_, i) => `<label>${i + 1}<input data-name="${i}" maxlength="6" value="${esc(names[i] || '')}" placeholder="${i + 1}번" aria-label="${i + 1}번 이름" autocomplete="off" enterkeyhint="${i < n - 1 ? 'next' : 'done'}"></label>`).join('')}</div>`, { top: true });
+  }
+
+  /* ---------- 폰 돌려 보기 (마피아 · 라이어): 카드를 꾹 누르는 동안만 보여요 ---------- */
+  let hid = null;
+  function pass(i, n, big, small, cls = '') {
+    hid = { big, small, cls };
+    return `<div class="pass"><p class="m">${n}명 중 ${i + 1}번째</p><h1>${esc(nm(i))}에게 폰을 주세요</h1><button class="secret" id="sec"><b>꾹 누르면 보여요</b></button><button class="go" data-a="next" id="secok" disabled>카드를 먼저 봐요</button></div>`;
+  }
+  const peek = on => {
+    const s = $('#sec'); if (!s || !hid || s.classList.contains('open') === on) return;
+    s.className = 'secret' + (on ? ' open ' + hid.cls : ''); s.innerHTML = on ? `<b>${hid.big}</b><span>${hid.small}</span>` : '<b>꾹 누르면 보여요</b>';
+    if (!on) { const k = $('#secok'); k.disabled = false; k.textContent = '봤어요'; }
+  };
+  document.addEventListener('pointerdown', e => { if (e.target.closest('#sec')) peek(true); });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => peek(false));
+  document.addEventListener('keydown', e => { if (e.target.id === 'sec' && (e.key === ' ' || e.key === 'Enter')) peek(true); });
+  document.addEventListener('keyup', () => peek(false));
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#sec')) e.preventDefault(); });
+
+  /* ---------- 말하기 · 소리 ---------- */
+  let voice = load('voice', true);
+  const canTalk = () => 'speechSynthesis' in window;
+  const speak = t => { if (!voice || !canTalk()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; speechSynthesis.speak(u); } catch (e) { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch (e) { } };
+  const voiceBtn = () => canTalk() ? `<button class="nv" data-a="voice">소리 ${voice ? '켬' : '끔'}</button>` : '';
+  let ac = null; // 아이폰은 버튼을 누를 때 한 번 켜 둬야 나중에 소리가 나요
+  const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } };
+  const beep = () => { buzz([200, 100, 200, 100, 200]); if (!ac) return; try { for (let i = 0; i < 4; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .28; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .24); } } catch (e) { } };
+
+  /* ---------- 창 ---------- */
+  const ov = $('#ov'), sh = $('#sh'); let onhide = null;
+  const shead = (t, sub, btn = '닫기') => `<div class="shh"><div><h2>${t}</h2>${sub ? `<p class="m">${sub}</p>` : ''}</div>${btn ? `<button class="nv" data-a="close">${btn}</button>` : ''}</div>`;
+  function sheet(html, o = {}) { sh.innerHTML = html; sh.classList.toggle('tall', !!o.tall); ov.classList.toggle('top', !!o.top); if (ov.hidden) { mark(); sh.scrollTop = 0; } ov.hidden = false; }
+  function close() { if (ov.hidden) return; ov.hidden = true; sh.innerHTML = ''; if (cur && cur.onclose) cur.onclose(); }
+
+  /* ---------- 화면 바꾸기와 뒤로 가기 ----------
+     첫 화면 → 게임 → (창) 순서로 기록을 쌓아서, 폰의 뒤로 가기가 창 닫기 → 첫 화면 순서로 움직여요 */
+  const H = f => { try { f(); } catch (e) { } };
+  const base = () => location.href.split('#')[0];
+  // 뒤로 가기 한 번을 쓸 자리 만들기 (창 · 인원 고르기)
+  function mark() { if (!spot) { spot = true; H(() => history.pushState({ g: cur ? cur.id : '', s: 1 }, '')); } }
+  function go(id) { if (!by[id] || cur) return; homeY = scrollY; spot = false; H(() => history.pushState({ g: id }, '', base() + '#' + id)); show(id); }
+  function home() { const st = history.state; show(''); spot = false; if (st && st.g) H(() => history.go(st.s ? -2 : -1)); }
+  addEventListener('popstate', () => {
+    const st = history.state || {}, id = st.g || (history.state ? '' : location.hash.slice(1)), was = spot; spot = !!st.s;
+    if (!ov.hidden) return close();
+    if (was && !st.s && cur && cur.back && cur.back()) return;
+    if (was && !st.s && id === (cur ? cur.id : '')) return H(() => history.back());
+    if (id !== (cur ? cur.id : '')) show(by[id] ? id : '');
+  });
+  function show(id) {
+    close(); hush(); $('#toast').hidden = true;
+    if (cur && cur.leave) cur.leave();
+    cur = by[id] || null; if (cur) save('last', cur.id);
+    look.textContent = cur && cur.css || '';
+    root.classList.toggle('dark', !cur || !!cur.dark); root.dataset.g = id;
+    document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper';
+    if (cur && cur.enter) cur.enter();
+    draw(); scrollTo(0, cur ? 0 : homeY);
+  }
+  function draw(top) {
+    // 다시 그려도 누르던 버튼에 그대로 있게 (자판 · 화면 읽기로 쓰는 사람)
+    const f = document.activeElement, d = f && app.contains(f) && f.dataset.a ? f.dataset : null, y = scrollY;
+    const sx = [...app.querySelectorAll('.tabs')].map(e => e.scrollLeft);
+    app.innerHTML = cur ? cur.view() : homeView();
+    app.querySelectorAll('.tabs').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
+    if (cur && cur.drawn) cur.drawn(); if (!cur) setInstall();
+    scrollTo(0, top ? 0 : y);
+    if (d) { const e = [...app.querySelectorAll(`[data-a="${d.a}"]`)].find(e => e.dataset.v === d.v && e.dataset.k === d.k && e.dataset.i === d.i); if (e) e.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- 첫 화면 ---------- */
+  let cat = '전체', q = '';
+  const flat = s => s.toLowerCase().replace(/\s/g, '');
+  function grid() {
+    const last = load('last', ''), w = flat(q), L = games.filter(g => (cat === '전체' || g.cat === cat) && (!w || flat(g.name + (g.find || '')).includes(w)));
+    if (!w) L.sort((a, b) => (b.id === last) - (a.id === last)); // 지난번에 한 게임을 맨 앞에
+    return L.length ? `<div class="pg">${L.map(g => `<button data-a="open" data-v="${g.id}" ${pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.name}</b></button>`).join('')}</div>`
+      : `<p class="m none">${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : '아직 없어요'}</p>`;
+  }
+  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search">${tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]))}<div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button></div></div>`;
+
+  /* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
+  const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), iOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let askInstall = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; setInstall(); });
+  addEventListener('appinstalled', () => { askInstall = null; setInstall(); });
+  function setInstall() {
+    const b = $('#inst'); if (!b) return;
+    const m = isApp() || window.top !== window ? '' : inKakao ? 'kakao' : askInstall ? 'prompt' : iOS ? 'ios' : /Android/i.test(UA) ? 'android' : '';
+    b.dataset.mode = m; b.hidden = !m; b.textContent = m === 'kakao' ? '카톡 말고 인터넷 앱으로 열기' : '홈 화면에 앱으로 추가';
+  }
+  function install() {
+    const m = $('#inst').dataset.mode, t = shead('홈 화면에 앱으로 추가', '한 번만 하면 앱처럼 열려요');
+    if (m === 'kakao') { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
+    if (m === 'prompt' && askInstall) { askInstall.prompt(); askInstall.userChoice.finally(() => { askInstall = null; setInstall(); }); return; }
+    if (m === 'android') return sheet(t + '<ol class="steps"><li>오른쪽 위(삼성 인터넷은 아래)의 <b>메뉴 버튼</b>을 눌러요. 점 세 개나 줄 세 개 모양이에요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치 · 추가</b>를 누르면 끝</li></ol>');
+    sheet(t + '<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol>');
+  }
+  function invite() {
+    // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
+    const url = location.origin + location.pathname, ok = /^https?:$/.test(location.protocol) && window.top === window && !/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
+    if (!ok) return sheet(shead('친구 초대', '') + '<p class="m">내 도메인 주소로 열었을 때 그 주소의 QR이 나와요. 지금은 내 PC나 미리보기 화면이라 만들지 않았어요.</p>');
+    let svg = ''; try { const c = qrcode(0, 'M'); c.addData(url); c.make(); svg = c.createSvgTag(6, 2); } catch (e) { }
+    sheet(shead('친구 초대', '친구 폰 카메라로 찍으면 바로 열려요') + `<div class="qr" role="img" aria-label="앱 주소 QR 코드">${svg}</div><p class="url">${url}</p><button class="b" data-a="copy" data-v="${url}">주소 복사</button>`);
+  }
+
+  /* ---------- 누르기 ---------- */
+  const ACT = {
+    home, open: go, close, install, invite,
+    cat(v) { cat = v; draw(); }, names() { editNames(cur && cur.people ? cur.people() : NMAX); },
+    voice() { voice = !voice; save('voice', voice); if (!voice) hush(); draw(); },
+    reload() { location.reload(); },
+    copy(v, b) { const no = () => { b.textContent = '길게 눌러 위 주소를 복사해요'; }; try { navigator.clipboard.writeText(v).then(() => { b.textContent = '복사했어요'; }, no); } catch (e) { no(); } },
+  };
+  document.addEventListener('click', e => {
+    if (e.target === ov) return close();
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    const a = b.dataset.a, f = cur && cur.act && cur.act[a];
+    if (f) { const s = cur.step ? cur.step() : 0, g = cur; if (f(b.dataset.v, b) !== false && cur === g) { if (g.keep) g.keep(); draw(g.step && g.step() !== s); } return; }
+    if (ACT[a]) ACT[a](b.dataset.v, b);
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'find') { q = t.value; $('#gl').innerHTML = grid(); }
+    if (t.dataset.name) { names[+t.dataset.name] = t.value; for (let i = 0; i < NMAX; i++) names[i] = names[i] || ''; save('names', names); if (cur) draw(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return close();
+    if (e.key === 'Enter' && e.target.dataset.name && !e.isComposing) { const n = sh.querySelector(`[data-name="${+e.target.dataset.name + 1}"]`); n ? n.focus() : close(); }
+    if (e.key === 'Enter' && e.target.id === 'find') e.target.blur();
+  });
+  setInterval(() => { const n = Date.now(); for (const g of games) if (g.tick) g.tick(n, g === cur); }, 200);
+
+  // 쓰는 동안 화면이 꺼지지 않게 (지원하는 폰에서만)
+  let wake = null;
+  async function keepAwake() { try { if (!wake && 'wakeLock' in navigator && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
+  document.addEventListener('visibilitychange', keepAwake);
+  document.addEventListener('pointerdown', keepAwake, { passive: true });
+
+  /* ---------- 켜기 ---------- */
+  function start(d) {
+    if (d && d.mem) Object.assign(mem, d.mem);
+    names = load('names', []); if (!Array.isArray(names)) names = [];
+    const id = location.hash.slice(1), st = history.state; spot = !!(st && st.s);
+    if (by[id] && !(st && st.g)) { H(() => history.replaceState({}, '', base())); H(() => history.pushState({ g: id }, '', base() + '#' + id)); }
+    show(by[id] ? id : '');
+  }
+  function boot() {
+    const hot = window.claude && window.claude.hot;
+    try { hot && hot.snapshot && hot.snapshot(() => ({ mem })); } catch (e) { }
+    if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
+    H(() => {
+      if (!('serviceWorker' in navigator) || window.top !== window || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+      // 새 버전을 올리면 다음에 열 때 새 sw.js가 자리를 잡아요. 그때 "새 버전이 있어요" (처음 설치 때는 안 띄워요)
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('#upd').hidden = false; });
+      navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
+    });
+  }
+  return { add, boot, load, save, draw, sheet, shead, close, mark, toast, speak, hush, beep, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+})();
