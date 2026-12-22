@@ -228,9 +228,9 @@ console.log('14) 파일 목록');
   const code = ['app.css', 'app.js', ...games.map(g => 'games/' + g)].map(rd).join('\n');
   for (const m of code.matchAll(/url\(((?:photos|fonts)\/[^)$]+)\)/g)) files.add(m[1]);
   for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
-  // 게임마다 첫 화면 사진이 있는지
+  // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
   const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
-  ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); for (const id of ids) files.add(`photos/${id}.jpg`);
+  ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); const big = [...code.matchAll(/\bid: '([a-z]+)', name: '[^']+', big: '/g)].map(m => m[1]); for (const id of ids) if (!big.includes(id)) files.add(`photos/${id}.jpg`);
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);
   for (const f of files) {
     ok(has(f), `${f} 파일이 없어요`);

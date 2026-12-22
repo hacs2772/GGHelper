@@ -20,10 +20,10 @@ function paint() {
   if (run && i > said) { said = i; GG.speak(same.map(x => x[2]).join(', ')); }
 }
 GG.add({
-  id: 'star', name: '스타 빌드', cat: 'PC', dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
+  id: 'star', name: '스타 빌드', big: '스타<br>빌드', hue: '#3a3f4a', cat: 'PC', dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
   leave() { run = false; }, back() { if (b == null) return false; b = null; run = false; GG.draw(1); return true; }, drawn() { if (b != null) paint(); },
   view() {
-    if (b == null) return `<div class="in">${GG.head('스타 빌드')}<div class="phl" ${GG.pic('star.jpg')}></div>${GG.tabs('race', race, [['테란', '테란'], ['프로토스', '프로토스'], ['저그', '저그']])}${SB.map((x, i) => x.r === race ? `<button class="bd" data-a="build" data-v="${i}"><b>${x.n}</b><span>${x.d}</span><em>${x.v} 상대</em></button>` : '').join('')}<p class="foot">스타크래프트 1, 가장 빠름 기준이에요. 순서와 인구수는 <a href="https://liquipedia.net/starcraft/" target="_blank" rel="noopener">Liquipedia</a>(CC BY-SA)를 따랐어요. 시간은 생산 시간과 자원으로 계산한 어림값이라 10~15초쯤 다를 수 있어요. 블리자드와 관계없는 앱이에요.</p></div>`;
+    if (b == null) return `<div class="in">${GG.head('스타 빌드')}${GG.tabs('race', race, [['테란', '테란'], ['프로토스', '프로토스'], ['저그', '저그']])}${SB.map((x, i) => x.r === race ? `<button class="bd" data-a="build" data-v="${i}"><b>${x.n}</b><span>${x.d}</span><em>${x.v} 상대</em></button>` : '').join('')}<p class="foot">스타크래프트 1, 가장 빠름 기준이에요. 순서와 인구수는 <a href="https://liquipedia.net/starcraft/" target="_blank" rel="noopener">Liquipedia</a>(CC BY-SA)를 따랐어요. 시간은 생산 시간과 자원으로 계산한 어림값이라 10~15초쯤 다를 수 있어요. 블리자드와 관계없는 앱이에요.</p></div>`;
     const B = SB[b];
     return `<div class="in">${GG.head(B.n, GG.voiceBtn())}<div class="clk"><button data-a="move" data-v="-5" aria-label="5초 뒤로">−5초</button><b id="ck">${GG.mmss(t)}</b><button data-a="move" data-v="5" aria-label="5초 앞으로">+5초</button></div><div class="nowb" id="nw"></div><div id="nx"></div><div class="two" style="margin-bottom:12px"><button class="b" data-a="${t && !run ? 'zero' : 'list'}">${t && !run ? '0초부터' : '다른 빌드'}</button><button class="go" data-a="run">${run ? '멈추기' : t ? '이어서' : '게임 시작!'}</button></div><div class="card" style="padding:0"><ol class="tl" id="tl">${B.s.map(x => `<li><span>${GG.mmss(x[0])}</span><span>${x[1] ? '인구 ' + x[1] : ''}</span>${x[2]}</li>`).join('')}</ol></div></div>`;
   },

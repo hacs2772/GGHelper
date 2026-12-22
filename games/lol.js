@@ -26,7 +26,7 @@ const nums = p => {
 };
 
 ME.game({
-  id: 'lol', name: '리그 오브 레전드', find: '롤 lol 리그오브레전드 라이엇 league', ask: '롤 이름을 넣어요', label: '이름#태그 (태그가 KR1이면 이름만)', hint: '이름#KR1',
+  id: 'lol', name: '리그 오브 레전드', big: '리그 오브<br>레전드', hue: '#16424f', find: '롤 lol 리그오브레전드 라이엇 league', ask: '롤 이름을 넣어요', label: '이름#태그 (태그가 KR1이면 이름만)', hint: '이름#KR1',
   need: '서버에 라이엇 열쇠를 넣으면 켜져요. 그동안 예시로 어떤 모양인지 볼 수 있어요.', wait: '최근 20판부터 먼저 보여 줘요. 처음 한 번은 2년치를 다 읽느라 20분쯤 걸리고, 그동안 앱을 꺼도 서버가 계속 읽어요.',
   clean: s => { const [n, t] = s.split('#').map(x => x.trim()); return n ? `${n}#${t || 'KR1'}` : ''; }, short: nm, sub: p => `${n0(p.n)}판, ${p.tier}`, steps: ai => ['사람 찾기', '최근 20판', '2년 기록', ...(ai ? ['AI가 읽는 중'] : [])],
   receipt, nums, under: ME.age,

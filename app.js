@@ -6,7 +6,7 @@ const GG = (() => {
   let cur = null, spot = false, homeY = 0;
 
   /* ---------- 게임 끼우기 ----------
-     id 주소와 저장 이름 · name 이름 · cat 종류(CATS 중 하나) · find 찾을 때 쓸 다른 이름 · photo 첫 화면 사진 · dark 어두운 화면인지
+     id 주소와 저장 이름 · name 이름 · cat 종류(CATS 중 하나) · find 찾을 때 쓸 다른 이름 · photo 첫 화면 사진 · big 사진 대신 크게 쓸 이름(두 줄)과 hue 바탕색 · dark 어두운 화면인지
      css 이 게임만의 모양 · view() 화면 글 · act {버튼 이름(v, 버튼)} · step() 바뀌면 맨 위로 올릴 화면 이름
      enter() 들어올 때 · leave() 나갈 때 · back() 뒤로 가기를 직접 처리했으면 true · tick(지금, 보이는지) 0.2초마다 */
   const add = g => { games.push(g); by[g.id] = g; };
@@ -123,7 +123,7 @@ const GG = (() => {
   function grid() {
     const last = load('last', ''), w = flat(q), L = games.filter(g => (cat === '전체' || g.cat === cat) && (!w || flat(g.name + (g.find || '')).includes(w)));
     if (!w) L.sort((a, b) => (b.id === last) - (a.id === last)); // 지난번에 한 게임을 맨 앞에
-    return L.length ? `<div class="pg">${L.map(g => `<button data-a="open" data-v="${g.id}" ${pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.name}</b></button>`).join('')}</div>`
+    return L.length ? `<div class="pg">${L.map(g => `<button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.big || g.name}</b></button>`).join('')}</div>`
       : `<p class="m none">${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : '아직 없어요'}</p>`;
   }
   const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search">${tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]))}<div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button></div></div>`;

@@ -7,7 +7,6 @@ const ME = (() => {
 
   const css = `
 :root{--ac:#a8480f}.dark{--ac:#e0702e}:root[data-g=lol]{--ac:#17748c}.dark[data-g=lol]{--ac:#38a5c2}
-.top{height:min(230px,34vh);margin:0 -16px;background:#222 center/cover}
 .ent{padding:22px 0 16px}.ent h1{font-size:28px;margin-bottom:14px}.ent label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}.ent .b{margin-top:8px}
 .er{color:var(--red);margin:0 0 10px}
 .ip{display:block;width:100%;height:54px;border:1px solid var(--ink);background:none;font-size:19px;font-weight:600;padding:0 14px;margin-bottom:10px;border-radius:3px;-webkit-appearance:none;appearance:none}.ip::placeholder{color:var(--mute);font-weight:400}
@@ -125,7 +124,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
     const left = () => { const j = job, v = j.got - j.g0 > 9 ? (Date.now() - j.t) / (j.got - j.g0) : 1250, m = Math.ceil((j.of - j.got) * v / 6e4); return m > 1 ? `${m}분쯤 남았어요` : '거의 다 됐어요'; };
     const back = () => { if (who != null && tab !== 'me') { tab = 'me'; fresh = false; paint(); GG.draw(true); GG.mark(); return true; } if (who == null && o.away && o.away()) { o.close(); GG.draw(true); return true; } if (who == null && !(job && !job.shown)) return false; if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; paint(); GG.draw(true); return true; };
 
-    const entry = () => `<div class="in">${GG.head(o.name)}<div class="top" ${GG.pic(o.id + '.jpg')}></div><div class="ent">${on && !on[o.id]
+    const entry = () => `<div class="in">${GG.head(o.name)}<div class="ent">${on && !on[o.id]
       ? `<h1>이름으로 찾기는 준비 중이에요</h1><p class="m" style="margin-bottom:14px">${o.need}</p><button class="go" data-a="sample">예시로 보기</button>`
       : `<h1>${o.ask}</h1><label for="nick">${o.label}</label><input class="ip" id="nick" value="${esc(wrong && job === null && last || '')}" placeholder="${o.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">${wrong ? `<p class="er" role="alert">${wrong}</p>` : ''}<button class="go" data-a="find">보기</button><button class="b" data-a="sample">예시 먼저 보기</button>`}${o.home ? o.home() : ''}</div>
       ${L.length ? `<div class="card"><div class="rh"><h3>본 사람</h3><button class="nv" data-a="cut">${cut ? '그만 지우기' : '지우기'}</button></div>${L.map((p, i) => `<button class="rw" data-a="${cut ? 'drop' : 'who'}" data-v="${i}"><b>${esc(p.nm)}</b><span class="${cut ? 'x' : 'm'}">${cut ? '지우기' : o.sub(p)}</span></button>`).join('')}</div>` : ''}<p class="foot">${o.foot}</p></div>`;
@@ -136,7 +135,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       return `${GG.tabs('by', by, M.map((x, i) => [i, x.l]))}<div class="card stage"><h1>${R.length ? esc(m.win(R[0].p)) : '아직 비교할 게 없어요'}</h1><p class="m">${m.h}</p>${R.map(x => `<button class="br" data-a="who" data-v="${x.i}"><span class="${x.i === who ? 'me' : ''}">${esc(o.short(x.p))}</span><i style="--w:${Math.max(1, x.v / mx * 100)}%"></i><b>${m.t(x.v, x.p)}</b></button>`).join('')}</div><p class="foot">이름을 누르면 그 사람 영수증으로 가요</p>`;
     }
     GG.add({
-      id: o.id, name: o.name, cat: 'PC', find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
+      id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
       enter() { paint(); on = on || GG.load('on', null); ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was && open() && who == null) GG.draw(); }, () => { const had = on && on[o.id]; if (navigator.onLine !== false && !had) { on = { [o.id]: false }; if (open() && who == null) GG.draw(); } }); if (o.enter) o.enter(); },
       leave() { if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; cut = false; wrong = ''; if (o.leave) o.leave(); }, back,
       view() {

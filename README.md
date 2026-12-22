@@ -31,7 +31,7 @@
 | `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다, `me.js`는 메이플과 롤, `style.js`는 홀덤과 세븐포커가 같이 쓰는 뼈대) |
 | `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `lol.js`, `maple.js`, `stock.js`, 지어낸 예시 `sample.js` |
 | `server/` | 메이플 · 롤 기록과 주식 값을 읽고 알람을 보내는 작은 서버. 검사 `node server/test.mjs` |
-| `photos/` | 직접 만든 사진. 만드는 법 [`scripts/photos/`](scripts/photos) |
+| `photos/` | 사진. 만드는 법과 출처 [`scripts/photos/`](scripts/photos) |
 | `fonts/` | 줄인 글꼴 네 가지 (Pretendard, 나눔손글씨 펜, 나눔명조, 나눔고딕코딩. 모두 OFL). `sh scripts/build-font.sh` |
 | `vendor/qrcode.js` | 친구 초대 QR (qrcode-generator, MIT) |
 | `og.jpg` | 카카오톡 등에 주소를 보낼 때 뜨는 그림 |
