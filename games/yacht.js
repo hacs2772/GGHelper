@@ -14,7 +14,7 @@ GG.add({
     const kept = k ? d.filter((_, i) => k[i]) : [], stay = !!k && kept.length === 5, write = full && !end && (!s.left || stay), rec = write ? Y.cell(d, s.used) : -1;
     const up = Y.upper(s.used), tot = Y.total(s.used), nm = i => i < 6 ? `${i + 1} 모으기` : Y.NAMES[i];
     const say = end ? `끝! ${tot}점이에요` : !full ? (d.length ? `주사위 ${5 - d.length}개 더 눌러요` : '굴려서 나온 주사위를 눌러요') : write ? `"${nm(rec)}" 칸에 적어요` : !kept.length ? '다섯 개 모두 다시 굴려요' : `${[...kept].sort().join(' ')} 남기고 ${5 - kept.length}개 다시 굴려요`;
-    const sub = end ? (up >= 63 ? '1~6 보너스 35점까지 받았어요' : '한 판 더 해 볼까요?') : mine ? '내가 고른 대로예요' : write && s.left ? '더 굴리지 않는 게 좋아요' : ['마지막으로 굴린 주사위', '두 번째로 굴린 주사위', '첫 번째로 굴린 주사위'][s.left];
+    const sub = !full && d.length ? '잘못 눌렀으면 그 주사위를 다시 눌러요' : end ? (up >= 63 ? '1~6 보너스 35점까지 받았어요' : '한 판 더 해 볼까요?') : mine ? '내가 고른 대로예요' : write && s.left ? '더 굴리지 않는 게 좋아요' : ['마지막으로 굴린 주사위', '두 번째로 굴린 주사위', '첫 번째로 굴린 주사위'][s.left];
     const odds = k && !stay ? [7, 8, 9, 10, 11].filter(c => !(c in s.used)).map(c => [c, Y.chance(c, Y.key(kept), s.left) * 100]).filter(x => x[1] > 1e-9).sort((a, b) => b[1] - a[1]) : [];
     return `<div class="in">${GG.head('요트다이스', `<b>${tot}점</b><button class="nv" data-a="undo" ${hist.length ? '' : 'disabled'}>되돌리기</button>`)}
 <div class="card"><p class="say">${say}</p><p class="m">${sub}</p>
@@ -30,7 +30,7 @@ ${odds.length ? `<div class="card"><h3>이렇게 남기면 나올 확률</h3>${o
     rec() { s.k = null; },
     roll() { snap(); const k = s.k || marks(Y.keep(s.d, s.left, s.used)); s.d = s.d.filter((_, i) => k[i]); s.left--; s.k = null; },
     cell(v) { snap(); s.used = { ...s.used, [v]: Y.pts(+v, s.d) }; s.d = []; s.left = 2; s.k = null; },
-    undo() { if (hist.length) s = JSON.parse(hist.pop()); }, fresh() { snap(); s = blank(); },
+    undo() { if (hist.length) s = JSON.parse(hist.pop()); }, fresh() { const old = s; snap(); s = blank(); if (old.d.length || Object.keys(old.used).length) GG.toast('새 판이에요', 0, () => { s = old; hist.pop(); }); },
   },
   css: `
 .dice{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px -16px 14px;padding:22px 14px 14px;background:#3a2116 url(photos/wood.jpg) center/cover}
@@ -44,6 +44,6 @@ ${odds.length ? `<div class="card"><h3>이렇게 남기면 나올 확률</h3>${o
 .cells button{min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 2px;font-size:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;color:var(--mute)}
 .cells b{font-size:18px;font-weight:400;color:var(--mute)}.cells .used{color:var(--ink)}.cells .used b{font:34px/1 "GG Pen",cursive;color:var(--ink)}
 .cells .rec{background:#fbe9e9;color:var(--red);font-weight:700}.cells .rec b{color:var(--red);font-weight:700}
-.hd .nv:disabled{opacity:.4}`,
+`,
 });
 }

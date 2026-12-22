@@ -29,7 +29,7 @@ GG.add({
   id: 'mafia', name: '마피아', cat: '모임', dark: true, find: '사회자 시민 경찰 의사', keep: save, people: () => s.n, step: () => s.st + s.i + (s.seen != null),
   view() {
     let b;
-    if (s.st === 'set') b = `<div class="phl" ${GG.pic('mafia.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.step('마피아', s.maf, 'maf', '명')}<p class="m" style="margin:4px 0 12px">경찰 1명, 의사 1명, 시민 ${s.n - s.maf - 2}명</p>${GG.nameBtn}</div><div class="card"><h3>이렇게 해요</h3><p>폰을 돌려 가며 자기 역할을 몰래 봐요. 다 보면 폰을 가운데 놓아요. 폰이 말로 순서를 알려 줘서 사회자가 없어도 돼요.</p><p class="m" style="margin-top:10px">${GG.canTalk() ? '소리를 켜 주세요. 아이폰은 옆의 무음 스위치도 꺼요' : '이 폰은 말을 못 해요. 한 명이 화면을 읽어 주세요'}</p></div><button class="go" data-a="deal">역할 나누기</button>`;
+    if (s.st === 'set') b = `<div class="phl" ${GG.pic('mafia.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.step('마피아', s.maf, 'maf', '명')}<p class="m" style="margin:4px 0 12px">경찰 1명, 의사 1명, 시민 ${s.n - s.maf - 2}명</p>${GG.nameBtn}</div><div class="card"><h3>이렇게 해요</h3><p>폰을 돌려 가며 자기 역할을 몰래 봐요. 다 보면 폰을 가운데 놓아요. 폰이 말로 순서를 알려 줘서 사회자가 없어도 돼요.</p><p class="m" style="margin-top:10px">${GG.canTalk() ? '소리를 켜 주세요. 아이폰은 옆의 무음 스위치도 꺼요' : '이 폰은 말을 못 해요. 한 명이 화면을 읽어 주세요'}</p></div><div class="dock"><button class="go" data-a="deal">역할 나누기</button></div>`;
     else if (s.st === 'deal') b = GG.pass(s.i, s.n, s.role[s.i], ROLE[s.role[s.i]], s.role[s.i] === '마피아' ? 'red' : '');
     else if (s.st === 'ready') b = `<div class="card stage">${moon}<h1>폰을 가운데 놓아요</h1><p class="m">소리를 키우고, 준비되면 눌러요</p><button class="go" data-a="night">첫 번째 밤 시작</button></div>`;
     else if (s.st === 'sleep') b = `<div class="card stage">${moon}<p class="m" style="margin:0">${s.night}번째 밤</p><h1>모두 눈을 감아요</h1><p class="m">조금 있으면 저절로 넘어가요</p></div>`;
@@ -47,7 +47,10 @@ GG.add({
   act: {
     bump(v, b) { if (b.dataset.k === 'n') s.n = GG.lim(s.n + +v, 5, 12); else s.maf += +v; s.maf = GG.lim(s.maf, 1, Math.floor((s.n - 1) / 3)); },
     deal() { const r = GG.mix([...Array(s.n)].map((_, i) => i < s.maf ? '마피아' : i === s.maf ? '경찰' : i === s.maf + 1 ? '의사' : '시민')); s = { ...blank, n: s.n, maf: s.maf, role: r, st: 'deal' }; },
-    next() { if (++s.i >= s.n) s.st = 'ready'; }, set() { GG.hush(); s = { ...blank, n: s.n, maf: s.maf }; },
+    next() { if (++s.i >= s.n) s.st = 'ready'; }, set() {
+      GG.hush(); const old = s, t = Date.now(); s = { ...blank, n: s.n, maf: s.maf };
+      if (old.st !== 'over') GG.toast('하던 판을 그만뒀어요', 0, () => { const d = Date.now() - t; if (old.due) old.due += d; if (old.end) old.end += d; s = old; });
+    },
     night() { if (s.st === 'told') s.night++; GG.wakeSound(); go('sleep'); },
     pick(v) { s.pick = +v === s.pick ? null : +v; },
     ok() { if (s.st === 'maf') s.kill = s.pick; if (s.st === 'doc') s.save = s.pick; if (s.st === 'pol') { s.seen = s.pick; return; } shut(s.st); },

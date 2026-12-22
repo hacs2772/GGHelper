@@ -14,7 +14,7 @@ const at = () => { const s = SB[b].s; let i = -1; s.forEach((x, j) => { if (x[0]
 function paint() {
   if (!GG.$('#nw')) return; const B = SB[b], s = B.s, i = at(), c = s[i], n = s[i + 1], same = c ? s.filter(x => x[0] === c[0]) : [];
   GG.$('#ck').textContent = GG.mmss(t);
-  GG.$('#nw').innerHTML = c ? `<p>지금${c[1] ? ` · 인구 ${c[1]}` : ''}</p><h1>${same.map(x => x[2]).join('<br>')}</h1><p>${same.length < 2 && c[3] || B.w + ' 계속 뽑아요'}</p>` : `<p>지금</p><h1>${B.w} 계속</h1><p>게임이 시작되면 아래 버튼을 눌러요</p>`;
+  GG.$('#nw').innerHTML = c ? `<p>지금${c[1] ? ` · 인구 ${c[1]}` : ''}</p><h1>${same.map(x => x[2]).join('<br>')}</h1><p>${same.length < 2 && c[3] || B.w + ' 계속 뽑아요'}</p>` : t || run ? `<p>지금</p><h1>${B.w} 계속</h1><p>다음 건물까지 일꾼만 뽑아요</p>` : `<h1>게임이 시작되면 아래 버튼을 눌러요</h1><p>그때부터 시간을 재서 할 일을 말해 줘요</p>`;
   GG.$('#nx').innerHTML = n ? `<span>다음: ${n[2]}</span><b>${Math.max(0, Math.ceil(n[0] - t))}초 뒤</b>` : '<span>빌드 끝! 이제 상대를 보면서 해요</span>';
   document.querySelectorAll('#tl li').forEach((e, j) => { e.className = c && s[j][0] === c[0] ? 'cur' : j < i ? 'past' : ''; });
   if (run && i > said) { said = i; GG.speak(same.map(x => x[2]).join(', ')); }
@@ -39,7 +39,7 @@ GG.add({
 .nowb h1{font-size:clamp(38px,11.5vw,50px);letter-spacing:-.045em;line-height:1.12}.nowb p{font-size:16px;color:var(--mute)}
 .clk{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:6px 16px}
 .clk b{font-size:48px;font-weight:300;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
-.clk button{min-width:52px;height:46px;padding:0 4px;border:0;background:none;font-size:15px;color:var(--mute)}
+.clk button{min-width:60px;height:46px;padding:0 6px;border:1px solid var(--edge);border-radius:3px;background:none;font-size:16px}
 #nx{display:flex;justify-content:space-between;gap:10px;padding:13px 16px;margin:0 -16px 14px;background:var(--soft);font-weight:600}#nx b{color:var(--red);white-space:nowrap}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:3em 3.6em minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}

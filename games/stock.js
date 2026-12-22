@@ -103,7 +103,7 @@ GG.add({
     ex() { example().then(() => { GG.mark(); GG.draw(1); }); return false; }, exoff() { ex = null; },
     al(v, b) { const x = L()[sel], k = b.dataset.k; x[k] = GG.lim(x[k] + v * (x[k] + +v > 20 ? 5 : 1), 0, k === 'd' ? 95 : 300); detail(); send(); },
     now() { const p = val('sp'); if (!(p > 0)) { GG.toast('지금 값을 숫자로 적어요'); return false; } L()[sel].p = p; GG.close(); },
-    del() { const x = L().splice(sel, 1)[0]; GG.close(); GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`); send(); },
+    del() { const i = sel, x = L().splice(i, 1)[0]; GG.close(); GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L().splice(i, 0, x); send(); }); send(); },
     add() { nw = { at: -1 }; form(); return false; }, hand() { nw.nm = nw.q.trim().slice(0, 20); nw.c = ''; nw.fix = 1; form(); return false; },
     edit() { const x = L()[sel]; nw = { at: sel, c: x.c, nm: x.nm, fix: 1, b: own(x) ? Math.round(x.b) : '', n: x.n || '', p: x.p }; form(); return false; }, co(v) { const x = found.find(y => y.c === v); Object.assign(nw, { c: x.c, nm: x.nm, p: x.p, r: x.r }); form(); const e = $('#sb'); if (e && !ex) e.focus(); return false; },
     put() {
@@ -118,7 +118,7 @@ GG.add({
   css: `
 :root{--up:#cf2030;--dn:#1a5fd0}.up{color:var(--up)}.dn{color:var(--dn)}
 .ex{margin:0 -16px;padding:10px 16px;background:var(--soft);font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
-.hero{padding:20px 0 14px}.hero .big{font-size:clamp(64px,21vw,96px);white-space:nowrap}.hero .big small{font-size:.4em;margin-left:.08em}.hr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hr p{font-size:15px;font-variant-numeric:tabular-nums}.hr .nv{height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.hero{padding:20px 0 14px}.hero .big{font-size:clamp(64px,21vw,96px);white-space:nowrap}.hero .big small{font-size:.4em;margin-left:.08em}.hr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hr p{font-size:15px;font-variant-numeric:tabular-nums}.hr .nv{height:44px}
 .rw{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;text-align:left}.rw:last-child{border:0}.rw b{font-size:17px}.rw span{margin-left:auto;text-align:right;flex:none}.st div{flex:1}.st div b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st span b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .res{font-size:30px;font-weight:700;letter-spacing:-.03em}.res small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute)}
 .ip{display:block;width:100%;height:52px;border:1px solid var(--ink);background:none;font-size:19px;font-weight:600;padding:0 14px;margin:4px 0 12px;border-radius:3px;-webkit-appearance:none;appearance:none}.ed{grid-template-columns:1fr 6em;margin:4px 0 0}.ed .ip{margin:0}.res+.rd{margin-top:14px}

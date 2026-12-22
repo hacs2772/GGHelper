@@ -29,7 +29,7 @@ const STYLE = (() => {
     pai() { const P = all(), n = P.H.length; wait = true; sheet(ctx()); GG.ask('poker', PLAY.count(P.H)).then(r => { wait = false; if (r.ok) { const Q = all(); Q.ai = { n, title: r.title, t: r.t }; GG.save('play', Q); } else GG.toast(r.why === 'full' ? '오늘은 많이 읽었어요. 내일 다시 눌러요' : '지금은 AI가 바빠요. 조금 뒤에 다시 눌러요'); if (open) sheet(ctx()); }, () => { wait = false; GG.toast('지금 서버에 닿지 않아요'); if (open) sheet(ctx()); }); },
   });
   const css = `
-.did{display:flex;align-items:center;gap:10px;padding:10px 0 4px}.did:empty{display:none}.did>span{font-size:15px;font-weight:600;flex:none}.did .nv{height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.did{display:flex;align-items:center;gap:10px;padding:10px 0 4px}.did:empty{display:none}.did>span{font-size:15px;font-weight:600;flex:none}.did .nv{height:44px}
 .thr{flex:1;display:grid;grid-template-columns:4fr 5fr 5fr}.thr button{min-height:44px;border:1px solid var(--line);margin-right:-1px;background:none;font-weight:600;font-size:15px;padding:0 2px;white-space:nowrap}.thr .on{background:var(--btn);color:var(--btni);position:relative}.thr button:disabled{opacity:.35}
 .pr{padding:14px 0;border-bottom:1px solid var(--line)}.pr h3{font-size:18px}.pr .m{margin-top:3px}.rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rd b{font-size:19px;white-space:nowrap}.a0{color:var(--mute)}.a2{color:#ff7a70}
 .tt{font-size:26px;margin:2px 0 6px}.sy{padding:13px 0;border-bottom:1px solid var(--line)}.sy:last-child{border:0}`;

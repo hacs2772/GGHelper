@@ -18,7 +18,7 @@ const mini=c=>isH()?`<span class="mc s${c&3}">${RK[c>>2]}${SU[c&3]}</span>`:`<sp
 const cname=c=>isH()?`${RK[c>>2]} ${SUN[c&3]}`:`${SD.month(c)}월 ${MN[SD.month(c)]} ${SD.tagOf(c)}`;
 /* ---------- 판 ---------- */
 const blank=(n,game)=>({game,n,hole:[null,null],board:[null,null,null,null,null],folds:{},shown:{},seen:[],sample:false,hide:false,at:0,did:{},hid:0});
-const sample=()=>Object.assign(blank(6,'holdem'),{hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},sample:true});
+const sample=game=>game==='sutda'?Object.assign(blank(4,game),{hole:[1,2],folds:{2:true},sample:true}):Object.assign(blank(6,'holdem'),{hole:[C('Ah'),C('Kh')],board:[C('Qh'),C('7c'),C('2h'),null,null],folds:{2:true,4:true},shown:{4:[C('9h'),C('9c')]},sample:true});
 const valid=(s,game)=>{if(!s||typeof s!=='object')return null;if(!Array.isArray(s.seen))s.seen=[];if(!s.did)s.did={};if(s.game!=='sutda')s.game='holdem';
   return s.game===game&&Number.isInteger(s.n)&&s.n>=2&&s.n<=10&&Array.isArray(s.hole)&&s.hole.length===2&&Array.isArray(s.board)&&s.board.length===5&&s.folds&&typeof s.folds==='object'&&s.shown&&typeof s.shown==='object'?s:null};
 const save=()=>put1(S.game,S);
@@ -84,7 +84,7 @@ function render(){
   for(let i=1;i<S.n;i++){const f=!!S.folds[i],kn=!f&&known(i).length;h+=`<button class="seat" data-a="seat" data-seat="${i}" aria-label="상대 ${i}${f?', 다이':kn?', 카드 보임':''}"><span class="chip c${(i-1)%5+1}${f?' out':''}">${i}</span><small class="${f?'o':kn?'k':''}">${f?'다이':kn?'보임':''}</small></button>`}
   $('#seats').innerHTML=h;
   const left=oppsLeft();
-  $('#left').textContent=S.sample?'예시 판이에요. 위의 ‘6명 바꾸기’를 누르면 새 판':`상대 ${left}명 남음 · 다이하면 그 칩을 눌러요`;
+  $('#left').textContent=S.sample?'예시 판이에요. ‘다음 판’을 누르면 내 판을 시작해요':`상대 ${left}명 남음 · 다이하면 그 칩을 눌러요`;
   const dd=[];
   for(let i=1;i<S.n;i++){const a=known(i);if(a.length)dd.push(`<button class="dg" data-a="seat" data-seat="${i}">상대 ${i} ${S.folds[i]?'버린 패':'손에'} ${a.map(mini).join('')}</button>`)}
   S.seen.forEach((c,j)=>dd.push(`<button class="dg" data-a="seenedit" data-j="${j}">보인 카드 ${mini(c)}</button>`));
@@ -316,7 +316,7 @@ addEventListener('scroll',far,{passive:true});
 const game=(id,o)=>{G[id]={id,cat:'카드',dark:true,act:A,...o,
   enter(){
     let s=valid(load(id),id);if(!s){s=valid(load(''),id)} // 예전 버전은 두 게임을 한 자리에 저장했어요
-    hist=[];shownP=goalP=null;S=s||(id==='holdem'?sample():blank(4,id));
+    hist=[];shownP=goalP=null;S=s||sample(id);
     // 두 시간 안에 치던 판이 있으면 바로 그 판으로
     big=!(going()&&!S.sample&&Date.now()-(S.at||0)<72e5);
   },
@@ -375,9 +375,8 @@ const css=`
 .legend{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:14px;font-variant-numeric:tabular-nums}
 .legend .w b,.lead.good b{color:var(--win)}.legend .l b,.lead.bad b,.bad .ogh{color:var(--lose)}
 .pad{margin-top:8px;border-top:1px solid var(--line)}
-.padh{display:flex;align-items:center;gap:16px;min-height:50px}.padh b{margin-right:auto;font-size:16px;line-height:1.3}.padh .nv{height:50px;color:var(--ink)}
-.padh .nv:disabled{color:var(--mute);opacity:.5}
-.pad.done #nexth{background:var(--btn);color:var(--btni);height:46px;padding:0 18px;font-weight:700;border-radius:3px}
+.padh{display:flex;align-items:center;gap:8px;min-height:50px}.padh b{margin-right:auto;font-size:16px;line-height:1.3}.padh .nv{height:50px;color:var(--ink)}
+.pad.done #nexth{background:var(--btn);color:var(--btni);height:46px;padding:0 18px;font-weight:700;border-radius:3px}.pad.done #nexth::before{display:none}
 .kp{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
 .kp button{height:50px;border:0;border-radius:3px;background:#fbfaf6;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:17px;letter-spacing:-.05em}
 .kp button i{font-style:normal;font-size:15px}

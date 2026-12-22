@@ -23,14 +23,17 @@ GG.add({
   step: () => s.st + s.i,
   view() {
     const h = GG.head('라이어 게임', s.st === 'set' ? '' : '<button class="nv" data-a="set">처음으로</button>'); let b;
-    if (s.st === 'set') b = `<div class="phl" ${GG.pic('liar.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.nameBtn}</div><div class="card"><h3>무엇으로 할까요?</h3><div class="whos">${[...TOP, '아무거나'].map(t => `<button class="who${t === s.topic ? ' on' : ''}" aria-pressed="${t === s.topic}" data-a="topic" data-v="${t}">${t}</button>`).join('')}</div></div><div class="card"><h3>이렇게 해요</h3><p>한 명만 낱말을 몰라요. 폰을 돌려 보고, 돌아가며 낱말을 한마디로 설명해요. 누가 모르는 척하는지 찾아요.</p></div><button class="go" data-a="deal">시작하기</button>`;
+    if (s.st === 'set') b = `<div class="phl" ${GG.pic('liar.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.nameBtn}</div><div class="card"><h3>무엇으로 할까요?</h3><div class="whos w1">${[...TOP, '아무거나'].map(t => `<button class="who${t === s.topic ? ' on' : ''}" aria-pressed="${t === s.topic}" data-a="topic" data-v="${t}">${t}</button>`).join('')}</div></div><div class="card"><h3>이렇게 해요</h3><p>한 명만 낱말을 몰라요. 폰을 돌려 보고, 돌아가며 낱말을 한마디로 설명해요. 누가 모르는 척하는지 찾아요.</p></div><div class="dock"><button class="go" data-a="deal">시작하기</button></div>`;
     else if (s.st === 'deal') b = GG.pass(s.i, s.n, s.i === s.liar ? '라이어' : s.word, s.i === s.liar ? `낱말을 몰라요. 아는 척해요 (${s.now})` : '라이어에게 들키지 않게 설명해요', s.word.length > 4 && s.i !== s.liar ? 'long' : '');
     else if (s.st === 'talk') b = `<div class="card stage"><h1>${GG.esc(GG.nm(s.first))}부터 한마디씩</h1><p class="m">낱말을 말하지 말고 설명해요. 주제는 ${s.now}</p><div class="big" id="tm">${left()}</div><div class="stack" style="margin-top:16px"><button class="b" data-a="more">1분 더</button><button class="go" data-a="show">라이어 보기</button></div></div>`;
     else b = `<div class="card stage"><p class="m" style="margin:0">라이어는</p><h1 style="font-size:46px">${GG.esc(GG.nm(s.liar))}</h1><p class="m">낱말은 "${s.word}"였어요. 라이어가 낱말을 맞히면 라이어가 이겨요</p><button class="go" data-a="deal">한 판 더</button></div>`;
     return `<div class="in">${h}${b}</div>`;
   },
   act: {
-    bump(v) { s.n = GG.lim(s.n + +v, 3, 12); }, topic(v) { s.topic = v; }, deal, set() { s.st = 'set'; }, show() { s.st = 'end'; },
+    bump(v) { s.n = GG.lim(s.n + +v, 3, 12); }, topic(v) { s.topic = v; }, deal, set() {
+      const old = { ...s }, t = Date.now(); s.st = 'set';
+      if (old.st !== 'end') GG.toast('하던 판을 그만뒀어요', 0, () => { if (old.end) old.end += Date.now() - t; s = old; });
+    }, show() { s.st = 'end'; },
     next() { if (++s.i >= s.n) { s.st = 'talk'; s.end = Date.now() + 180000; GG.wakeSound(); } },
     more() { s.end = Math.max(Date.now(), s.end) + 60000; s.rung = 0; GG.wakeSound(); },
   },

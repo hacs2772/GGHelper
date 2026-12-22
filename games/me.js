@@ -158,7 +158,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       act: {
         find() { const v = o.clean($('#nick').value); if (!v) { GG.toast('이름을 적어요'); $('#nick').focus(); return false; } last = $('#nick').value.trim(); wrong = ''; const i = idx(v); if (i >= 0) { show(i); read(L[i].by || v, true); } else { GG.mark(); read(v); } },
         sample() { ex = SAMPLE[o.id](); show(0); }, who(v) { const p = all()[v]; if (who == null) { show(+v); if (!(on && !on[o.id]) && Date.now() - p.got > 36e5) read(p.by || p.nm, true); } else { who = +v; tab = 'me'; fresh = true; paint(); } },
-        cut() { cut = !cut; if (!L.length) cut = false; }, drop(v) { L.splice(+v, 1); keep(); if (!L.length) cut = false; }, again() { read(cur().by || cur().nm, true); job.quiet = false; },
+        cut() { cut = !cut; if (!L.length) cut = false; }, drop(v) { const x = L.splice(+v, 1)[0]; keep(); if (!L.length) cut = false; GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L.splice(+v, 0, x); keep(); }); }, again() { read(cur().by || cur().nm, true); job.quiet = false; },
         other() { if (tab !== 'me') tab = 'me'; history.back(); return false; }, tab(v) { tab = v; fresh = false; paint(); }, by(v) { by = +v; }, see(v, b) { see(b); return false; }, pic() { const p = cur(); photo(lines(p), o.short(p)); return false; }, ...send, ...(o.act ? o.act({ cur, all, ex: () => !!ex }) : {}),
       },
     });

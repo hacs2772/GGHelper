@@ -5,6 +5,8 @@ const { $, calm, buzz } = GG, E = GGEngine, { RK, SU, SUN, CAT } = E, KEY = 'sev
 const pf = x => x > 0 && x < .05 ? '<0.1' : x > 99.95 && x < 100 ? '>99.9' : x > 0 && x < 1 || x >= 99.5 && x < 100 ? x.toFixed(1) : String(Math.round(x));
 const mini = c => `<span class="mc s${c & 3}">${RK[c >> 2]}${SU[c & 3]}</span>`, cname = c => `${RK[c >> 2]} ${SUN[c & 3]}`;
 const blank = (n, four, suit) => ({ n, four, suit, first: [null, null, null, null], tag: null, me: Array(7).fill(null), op: Array.from({ length: n - 1 }, () => [null, null, null, null]), folds: {}, dead: [], skip: 0, hide: false, at: 0, did: {}, hid: 0 });
+// 처음 연 사람이 눌러 보는 예시 판: K 원페어를 숨기고 있고, 네 장까지 받았어요
+const sample = () => { const c = t => t.split(' ').map(E.C), s = blank(4, true, true); s.me.splice(0, 4, ...c('Ks Kd 9h 4c')); s.dead = c('6d'); [['10h', 'Jh'], ['8c', '3s'], ['Ad', '7d']].forEach((a, i) => s.op[i].splice(0, 2, ...a.map(E.C))); s.folds = { 1: true }; return Object.assign(s, { sample: true }); };
 const good = s => s && Number.isInteger(s.n) && s.n >= 2 && s.n <= 6 && Array.isArray(s.me) && s.me.length === 7 && Array.isArray(s.op) && s.op.length === s.n - 1 && Array.isArray(s.first) && Array.isArray(s.dead) && s.did ? s : null;
 let S = null, big = true, hist = [], job = 0, eq = null, P = null;
 const on = () => GG.now() && GG.now().id === KEY, save = () => GG.save(KEY, S), picking = () => S.four && S.me[0] == null, going = () => [...S.first, ...S.me].some(c => c != null);
@@ -15,7 +17,7 @@ const order = () => { if (picking()) return [0, 1, 2, 3].map(i => ({ k: 'first',
 const get = s => s.k === 'op' ? S.op[s.p][s.i] : S[s.k][s.i], set = (s, c) => { if (s.k === 'op') S.op[s.p][s.i] = c; else S[s.k][s.i] = c; }, next = () => order().find(s => get(s) == null);
 const cnt = () => mine().length, street = () => Math.max(0, cnt() - 3);
 const hiding = () => S.hide && hidden().length > 0;
-function mut(f) { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); f(); S.at = Date.now(); render(); }
+function mut(f) { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); f(); S.sample = false; S.at = Date.now(); render(); }
 function put(s, c) { const secret = s.k === 'first' || s.k === 'me' && HID.includes(s.i), first = secret && !S.hide; mut(() => { set(s, c); if (s.k === 'first') S.tag = null; if (secret && (s.k === 'me' || S.first.every(x => x != null))) S.hide = true; }); buzz(); if (first && S.hide && !(+GG.load('tip', 0) > 1)) { GG.save('tip', (+GG.load('tip', 0) || 0) + 1); GG.toast('카드를 꾹 누르면 잠깐 보여요', 5000); } }
 
 // 내가 버린 카드도 남들은 몰라요. 그래서 자판에서 흐리게 안 하고, 누르면 흔들려요
@@ -39,7 +41,7 @@ const HTML = () => `<div class="in tb sv">${GG.head('세븐포커', `<b class="h
 function render() {
   if (!$('.sv')) return; const nx = next(), pick = picking(), out = STYLE.out(S.did), left = liveOp().length, h = hiding();
   $('#ops').innerHTML = S.op.map((o, i) => `<div class="op${S.folds[i] ? ' x' : ''}"><button class="chip c${i % 5 + 1}${S.folds[i] ? ' out' : ''}" data-a="fold" data-v="${i}" aria-label="상대 ${i + 1} ${S.folds[i] ? '다이 취소' : '다이'}">${i + 1}</button><button class="ocs" data-a="opc" data-v="${i}" aria-label="상대 ${i + 1} 펼친 카드 바꾸기">${o.map((c, r) => c == null ? `<i class="oc${nx && nx.k === 'op' && nx.p === i && nx.i === r ? ' nx' : ''}"></i>` : `<i class="oc f s${c & 3}">${RK[c >> 2]}<u>${SU[c & 3]}</u></i>`).join('')}</button></div>`).join('');
-  $('#left').textContent = `상대 ${left}명 남음 · 다이하면 그 칩을 눌러요`;
+  $('#left').textContent = S.sample ? '예시 판이에요. ‘다음 판’을 누르면 내 판을 시작해요' : `상대 ${left}명 남음 · 다이하면 그 칩을 눌러요`;
   const slot = (c, k, i, lab, hid) => c == null ? `<button class="slot empty${nx && nx.k === k && nx.i === i ? ' nx' : ''}" data-a="slot" data-k="${k}" data-v="${i}" aria-label="${lab} 자리"></button>` : `<button class="slot s${c & 3}${hid ? ' hole' : ''}" data-a="slot" data-k="${k}" data-v="${i}" aria-label="${hid ? '숨긴 카드, 꾹 누르면 보기' : `${lab} ${cname(c)}`}">${hid ? `<span class="f">${face(c)}</span>` : face(c)}</button>`;
   $('#cards').innerHTML = pick ? S.first.map((c, i) => slot(c, 'first', i, '받은 카드', true)).join('') : S.me.map((c, i) => slot(c, 'me', i, HID.includes(i) ? '숨긴 카드' : '펼친 카드', HID.includes(i))).join('');
   $('#blab').innerHTML = pick ? (S.tag ? S.tag.map((t, i) => `<button data-a="tag" data-v="${i}" class="t${t}">${TAG[t]}</button>`).join('') : '') : ['숨김', '숨김', '펼침', '펼침', '펼침', '펼침', '숨김'].map(t => `<span>${t}</span>`).join(''); $('.sv').dataset.first = pick ? 1 : '';
@@ -75,7 +77,7 @@ const bar = (W, T) => { $('#bw').style.width = W + '%'; $('#bt').style.width = T
 /* ---------- 창 · 인원 ---------- */
 function pickSheet(nm, slots) { P = { nm, slots, i: Math.max(0, slots.findIndex(s => get(s) == null)) }; drawPick(); }
 function drawPick() { const cur = get(P.slots[P.i]), many = P.slots.length > 1; GG.sheet(`<div class="shh"><div><h2>${P.nm}</h2><p class="m">${cur == null ? '카드를 눌러요' : '다른 카드를 누르면 바뀌어요'}</p></div><button class="nv" data-a="close">다 됐어요</button></div>${many ? `<div class="prev pv4">${P.slots.map((s, j) => `<button class="ps${j === P.i ? ' on' : ''}" data-a="ps" data-v="${j}" aria-label="${j + 1}번째">${get(s) == null ? '?' : mini(get(s))}</button>`).join('')}</div>` : ''}${keys('card', cur)}${cur == null ? '' : '<button class="b" style="margin-top:14px" data-a="clear">이 카드 빼기</button>'}`); }
-const LAUNCH = () => `<div class="in">${GG.head('세븐포커', '<button class="nv" data-a="guide">족보</button>')}<div class="phl" ${GG.pic('seven.jpg')}></div><div class="card stage"><h1>몇 명이서 쳐요?</h1><p class="m">나까지 포함해서 골라요. 누르면 바로 시작해요</p><div class="nums n5">${[2, 3, 4, 5, 6].map(n => `<button class="${n === S.n ? 'on' : ''}" data-a="n" data-v="${n}" aria-label="${n}명">${n}</button>`).join('')}</div>${going() ? '<button class="b" data-a="resume">하던 판 이어서 보기</button>' : ''}</div>
+const LAUNCH = () => `<div class="in">${GG.head('세븐포커', '<button class="nv" data-a="guide">족보</button>')}<div class="phl" ${GG.pic('seven.jpg')}></div><div class="card stage"><h1>몇 명이서 쳐요?</h1><p class="m">나까지 포함해서 골라요. 누르면 바로 시작해요</p><div class="nums n5">${[2, 3, 4, 5, 6].map(n => `<button class="${n === S.n ? 'on' : ''}" data-a="n" data-v="${n}" aria-label="${n}명">${n}</button>`).join('')}</div>${going() ? `<button class="b" data-a="resume">${S.sample ? '예시 판 둘러보기' : '하던 판 이어서 보기'}</button>` : ''}</div>
 <div class="card"><h3>우리 동네 규칙</h3><div class="opt"><span>처음에</span>${GG.tabs('four', S.four ? 1 : 0, [[1, '네 장 받고 하나 버려요'], [0, '세 장 받아요']])}</div><div class="opt"><span>숫자까지 똑같으면</span>${GG.tabs('suit', S.suit ? 1 : 0, [[1, '무늬로 갈라요'], [0, '비겨요']])}</div></div></div>`;
 const RANKS = [['로열 스트레이트 플러시', '10s Js Qs Ks As'], ['백 스트레이트 플러시', 'Ah 2h 3h 4h 5h'], ['스트레이트 플러시', '5c 6c 7c 8c 9c'], ['포카드', 'Qs Qd Qh Qc'], ['풀하우스', 'Ks Kd Kh 7c 7s'], ['플러시', '2d 6d 8d Jd Ad'], ['마운틴', '10c Jd Qs Kh Ac'], ['백스트레이트', 'As 2d 3h 4c 5s'], ['스트레이트', '6c 7h 8s 9d 10c'], ['트리플', '8s 8d 8h'], ['투페어', 'Js Jh 4d 4c'], ['원페어', '10s 10d'], ['하이카드', 'Ah']];
 const guide = () => GG.sheet(GG.shead('세븐포커 족보', '위에 있을수록 세요') + RANKS.map(([n, c]) => `<div class="rr2"><h3>${n}</h3><div class="chips">${c.split(' ').map(t => mini(E.C(t))).join('')}</div></div>`).join('') + `<ul class="rules"><li>일곱 장 중에 제일 좋은 다섯 장으로 겨뤄요</li><li>백스트레이트(A-2-3-4-5)는 마운틴 바로 다음으로 세요</li><li>${S.suit ? '숫자까지 똑같으면 무늬로 갈라요. 스페이드, 다이아, 하트, 클로버 순서예요' : '숫자까지 똑같으면 비겨요'}</li><li>동네마다 조금씩 달라요. 시작 화면에서 바꿀 수 있어요. 낮은 패가 이기는 로우는 계산하지 않아요</li></ul>`, { tall: 1 });
@@ -100,7 +102,7 @@ for (const k in A) { const f = A[k]; A[k] = (v, b) => { f(v, b); return false; }
 document.addEventListener('pointerdown', e => { if (S && on() && hiding() && e.target.closest('.slot.hole')) document.body.classList.add('peek'); });
 GG.add({
   id: 'seven', name: '세븐포커', cat: '카드', dark: true, find: '7포커 세븐 포커 카드 승률 확률 스타일 홍진호 임요환', act: A,
-  enter() { S = good(GG.load(KEY, null)) || blank(5, true, true); hist = []; big = !(going() && Date.now() - (S.at || 0) < 72e5); },
+  enter() { S = good(GG.load(KEY, null)) || sample(); hist = []; big = !(going() && !S.sample && Date.now() - (S.at || 0) < 72e5); },
   leave() { job++; document.body.classList.remove('hid', 'peek', 'far'); }, back() { if (!big || !going()) return false; big = false; GG.draw(1); return true; }, onclose() { P = null; STYLE.close(); },
   view: () => big ? LAUNCH() : HTML(), drawn() { job++; document.body.classList.remove('hid'); if (!big) render(); },
   css: GG.cardCss + `

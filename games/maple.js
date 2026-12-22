@@ -66,7 +66,7 @@ ME.game({
     stop() { end = Math.max(1, Math.round((Date.now() - h.run.t0) / 60000)); bad = ''; },
     bump(v) { const e = $('#m1'), was = e && e.value; end = GG.lim(end + +v, 1, 1440); setTimeout(() => { const n = $('#m1'); if (n && was) n.value = was; }); },
     done() { const e = num('m1'), v = e == null ? null : e - h.run.st; if (v == null || v <= 0) { bad = v == null ? '메소를 숫자로 적어요' : `시작할 때(${man(h.run.st)})보다 적어요. 다시 봐 주세요`; return; } const x = { t: Date.now() + 9 * 36e5, m: end, v }; (h.log[key] = h.log[key] || []).push(x); if (h.log[key].length > 200) h.log[key].shift(); h.run = null; clear(); last = x; keep(); },
-    nope() { h.run = null; clear(); keep(); }, more: clear, del(v) { h.log[key].splice(+v, 1); if (!h.log[key].length) delete h.log[key]; keep(); }, mine() { h.log[key] = [...(h.log[key] || []), ...h.log['']].sort((a, b) => a.t - b.t); delete h.log['']; keep(); },
+    nope() { const r = h.run; h.run = null; clear(); keep(); GG.toast('재던 것을 지웠어요', 0, () => { h.run = r; keep(); }); }, more: clear, del(v) { const k = key, x = h.log[k].splice(+v, 1)[0]; if (!h.log[k].length) delete h.log[k]; keep(); GG.toast('기록을 지웠어요', 0, () => { (h.log[k] = h.log[k] || []).splice(+v, 0, x); keep(); }); }, mine() { h.log[key] = [...(h.log[key] || []), ...h.log['']].sort((a, b) => a.t - b.t); delete h.log['']; keep(); },
     gear() { const p = cur(); GG.sheet(GG.shead(`장비 ${p.weak.length}개`, '약한 것부터. 빨간 줄은 잠재가 에픽이거나 더 낮아요') + `<table class="tb2" style="margin-bottom:14px">${gearHead}${p.weak.map(gearRow).join('')}</table>`); return false; },
   }),
 });
