@@ -36,9 +36,9 @@ const GG = (() => {
   // 우리 서버(api/)에 묻기. body 가 있으면 보내기
   const ask = async (p, body) => { const r = await fetch('api/' + p, { cache: 'no-store', ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw Error(r.status); return r.json(); };
   // back 을 주면 "되돌리기" 버튼이 같이 나와요. 지우거나 처음으로 갈 때는 꼭 줘요
-  let toastT, oops = null;
+  let toastT, oops = null, toastN = 0;
   const toast = (t, ms = 2600, back = null) => {
-    const e = $('#toast'); e.textContent = t; oops = back;
+    const e = $('#toast'); e.textContent = t; oops = back; toastN++;
     if (back) { const b = document.createElement('button'); b.dataset.a = 'oops'; b.textContent = '되돌리기'; e.append(b); ms = 7000; }
     e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms);
   };
@@ -82,6 +82,9 @@ const GG = (() => {
   let ac = null; // 아이폰은 버튼을 누를 때 한 번 켜 둬야 나중에 소리가 나요
   const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } };
   const beep = () => { buzz([200, 100, 200, 100, 200]); if (!ac) return; try { for (let i = 0; i < 4; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .28; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .24); } } catch (e) { } };
+
+  // 짧은 소리 한 번 (초읽기 · 째깍)
+  const blip = (f = 1200, d = .05, v = .2) => { if (!ac) return; try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) { } };
 
   /* ---------- 창 ---------- */
   const ov = $('#ov'), sh = $('#sh'); let onhide = null;
@@ -181,7 +184,7 @@ const GG = (() => {
     if (e.target === ov) return close();
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     const a = b.dataset.a, f = cur && cur.act && cur.act[a];
-    if (f) { const s = cur.step ? cur.step() : 0, g = cur; if (f(b.dataset.v, b) !== false && cur === g) { if (g.keep) g.keep(); draw(g.step && g.step() !== s); } return; }
+    if (f) { const s = cur.step ? cur.step() : 0, g = cur, n = toastN; if (f(b.dataset.v, b) !== false && cur === g) { if (g.keep) g.keep(); const moved = g.step && g.step() !== s; if (moved && n === toastN) $('#toast').hidden = true; draw(moved); } return; }
     if (ACT[a]) ACT[a](b.dataset.v, b);
   });
   document.addEventListener('input', e => {
@@ -231,5 +234,5 @@ const GG = (() => {
       navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
     });
   }
-  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
 })();

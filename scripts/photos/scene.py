@@ -187,5 +187,42 @@ if name in('quiz','talk'):
         for x,r,t in((-4.9,7,'q1'),(5.1,-6,'q2')):
             for k in range(5):slab(8.6,11,.05,.35,tex(t,.8,0,.04) if k==4 else e,e,x+random.uniform(-.08,.08),random.uniform(-.08,.08),.02+k*.055,r+random.uniform(-1,1))
         cam((-2,-21,22),(.1,.2,0),52,2.8,(0,-1,.3))
+if name in('baseball','bingo'):
+    ground('oak' if name=='bingo' else 'walnut');world('interior',.5,30);light(-32,24,32,16,60000);e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
+    if name=='bingo':slab(16,16,.03,.05,tex('bingo',.85,0,.04),e,0,.4,0,-9);cam((-3,-19,22),(.4,.2,0),50,2.8,(0,-1,0))
+    else:
+        for k in range(5):slab(13,16.2,.02,.08,tex('nums',.85,0,.04) if k==4 else e,e,random.uniform(-.1,.1),0,k*.022,8)
+        cam((3,-18,21),(-.4,.6,0),50,2.8,(0,-.6,0))
+if name=='bomb':
+    # 만화에 나오는 동그란 쇠공 폭탄: 까만 공과 심지
+    ground('oak');world('interior',.55,40);light(-26,-14,34,14,42000);light(24,18,20,18,9000,(.8,.88,1))
+    m,N,L,b=mat('iron',Base_Color=(.012,.012,.014),Roughness=.34,Metallic=.0,Coat_Weight=.35);q=N.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=9;q.inputs['Detail'].default_value=8;u=N.new('ShaderNodeBump');u.inputs['Strength'].default_value=.12;L.new(q.outputs[0],u.inputs['Height']);L.new(u.outputs[0],b.inputs['Normal'])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=5,segments=128,ring_count=64,location=(0,0,5));bpy.ops.object.shade_smooth();bpy.context.object.data.materials.append(m)
+    d=Vector((.42,-.12,.9)).normalized();c=Vector((0,0,5))
+    bpy.ops.mesh.primitive_cylinder_add(radius=1.25,depth=1.5,vertices=96,location=c+d*5.2,rotation=d.to_track_quat('Z','Y').to_euler());o=bpy.context.object;k=o.modifiers.new('b','BEVEL');k.width=.14;k.segments=4;o.data.materials.append(m)
+    rope=mat('rope',Base_Color=(.52,.40,.24),Roughness=.95)[0];P=[c+d*5.7,c+d*7.0,c+d*7.7+Vector((.9,-.2,.1)),c+d*7.6+Vector((2.4,-.5,-.1)),c+d*7.9+Vector((3.6,-.6,.9))]
+    def at(t):
+        t*=len(P)-1;i=min(int(t),len(P)-2);f=t-i;a,b0,e,g=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
+        return .5*((2*b0)+(e-a)*f+(2*a-5*b0+4*e-g)*f*f+(3*b0-a-3*e+g)*f**3)
+    for h in range(3): # 세 가닥으로 꼰 심지
+        cu=bpy.data.curves.new('r','CURVE');cu.dimensions='3D';cu.bevel_depth=.17;cu.bevel_resolution=5;sp=cu.splines.new('POLY');n=260;sp.points.add(n-1)
+        for j in range(n):
+            t=j/(n-1);p=at(t);w=(at(min(t+.004,1))-at(max(t-.004,0))).normalized();x=w.orthogonal().normalized();y=w.cross(x);g=t*46+h*2.094;p=p+(x*math.cos(g)+y*math.sin(g))*.15;sp.points[j].co=(*p,1)
+        o=bpy.data.objects.new('r',cu);bpy.context.collection.objects.link(o);o.data.materials.append(rope)
+    cam((-7,-36,16),(1.6,0,6.3),56,3.8,(0,-3,6))
+if name=='clock':
+    # 나무 상자에 시계 두 개가 나란히 있는 대국 시계
+    ground('felt');world('interior',.4,60);light(-30,-26,40,18,52000);light(26,20,30,24,16000,(.8,.88,1));random.seed(3)
+    m,N,L,b=mat('box',Roughness=.32,Coat_Weight=.35);q=N.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=1.1;q.inputs['Detail'].default_value=10;c=N.new('ShaderNodeTexCoord');p=N.new('ShaderNodeMapping');p.inputs['Scale'].default_value=(.12,1.6,1.6);L.new(c.outputs['Object'],p.inputs[0]);L.new(p.outputs[0],q.inputs['Vector'])
+    r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.35;r.color_ramp.elements[0].color=(.05,.018,.008,1);r.color_ramp.elements[1].position=.68;r.color_ramp.elements[1].color=(.20,.085,.035,1);L.new(q.outputs[0],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
+    def box(w,d,h,x,y,z,mt,bev=.25):
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z+h/2));o=bpy.context.object;o.scale=(w,d,h);bpy.ops.object.transform_apply(location=False,scale=True);k=o.modifiers.new('b','BEVEL');k.width=bev;k.segments=4;o.data.materials.append(mt);return o
+    box(19,5,9.4,0,0,0,m,.35);brass=mat('br',Base_Color=(.62,.42,.16),Metallic=1.,Roughness=.24)[0]
+    for sx,t in((-4.7,'dial1'),(4.7,'dial2')):
+        o=slab(7,7,.12,3.49,tex(t,.4,.6,.0),white,0,0,0);o.location=(sx,-2.52,4.7);o.rotation_euler=(math.pi/2,0,0)
+        bpy.ops.mesh.primitive_torus_add(major_radius=3.6,minor_radius=.24,major_segments=128,minor_segments=24,location=(sx,-2.6,4.7),rotation=(math.pi/2,0,0));bpy.context.object.data.materials.append(brass);bpy.ops.object.shade_smooth()
+    for sx,h in((-4.7,.7),(4.7,1.5)):
+        bpy.ops.mesh.primitive_cylinder_add(radius=.75,depth=h,vertices=64,location=(sx,0,9.4+h/2));o=bpy.context.object;k=o.modifiers.new('b','BEVEL');k.width=.12;k.segments=3;o.data.materials.append(brass)
+    cam((-7,-34,13),(.2,0,5.0),62,3.4,(0,-2.6,5))
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
 S.render.threads_mode='FIXED';S.render.threads=TH;S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.render.image_settings.file_format='PNG';S.render.filepath=f'{B}/r/{name}.png';bpy.ops.render.render(write_still=True)

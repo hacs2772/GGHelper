@@ -240,6 +240,15 @@ console.log('14) 윷놀이 · 블랙잭 · 사다리 · 낱말');
 
   const W = require('../calc/words.js'), all = new Set(Object.values(W.all).flat()); for (const k in W.all) { const a = W.all[k]; ok(a.length >= 30 && new Set(a).size === a.length && a.every(x => x && x === x.trim() && x.length < 14), `낱말 ${k}: ${a.filter((x, i) => a.indexOf(x) !== i || !x).join(' ')} (${a.length}개)`); }
   ok(W.pairs.length > 100 && W.pairs.every(p => p.length === 2 && p[0] !== p[1] && p.every(x => all.has(x))) && new Set(W.pairs.map(p => p[0])).size === W.pairs.length, '바보 라이어 짝: ' + W.pairs.flat().filter(x => !all.has(x)).join(' ')); ok(W.cho('버스 정류장') === 'ㅂㅅ ㅈㄹㅈ', '첫소리');
+
+  const N9 = require('../calc/baseball.js'); ok(N9.all(3, false).length === 504 && N9.all(3, true).length === 720 && N9.all(4, false).length === 3024 && N9.all(4, true).length === 5040, '숫자야구 숫자 개수');
+  for (const [g, t, w] of [['123', '381', '0,2'], ['247', '381', '0,0'], ['315', '381', '1,1'], ['361', '381', '2,0'], ['381', '381', '3,0'], ['1230', '0123', '0,4']]) ok(N9.score(g, t).join() === w, `숫자야구 ${g} 대 ${t}: ${N9.score(g, t)}`);
+  // 추천대로 부르면 모든 숫자를 일곱 번 안에, 화면에 적은 평균 번수로 맞혀요
+  for (const [n, z, avg] of [[3, false, 4.7], [3, true, 5.0]]) { let tot = 0, most = 0; const go = (log, L, d) => { const g = N9.next(n, z, log), G = {}; for (const x of L) (G[N9.score(g, x).join()] ??= []).push(x); for (const k in G) { const [a, b] = k.split(',').map(Number); if (a === n) { tot += d; most = Math.max(most, d); } else go([...log, [g, a, b]], G[k], d + 1); } }; go([], N9.all(n, z), 1); ok(most <= 7 && Math.abs(tot / N9.all(n, z).length - avg) < .05, `숫자야구 ${n}자리 평균 ${(tot / N9.all(n, z).length).toFixed(2)}번, 가장 많이 ${most}번`); }
+  ok(N9.next(3, false, [['789', 2, 0], ['789', 0, 0]]) === null, '앞뒤가 안 맞으면 없음');
+
+  const BG = require('../calc/bingo.js'), on = (n, ...a) => Array.from({ length: n * n }, (_, i) => +a.includes(i)); ok(BG.lines(5).length === 12 && BG.lines(3).length === 8, '빙고 줄 수'); ok(BG.done(5, on(5, 0, 6, 12, 18, 24)).length === 1 && BG.done(3, on(3, 0, 1, 2, 3, 4, 5, 6, 7, 8)).length === 8 && BG.done(4, on(4, 0, 1, 2)).length === 0, '빙고 줄 세기');
+  ok(BG.best(5, on(5, 0, 1, 2, 3))[0].join() === '4,1,0' && BG.best(5, on(5))[0][0] === 12 && BG.best(3, on(3, 0, 1, 6, 4))[0][1] === 2, '빙고 다음 칸');
 }
 
 console.log('15) 파일 목록');

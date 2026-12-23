@@ -16,8 +16,12 @@
 | 라이어 게임 | 낱말 나누기(열두 가지 주제), 라이어도 모르는 바보 라이어, 타이머 |
 | 스피드 퀴즈 | 몸으로 · 말로 설명하기, 첫소리 맞히기 |
 | 질문 카드 | 둘 중 하나, 서로 알기, 벌칙 |
+| 폭탄 돌리기 | 주제 말하기 · 끝말잇기 · 그냥 돌리기. 언제 터질지 몰라요 |
+| 빙고 | 빙고판 만들기, 다음에 부르면 좋은 칸, 번호 부르기 |
+| 숫자야구 | 친구 숫자를 맞힐 때 무엇을 부를지, 폰이 낸 숫자 맞히기 |
 | 점수판 | 점수, 먼저 할 사람, 팀, 타이머, 주사위 |
 | 사다리타기 | 당첨 뽑기, 순서 정하기, 직접 적기 |
+| 차례 시계 | 두 명에서 여섯 명까지, 누가 오래 생각하는지 |
 | 메이플스토리 | 캐릭터 이름을 넣으면 90일 기록 영수증, 약한 장비, 시간당 메소 재기 |
 | 리그 오브 레전드 | 이름을 넣으면 2년 동안 쓴 시간, 주 챔피언 · 포지션, 성향 영수증 |
 | 주식 | 산 것을 적으면 수익률, 조건에 맞는 회사와 예전에 맞은 비율, 걸어 둔 값에 닿으면 알람 (사고파는 기능은 없어요) |
@@ -34,7 +38,7 @@
 |---|---|
 | `index.html`, `app.css`, `app.js` | 뼈대: 첫 화면, 뒤로 가기, 저장, 창, 이름, 말하기 |
 | `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다, `me.js`는 메이플과 롤, `style.js`는 홀덤과 세븐포커가 같이 쓰는 뼈대) |
-| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `yut.js`, `blackjack.js`, `ladder.js`, 낱말 모음 `words.js`, `lol.js`, `maple.js`, `stock.js`, 지어낸 예시 `sample.js` |
+| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `yut.js`, `blackjack.js`, `ladder.js`, `baseball.js`, `bingo.js`, 낱말 모음 `words.js`, `lol.js`, `maple.js`, `stock.js`, 지어낸 예시 `sample.js` |
 | `server/` | 메이플 · 롤 기록과 주식 값을 읽고 알람을 보내는 작은 서버. 검사 `node server/test.mjs` |
 | `photos/` | 사진. 만드는 법과 출처 [`scripts/photos/`](scripts/photos) |
 | `fonts/` | 줄인 글꼴 네 가지 (Pretendard, 나눔손글씨 펜, 나눔명조, 나눔고딕코딩. 모두 OFL). `sh scripts/build-font.sh` |

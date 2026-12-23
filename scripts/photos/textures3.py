@@ -38,3 +38,25 @@ def word(t,out,font=PEN,size=430,c=(30,32,44),seed=9,W=1500,H=1000):
     im=paper(W,H,seed);d=ImageDraw.Draw(im);d.multiline_text((W/2,H*.5),t,font=ImageFont.truetype(font,size),fill=c,anchor='mm',align='center',spacing=30);im.filter(ImageFilter.GaussianBlur(.8)).save(f'tex/{out}.png')
 word('펭귄','w1',size=560);word('소방관','w2',seed=10,size=500);word('줄다리기','w3',seed=11,size=440)
 word('산?','q1',seed=12,size=620,c=(24,92,60));word('바다?','q2',seed=13,size=560,c=(24,70,140))
+# 숫자야구 · 빙고 종이, 차례 시계 글자판
+W,H=1440,1800;im=paper(W,H,15);d=ImageDraw.Draw(im);f=ImageFont.truetype(PEN,260);red=(190,34,30)
+for y in range(150,H,150):d.line((0,y,W,y),fill=(178,200,214),width=3)
+for i,(a,b,c) in enumerate((('123','0S 2B',ink),('247','0S 0B',ink),('315','1S 1B',ink),('361','2S 0B',ink),('381','3S !',red))):
+    y=260+i*300;d.text((150,y),'  '.join(a),font=f,fill=c,anchor='lm');d.text((820,y),b,font=f,fill=(24,70,140) if c==ink else red,anchor='lm')
+im.filter(ImageFilter.GaussianBlur(.8)).save('tex/nums.png')
+W=H=1600;im=paper(W,H,16);d=ImageDraw.Draw(im);random.seed(9);N=list(range(1,26));random.shuffle(N);A,S=130,268;f=ImageFont.truetype(PEN,190)
+for i in range(6):pen(d,[(A,A+i*S),(A+5*S,A+i*S+random.uniform(-6,6))],ink,8);pen(d,[(A+i*S,A),(A+i*S+random.uniform(-6,6),A+5*S)],ink,8)
+on={0,3,6,7,10,11,12,13,14,18,20,24,1}
+for i,n in enumerate(N):
+    x,y=A+S*(i%5+.5),A+S*(i//5+.5);d.text((x,y),str(n),font=f,fill=ink,anchor='mm')
+    if i in on:pen(d,[(x+100*np.cos(t),y+92*np.sin(t)) for t in np.linspace(.3,6.7,30)],red,11)
+pen(d,[(60,A+S*2.5),(1540,A+S*2.5)],red,15);im.filter(ImageFilter.GaussianBlur(.8)).save('tex/bingo.png')
+def dial(out,mn,seed):
+    W=1200;im=Image.new('RGB',(W,W),(244,241,230));d=ImageDraw.Draw(im);c=W/2;f=ImageFont.truetype(PR,120)
+    for i in range(60):
+        a=np.pi*i/30;r=c-40;q=r-(70 if i%5==0 else 34);d.line((c+np.sin(a)*r,c-np.cos(a)*r,c+np.sin(a)*q,c-np.cos(a)*q),fill=(24,24,26),width=14 if i%5==0 else 5)
+    for i in range(1,13):a=np.pi*i/6;d.text((c+np.sin(a)*(c-190),c-np.cos(a)*(c-190)),str(i),font=f,fill=(24,24,26),anchor='mm')
+    def hand(a,l,w,k=(16,16,18)):
+        s,o=np.sin(a),np.cos(a);d.polygon([(c-o*w,c-s*w),(c+s*l,c-o*l),(c+o*w,c+s*w),(c-s*90,c+o*90)],fill=k)
+    hand(np.pi*mn/30,470,20);hand(np.pi/6*(11+mn/60),300,28);hand(np.pi*seed/30,500,7,(190,30,28));d.ellipse((c-36,c-36,c+36,c+36),fill=(16,16,18));im.filter(ImageFilter.GaussianBlur(.7)).save(f'tex/{out}.png')
+dial('dial1',48,20);dial('dial2',55,41)
