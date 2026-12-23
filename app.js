@@ -8,6 +8,7 @@ const GG = (() => {
   /* ---------- 게임 끼우기 ----------
      id 주소와 저장 이름 · name 이름 · cat 종류(CATS 중 하나) · find 찾을 때 쓸 다른 이름 · photo 첫 화면 사진 · big 사진 대신 크게 쓸 이름(두 줄)과 hue 바탕색 · dark 어두운 화면인지
      css 이 게임만의 모양 · view() 화면 글 · act {버튼 이름(v, 버튼)} · step() 바뀌면 맨 위로 올릴 화면 이름
+     data ['hunt'] id 말고 더 쓰는 저장 이름 (망가지면 같이 지워요)
      enter() 들어올 때 · leave() 나갈 때 · back() 뒤로 가기를 직접 처리했으면 true · tick(지금, 보이는지) 0.2초마다 */
   // man [가장 적은 사람, 가장 많은 사람]: 첫 화면의 "몇 명?"으로 고를 때 써요
   const add = g => { games.push(g); by[g.id] = g; };
@@ -16,7 +17,7 @@ const GG = (() => {
 
   /* ---------- 저장: 이 폰 안에만 ---------- */
   const PRE = 'gghelper.v1', mem = {}, kk = k => k ? PRE + '.' + k : PRE;
-  const load = (k, d) => { try { const s = kk(k) in mem ? mem[kk(k)] : localStorage.getItem(kk(k)); return s == null ? d : JSON.parse(s); } catch (e) { return d; } };
+  const load = (k, d) => { try { const s = kk(k) in mem ? mem[kk(k)] : localStorage.getItem(kk(k)); const v = s == null ? d : JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
   const save = (k, v) => { const s = JSON.stringify(v); mem[kk(k)] = s; try { localStorage.setItem(kk(k), s); } catch (e) { } };
 
   /* ---------- 자주 쓰는 것 ---------- */
@@ -122,16 +123,21 @@ const GG = (() => {
     look.textContent = cur && cur.css || '';
     root.classList.toggle('dark', !cur || !!cur.dark); root.dataset.g = id;
     document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper';
-    if (cur && cur.enter) cur.enter();
+    hurt = false; if (cur && cur.enter) try { cur.enter(); } catch (e) { ouch(e); }
     draw(1); // 첫 화면도 맨 위부터: 방금 한 게임이 맨 앞에 있어요
   }
+  // 저장해 둔 것이 망가져서 게임이 안 열릴 때: 빈 화면 대신, 그 게임만 새로 시작하는 버튼 (지운 것은 ~ 를 붙여 남겨 둬요)
+  let hurt = false; const ouch = e => { hurt = true; setTimeout(() => { throw e; }); };
+  const sick = () => `<div class="in">${head(cur.name)}<div class="card stage"><h1>이 게임이 안 열려요</h1><p class="m">저장해 둔 것이 망가졌어요. 지우고 새로 시작하면 다시 열려요. 다른 게임은 그대로예요</p></div><div class="dock"><button class="go" data-a="mend">새로 시작</button></div></div>`;
+  function mend() { for (const k of [cur.id, ...cur.data || []]) { const v = load(k, null); if (v != null) save(k + '~', v); delete mem[kk(k)]; H(() => localStorage.removeItem(kk(k))); } location.reload(); }
   function draw(top) {
     // 다시 그려도 누르던 버튼에 그대로 있게 (자판 · 화면 읽기로 쓰는 사람)
     const f = document.activeElement, d = f && app.contains(f) && f.dataset.a ? f.dataset : null, y = scrollY;
     const sx = [...app.querySelectorAll('.tabs')].map(e => e.scrollLeft);
-    app.innerHTML = cur ? cur.view() : homeView();
+    let html = ''; if (!hurt) try { html = cur ? cur.view() : homeView(); } catch (e) { ouch(e); } // 첫 화면이 아니면 다시 살릴 수 있어요
+    app.innerHTML = hurt && cur ? sick() : html;
     app.querySelectorAll('.tabs').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
-    if (cur && cur.drawn) cur.drawn(); if (!cur) setInstall();
+    if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) setInstall();
     scrollTo(0, top ? 0 : y);
     if (d) { const e = [...app.querySelectorAll(`[data-a="${d.a}"]`)].find(e => e.dataset.v === d.v && e.dataset.k === d.k && e.dataset.i === d.i); if (e) e.focus({ preventScroll: true }); }
   }
@@ -182,7 +188,7 @@ const GG = (() => {
 
   /* ---------- 누르기 ---------- */
   const ACT = {
-    home, open: go, close, install, invite,
+    home, open: go, close, install, invite, mend,
     cat(v) { cat = v; q = ''; draw(); }, all() { cat = '전체'; q = ''; men = 0; draw(); }, howmany: menSheet, men(v) { men = +v; q = ''; close(); draw(1); },
     // PC 게임과 도구는 빼고, 요즘 안 한 것부터 골라요
     lucky() { const L = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
@@ -195,7 +201,7 @@ const GG = (() => {
   document.addEventListener('click', e => {
     if (e.target === ov) return close();
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-    const a = b.dataset.a, f = cur && cur.act && cur.act[a];
+    const a = b.dataset.a, f = cur && a !== 'mend' && cur.act && cur.act[a];
     if (f) { const s = cur.step ? cur.step() : 0, g = cur, n = toastN; if (f(b.dataset.v, b) !== false && cur === g) { if (g.keep) g.keep(); const moved = g.step && g.step() !== s; if (moved && n === toastN) $('#toast').hidden = true; draw(moved); } return; }
     if (ACT[a]) ACT[a](b.dataset.v, b);
   });
@@ -209,7 +215,7 @@ const GG = (() => {
     if (e.key === 'Enter' && e.target.dataset.name && !e.isComposing) { const n = sh.querySelector(`[data-name="${+e.target.dataset.name + 1}"]`); n ? n.focus() : close(); }
     if (e.key === 'Enter' && e.target.id === 'find') e.target.blur();
   });
-  setInterval(() => { const n = Date.now(); for (const g of games) if (g.tick) g.tick(n, g === cur); }, 200);
+  setInterval(() => { const n = Date.now(); for (const g of games) if (g.tick) try { g.tick(n, g === cur); } catch (e) { g.tick = null; setTimeout(() => { throw e; }); } }, 200);
 
   // − + 는 꾹 누르고 있으면 계속 바뀌어요
   let rep = 0; const stop = () => clearTimeout(rep);

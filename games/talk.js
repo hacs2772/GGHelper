@@ -20,7 +20,7 @@ GG.add({
   },
   css: `
 .tw{margin:0 -16px 14px;padding:22px 16px;background:#3a2116 url(photos/wood.jpg) center/cover;display:grid;gap:10px;justify-items:center}.tw button{width:100%;min-height:min(19vh,170px);border:0;border-radius:3px;background:#fbfaf5;color:#1f2844;padding:14px 12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 10px #0006}.tw button:first-child b{color:#155c3c}.tw button:last-child b{color:#1b458c}
-.tw b{font:clamp(38px,12vw,56px)/1.08 "GG Pen",cursive;word-break:keep-all}.tw b.l{font-size:clamp(30px,9.2vw,42px)}.tw span{font-size:15px;color:#555}.tw i{font-style:normal;font-size:15px;color:#fff}
-.tq{margin:0 -16px 14px;padding:22px 16px;background:#3a2116 url(photos/wood.jpg) center/cover}.tq p{color:#fff;margin:0 0 10px;font-size:15px}.tq b{display:flex;align-items:center;justify-content:center;min-height:min(42vh,320px);background:#fbfaf5;color:#1f2844;border-radius:3px;padding:20px 18px;text-align:center;font:clamp(38px,11.5vw,54px)/1.15 "GG Pen",cursive;word-break:keep-all;box-shadow:0 3px 10px #0006}.tq b.l{font-size:clamp(32px,9.4vw,44px)}`,
+.tw b{font:clamp(38px,12vw,56px)/1.08 "GG Pen",cursive;word-break:keep-all;text-wrap:balance}.tw b.l{font-size:clamp(30px,9.2vw,42px)}.tw span{font-size:15px;color:#555}.tw i{font-style:normal;font-size:15px;color:#fff}
+.tq{margin:0 -16px 14px;padding:22px 16px;background:#3a2116 url(photos/wood.jpg) center/cover}.tq p{color:#fff;margin:0 0 10px;font-size:15px}.tq b{display:flex;align-items:center;justify-content:center;min-height:min(42vh,320px);background:#fbfaf5;color:#1f2844;border-radius:3px;padding:20px 18px;text-align:center;font:clamp(38px,11.5vw,54px)/1.15 "GG Pen",cursive;word-break:keep-all;text-wrap:balance;box-shadow:0 3px 10px #0006}.tq b.l{font-size:clamp(32px,9.4vw,44px)}`,
 });
 }

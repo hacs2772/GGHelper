@@ -24,6 +24,7 @@ GG.add({
 <div class="card"><p class="say">${say}</p><p class="m">${sub}</p>${a && a.hit ? `<div style="margin-top:12px">${row('한 장 더', a.hit, a.stand, a.best === 'hit')}${row('멈추기', a.stand, a.hit, a.best !== 'hit')}</div><p class="m">이길 확률이에요. 비기면 반으로 쳐요</p>` : ''}</div>
 <div class="card">${GG.tabs('to', s.to, [['my', '내 카드'], ['up', '딜러 카드'], ['seen', `다른 카드${seen ? ' ' + seen : ''}`]])}<div class="bjk">${RK.map((r, i) => `<button data-a="put" data-v="${i}" ${D[i] > 0 && (s.to !== 'my' || t < 21 || s.my.length < 2) ? '' : 'disabled'}>${i === 9 ? '10<small>J Q K</small>' : r}${s.to === 'seen' && s.seen[i] ? `<em>${s.seen[i]}</em>` : ''}</button>`).join('')}</div><p class="m" style="margin-top:10px">${s.to === 'seen' ? '다른 사람 카드처럼 이미 나온 카드를 눌러요. 많이 넣을수록 더 정확해요' : '카드를 다시 누르면 지워져요'}</p></div>
 <div class="card">${GG.step('카드', s.n, 'n', '벌')}<button class="b" data-a="shuffle" ${seen ? '' : 'disabled'}>카드를 새로 섞었어요</button><p class="m" style="margin-top:10px">다음 판을 누르면 이번에 본 카드를 기억했다가 계산에 넣어요. 새로 섞으면 잊어버려요</p></div>
+<div class="card"><h3>이렇게 해요</h3><ul class="rules"><li>카드를 더한 점수가 21에 가까운 쪽이 이겨요. 21을 넘으면 바로 져요</li><li>J Q K는 10점, A는 1점이나 11점 중에 좋은 쪽으로 세요</li><li>두 장을 받고, 한 장 더 받을지 멈출지 정해요</li><li>처음 두 장이 A와 10점짜리면 블랙잭이에요</li></ul></div>
 <p class="foot">딜러는 17점부터 멈추고, 처음에 블랙잭이 아닌지 확인한다고 보고 세요. 카지노에서는 이런 도움을 받으면서 할 수 없어요. 집에서 재미로 할 때만 써요.</p></div>`;
   },
   act: {

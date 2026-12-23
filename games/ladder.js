@@ -28,11 +28,11 @@ ${any ? `<div class="card"><ul class="ll">${s.open.map((o, i) => o && !(fresh &&
   css: `
 .ls{padding:14px 0 12px;font-size:23px;font-weight:700;letter-spacing:-.035em;min-height:62px}
 .lad{position:relative;margin:0 -16px;background:#f8f6ef;border:solid var(--line);border-width:1px 0;padding:12px 2px}.lr{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px}
-.lr button{min-height:48px;border:1px solid #1f2844;border-radius:3px;background:#fff;padding:2px;font:clamp(17px,5.6vw,24px)/1.05 "GG Pen",cursive;color:#1f2844;word-break:break-all;overflow:hidden}.lr .ok{background:none;border-color:#b9b6a8;color:#6d6b62}.lr button.on{background:#1f2844;color:#fff}
+.lr button{min-height:48px;border:1px solid #1f2844;border-radius:3px;background:#fff;padding:2px;font:clamp(17px,5.6vw,24px)/1.05 "GG Pen",cursive;color:#1f2844;word-break:break-all;text-wrap:balance;overflow:hidden}.lr .ok{background:none;border-color:#b9b6a8;color:#6d6b62}.lr button.on{background:#1f2844;color:#fff}
 .lad svg{display:block;width:100%;height:min(44vh,320px)}.lad path{fill:none;stroke-linecap:round;stroke-linejoin:round}.ln{stroke:#4a4d5e;stroke-width:3}.pt{stroke:var(--red);stroke-width:6}
 .an{stroke-dasharray:1;animation:ldr 1.8s linear}@keyframes ldr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .lcv{position:absolute;left:24px;right:24px;top:42%;background:#1f2844;color:#fff;text-align:center;padding:14px 8px;font-size:16px}
-.lb div{font:clamp(17px,5.6vw,24px)/1.05 "GG Pen",cursive;color:#1f2844;text-align:center;padding:9px 1px;word-break:break-all;border-bottom:3px solid transparent}.lb .w,.ll .w{color:var(--red)}.lb .on{border-color:var(--red)}
+.lb div{font:clamp(17px,5.6vw,24px)/1.05 "GG Pen",cursive;color:#1f2844;text-align:center;padding:9px 1px;word-break:break-all;text-wrap:balance;border-bottom:3px solid transparent}.lb .w,.ll .w{color:var(--red)}.lb .on{border-color:var(--red)}
 .ll{list-style:none;margin:0;padding:0}.ll li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.ll li:last-child{border:0}.ll b{font-size:17px}`,
 });
 }

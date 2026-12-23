@@ -65,7 +65,7 @@ a{color:inherit}
 .stage{padding:26px 0 20px}.stage h1{font-size:28px;margin-bottom:6px}.stage .m{font-size:15px;margin-bottom:20px}.stage .whos{margin-bottom:18px}
 .phl{height:min(200px,30vh);margin:0 -16px;background:#222 center/cover}
 .whos{display:grid;grid-template-columns:repeat(3,1fr)}
-.who{min-height:56px;border:1px solid var(--line);margin:0 -1px -1px 0;background:none;font-size:16px;font-weight:600;padding:4px;overflow:hidden;text-overflow:ellipsis}
+.who{text-wrap:balance;min-height:56px;border:1px solid var(--line);margin:0 -1px -1px 0;background:none;font-size:16px;font-weight:600;padding:4px;overflow:hidden;text-overflow:ellipsis}
 .whos.w1 .who:last-child{grid-column:1/-1}
 .who.on{background:var(--btn);color:var(--btni);position:relative}.who.off{color:var(--mute);text-decoration:line-through;opacity:.55}
 .rules{margin:18px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}

@@ -31,8 +31,8 @@ GG.add({
 <div class="dock">${hit && !raf && L.length > 1 ? `<div class="two"><button class="b" data-a="drop">이건 빼기</button><button class="go" data-a="go">또 돌리기</button></div>` : `<button class="go" data-a="go" ${raf || L.length < 2 ? 'disabled' : ''}>돌리기</button>`}</div></div>`;
   },
   act: {
-    tab(v) { halt(); s.tab = v; fresh(); }, bump(v) { halt(); s.n = GG.lim(s.n + +v, 2, 12); fresh(); }, edit() { halt(); sheet(); return false; }, reset() { delete s.L[s.tab]; fresh(); GG.close(); }, refill() { s.out = []; },
-    drop() { const o = { ...s }; s.out = [...s.out, s.res]; s.res = -1; GG.toast('뺐어요', 0, () => { s = o; }); },
+    tab(v) { halt(); s.tab = v; fresh(); }, bump(v) { halt(); s.n = GG.lim(s.n + +v, 2, 12); fresh(); }, edit() { halt(); sheet(); return false; }, reset() { delete s.L[s.tab]; fresh(); GG.close(); }, refill() { halt(); fresh(); },
+    drop() { const o = { ...s }; s.out = [...s.out, s.res]; s.res = -1; GG.toast('뺐어요', 0, () => { s = o; halt(); }); },
     go() {
       const L = list(), n = L.length; if (raf || n < 2) return false; GG.wakeSound(); const k = GG.R(n), a = 360 / n, from = ang % 360, end = 360 - (k + .15 + Math.random() * .7) * a, to = end + 360 * (end < from ? 7 : 6), T = 4600, t0 = performance.now();
       const done = () => { raf = 0; s.rot = ang = to % 360; s.res = L[k][1]; GG.buzz([60, 50, 60]); GG.blip(1320, .25, .25); GG.save('wheel', s); if (GG.now() && GG.now().id === 'wheel') GG.draw(); };

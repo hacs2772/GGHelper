@@ -135,6 +135,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       return `${GG.tabs('by', by, M.map((x, i) => [i, x.l]))}<div class="card stage"><h1>${R.length ? esc(m.win(R[0].p)) : '아직 비교할 게 없어요'}</h1><p class="m">${m.h}</p>${R.map(x => `<button class="br" data-a="who" data-v="${x.i}"><span class="${x.i === who ? 'me' : ''}">${esc(o.short(x.p))}</span><i style="--w:${Math.max(1, x.v / mx * 100)}%"></i><b>${m.t(x.v, x.p)}</b></button>`).join('')}</div><p class="foot">이름을 누르면 그 사람 영수증으로 가요</p>`;
     }
     GG.add({
+      data: o.data,
       id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', man: [1, 1], find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
       enter() { paint(); on = on || GG.load('on', null); ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was && open() && who == null) GG.draw(); }, () => { const had = on && on[o.id]; if (navigator.onLine !== false && !had) { on = { [o.id]: false }; if (open() && who == null) GG.draw(); } }); if (o.enter) o.enter(); },
       leave() { if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; cut = false; wrong = ''; if (o.leave) o.leave(); }, back,

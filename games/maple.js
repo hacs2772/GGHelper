@@ -47,6 +47,7 @@ function hunt() {
 const clear = () => { end = null; last = null; bad = ''; };
 
 ME.game({
+  data: ['hunt'],
   id: 'maple', name: '메이플스토리', big: '메이플<br>스토리', hue: '#b4441c', find: '메이플 maple 메소 넥슨 시간당', ask: '캐릭터 이름을 넣어요', label: '캐릭터 이름', hint: '캐릭터 이름',
   need: '서버에 넥슨 열쇠를 넣으면 켜져요. 그동안 예시를 보거나, 시간당 메소는 지금 바로 잴 수 있어요.', wait: '처음에는 30초쯤 걸려요. 다음부터는 바로 나와요.',
   clean: s => s.replace(/\s/g, ''), short: p => p.nm, sub: p => `${p.cls} ${p.lv}`, steps: ai => ['캐릭터 찾기', '장비 · 성향 · 랭킹', '90일 경험치', ...(ai ? ['AI가 읽는 중'] : [])],

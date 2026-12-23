@@ -8,6 +8,11 @@ let look = -1; // 이름을 누르면 그 사람 점수표
 const snap = () => { hist.push(JSON.stringify(s)); if (hist.length > 60) hist.shift(); };
 // 추천을 주사위 다섯 개의 남김 · 다시로 바꿔요
 const marks = keep => { const c = [...keep]; return s.d.map(x => { const i = c.indexOf(String(x)); if (i < 0) return false; c.splice(i, 1); return true; }); };
+// 칸마다 무엇을 모으는지
+const CELLS = [['1~6 모으기', '그 숫자만 모아서 더해요. 여섯 칸을 더해 63점을 채우면 35점을 더 받아요', '44421'], ['초이스', '아무거나 돼요. 다섯 개를 다 더해요', '65542'], ['포카드', '같은 숫자 네 개. 다섯 개를 다 더해요', '55552'], ['풀하우스', '같은 숫자 세 개와 두 개. 다섯 개를 다 더해요', '33366'], ['작은 스트레이트', '숫자 네 개가 이어져요. 15점', '12346'], ['큰 스트레이트', '숫자 다섯 개가 이어져요. 30점', '23456'], ['요트', '다섯 개가 모두 같아요. 50점', '66666']];
+const guide = () => GG.sheet(GG.shead('요트다이스 규칙') + `<ul class="rules" style="margin:0 0 6px"><li>차례마다 주사위를 세 번까지 굴려요. 남길 것은 두고 나머지만 다시 굴려요</li><li>다 굴리면 빈칸 하나를 골라 점수를 적어요. 맞는 칸이 없으면 0점을 적어요</li><li>열두 칸을 다 채웠을 때 점수가 높은 사람이 이겨요</li></ul>` + CELLS.map(([n, d, x]) => `<div class="yg"><h3>${n}</h3><p class="m">${d}</p><div>${[...x].map(c => GG.die(+c)).join('')}</div></div>`).join('') + '<p class="foot">집마다 점수가 조금씩 달라요. 이 앱은 위 점수로 계산해요</p>', { tall: 1 });
+// 처음 계산할 때 버벅이지 않게, 화면을 보는 동안 조금씩 미리 해 둬요
+const warm = (c = 7) => setTimeout(() => { if (GG.now() && GG.now().id === 'yacht') { if (c === 7) Y.plan(s.all[s.me]); Y.chance(c, '', 1); if (c < 11) warm(c + 1); } }, 120);
 GG.add({
   id: 'yacht', name: '요트다이스', man: [1, 6], cat: '주사위', find: '야추 야찌 yacht 요트 주사위', keep: () => GG.save('yacht', s),
   people: () => s.n, step: () => s.me + ':' + Object.keys(s.all[s.me]).length,
@@ -25,11 +30,12 @@ ${end ? '' : `<div class="dice${k && !stay && kept.length ? ' pick' : ''}">${[0,
 ${full ? (k ? `<div class="stack">${stay ? '' : '<button class="go" data-a="roll">다시 굴렸어요</button>'}${mine ? '<button class="b" data-a="rec">추천대로 할래요</button>' : ''}</div>${s.left ? '<p class="m" style="margin-top:10px">주사위를 누르면 남길 것을 직접 바꿀 수 있어요</p>' : ''}` : '') : `<div class="dk">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="put" data-v="${n}" aria-label="${n}">${GG.die(n)}</button>`).join('')}</div>`}`}</div>
 ${odds.length ? `<div class="card"><h3>이렇게 남기면 나올 확률</h3>${odds.map(([c, p]) => `<div class="bar"><span>${Y.NAMES[c]}</span><i style="--w:${p}%"></i><b>${p < .1 ? '<0.1' : p.toFixed(p < 10 ? 1 : 0)}%</b></div>`).join('')}</div>` : ''}
 ${begun() ? '' : `<div class="card">${GG.step('사람', s.n, 'n', '명')}${many ? GG.nameBtn : ''}<p class="m" style="margin-top:8px">여럿이 하면 차례대로 점수표를 따로 적어 줘요</p></div>`}
-<div class="card"><h3>${many ? GG.esc(GG.nm(see)) + ' ' : ''}점수표 <span class="m">${full && !end && mineS ? '누르면 그 칸에 적어요' : ''}</span></h3><div class="cells">${Y.NAMES.map((n, c) => { const u = c in sheet; return `<button data-a="cell" data-v="${c}" class="${u ? 'used' : c === rec && mineS ? 'rec' : ''}" ${u || !full || !mineS ? 'disabled' : ''}>${c < 6 ? nm(c) : n.replace('스트레이트', '스트')}<b>${u ? sheet[c] : full && mineS ? Y.pts(c, d) : ''}</b></button>`; }).join('')}</div><p class="m" style="margin-top:10px">1~6 합계 ${up} / 63. 63점을 채우면 35점을 더 받아요</p></div>
+<div class="card"><h3>${many ? GG.esc(GG.nm(see)) + ' ' : ''}점수표 <span class="m">${full && !end && mineS ? '누르면 그 칸에 적어요' : ''}</span></h3><div class="cells">${Y.NAMES.map((n, c) => { const u = c in sheet; return `<button data-a="cell" data-v="${c}" class="${u ? 'used' : c === rec && mineS ? 'rec' : ''}" ${u || !full || !mineS ? 'disabled' : ''}>${c < 6 ? nm(c) : n.replace('스트레이트', '스트')}<b>${u ? sheet[c] : full && mineS ? Y.pts(c, d) : ''}</b></button>`; }).join('')}</div><p class="m" style="margin-top:10px">1~6 합계 ${up} / 63. 63점을 채우면 35점을 더 받아요</p><button class="b" style="margin-top:12px" data-a="guide">규칙과 칸 설명 보기</button></div>
 <button class="${end ? 'go' : 'b'}" data-a="fresh" ${begun() ? '' : 'hidden'}>새 판</button></div>`;
   },
+  enter() { warm(); },
   act: {
-    put(v) { if (s.d.length < 5) { snap(); s.d = [...s.d, +v]; s.k = null; GG.buzz(); } },
+    guide, put(v) { if (s.d.length < 5) { snap(); s.d = [...s.d, +v]; s.k = null; GG.buzz(); } },
     die(v) { v = +v; if (s.d.length < 5) { snap(); s.d = s.d.filter((_, i) => i !== v); return; } if (!s.left) return; const k = s.k || marks(Y.keep(s.d, s.left, s.all[s.me])); s.k = k.map((x, i) => i === v ? !x : x); },
     rec() { s.k = null; },
     roll() { snap(); const k = s.k || marks(Y.keep(s.d, s.left, s.all[s.me])); s.d = s.d.filter((_, i) => k[i]); s.left--; s.k = null; },
@@ -43,6 +49,7 @@ ${begun() ? '' : `<div class="card">${GG.step('사람', s.n, 'n', '명')}${many 
     undo() { if (hist.length) s = JSON.parse(hist.pop()); }, fresh() { const old = s; snap(); s = blank(old.n); if (old.d.length || old.all.some(u => Object.keys(u).length)) GG.toast('새 판이에요', 0, () => { s = old; hist.pop(); }); },
   },
   css: `
+.yg{padding:12px 0;border-bottom:1px solid var(--line)}.yg h3{font-size:17px}.yg div{display:flex;gap:6px;margin-top:8px}.yg img{width:38px;height:38px}
 .turns{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;border-bottom:1px solid var(--line)}.turns button{flex:1 0 74px;padding:9px 8px 7px;text-align:center;border:0;border-right:1px solid var(--line);background:none;color:var(--mute);min-width:0}.turns button:last-child{border:0}.turns span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.turns b{font-size:20px;font-variant-numeric:tabular-nums}.turns .on{background:var(--ink);color:#fff}
 .dice{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px -16px 14px;padding:22px 14px 14px;background:#3a2116 url(photos/wood.jpg) center/cover}
 .dice button,.dk button{background:none;border:0;padding:0}

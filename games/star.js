@@ -23,6 +23,9 @@ const parse = t => {
 let ed = -1; // 고치는 중인 내 빌드 (-1 이면 새로)
 const form = () => { const x = mine[ed]; GG.sheet(GG.shead(x ? '내 빌드 고치기' : '내 빌드 적기', `${race} 빌드로 저장돼요`) + `<label class="m" for="mn">빌드 이름</label><input class="ip" id="mn" maxlength="14" value="${GG.esc(x ? x.n : '')}" placeholder="내 투팩" autocomplete="off"><label class="m" for="mt">한 줄에 하나씩, 시간과 할 일</label><textarea class="ip ta" id="mt" rows="7" placeholder="0:55 서플라이 디팟\n1:35 배럭\n2:25 인구 16 팩토리" spellcheck="false">${GG.esc(x ? x.s.map(y => `${GG.mmss(y[0])} ${y[1] ? `인구 ${y[1]} ` : ''}${y[2]}`).join('\n') : '')}</textarea><p class="er" id="me" role="alert"></p><button class="go" data-a="savemine">저장하기</button>${x ? '<button class="b" data-a="delmine" style="margin-top:8px">이 빌드 지우기</button>' : ''}`, { top: true }); };
 let race = GG.load('star', '테란'), b = null, t = 0, run = false, last = 0, said = -1;
+// 게임하는 동안 폰이 앱을 꺼 버려도, 한 시간 안에 다시 열면 그 시간에서 이어 가요
+const keep = () => GG.save('starrun', { b, t, run, last, w: Date.now() }), was = GG.load('starrun', {});
+if (all()[was.b] && was.t >= 0 && Date.now() - was.w < 36e5) { b = was.b; t = was.t; run = !!was.run; last = was.last; race = cur().r; }
 const at = () => { const s = cur().s; let i = -1; s.forEach((x, j) => { if (x[0] <= t) i = j; }); return i; };
 function paint() {
   if (!GG.$('#nw')) return; const B = cur(), s = B.s, i = at(), c = s[i], n = s[i + 1], same = c ? s.filter(x => x[0] === c[0]) : [];
@@ -33,8 +36,8 @@ function paint() {
   if (run && i > said) { said = i; GG.speak(same.map(x => x[2]).join(', ')); }
 }
 GG.add({
-  id: 'star', name: '스타 빌드', big: '스타<br>빌드', hue: '#3a3f4a', man: [1, 1], cat: 'PC', dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
-  leave() { run = false; }, back() { if (b == null) return false; b = null; run = false; GG.draw(1); return true; }, drawn() { if (b != null) paint(); },
+  id: 'star', name: '스타 빌드', big: '스타<br>빌드', hue: '#3a3f4a', man: [1, 1], cat: 'PC', data: ['mybuild', 'starrun'], dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
+  keep, leave() { run = false; keep(); }, back() { if (b == null) return false; b = null; run = false; keep(); GG.draw(1); return true; }, drawn() { if (b != null) paint(); },
   view() {
     if (b == null) return `<div class="in">${GG.head('스타 빌드')}${GG.tabs('race', race, [['테란', '테란'], ['프로토스', '프로토스'], ['저그', '저그']])}${all().map((x, i) => x.r === race ? `<button class="bd" data-a="build" data-v="${i}"><b>${GG.esc(x.n)}</b><span>${x.my ? `내가 적은 빌드, ${x.s.length}단계` : x.d}</span><em>${x.my ? '내 빌드' : x.v + ' 상대'}</em></button>` : '').join('')}<button class="b" data-a="write" style="margin-top:16px">내 빌드 적기</button><p class="foot">스타크래프트 1, 가장 빠름 기준이에요. 순서와 인구수는 <a href="https://liquipedia.net/starcraft/" target="_blank" rel="noopener">Liquipedia</a>(CC BY-SA)를 따랐고, 9드론과 9오버풀은 <a href="https://www.clien.net/service/board/lecture/13822361" target="_blank" rel="noopener">클리앙 강좌</a>, 9투는 <a href="https://sc1hub.com/boards/zvspboard/readPost?postNum=10" target="_blank" rel="noopener">sc1hub 글</a>을 따랐어요. 시간은 생산 시간과 자원으로 계산한 어림값이라 10~15초쯤 다를 수 있어요. 블리자드와 관계없는 앱이에요.</p></div>`;
     const B = cur();
