@@ -62,7 +62,10 @@
       const u = last > 1e5 ? 500 : last > 2e4 ? 50 : 10, z = last / v; for (let i = 0; i < N; i++) p[i] = Math.round(p[i] * z / u) * u; return { c: 'EX' + String(k).padStart(4, '0'), nm, s: 0, e: N - 1, p, w, m: new Float64Array(N).fill(9000) };
     });
     const co = CO.map(x => ({ c: x.c, nm: x.nm, p: x.p[N - 1], r: x.p[N - 1] / x.p[N - 2] - 1, h: [...x.p.slice(-60)], ev: [] })), mine = (k, b, n, u, d) => ({ ...co[k], b, n, u, d, at: co[k].p });
-    return { co, rec: { state: 'ok', ...await STOCK.scan({ days: N, co: CO }) }, L: [mine(0, 64800, 25, 15, 5), mine(6, 61500, 40, 0, 10), mine(3, 25100, 60, 20, 0), { ...mine(9, 0, 0, 5, 5), at: 183500 }] };
+    const rec = { state: 'ok', ...await STOCK.scan({ days: N, co: CO }) }, see = STOCK.today({ days: N, co: CO });
+    const one = c => { const x = co.find(y => y.c === c), v = see.get(c); return { state: 'ok', ...x, see: v, past: { ...rec.flow[v.f], base: rec.base } }; };
+    const news = nm => [[`${nm}, 석 달 실적 발표 앞두고 거래 늘어`, 3], [`${nm} 새 공장 내년에 문 연다`, 27], [`같은 업종 회사들 나란히 움직여, ${nm}도`, 75]].map(([t, h]) => ({ t, s: '예시 신문', at: Date.now() - h * HOUR }));
+    return { co, one, news, rec, L: [mine(0, 64800, 25, 15, 5), mine(6, 61500, 40, 0, 10), mine(3, 25100, 60, 20, 0), { ...mine(9, 0, 0, 5, 5), at: 183500 }] };
   }
   return { lol, maple, stock };
 });

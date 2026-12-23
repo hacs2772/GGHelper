@@ -38,6 +38,8 @@ services:
       NEXON_PER_SEC: ${NEXON_PER_SEC:-5}
       RIOT_KEY: ${RIOT_KEY:-}
       STOCK_KEY: ${STOCK_KEY:-}
+      NEWS_ID: ${NEWS_ID:-}
+      NEWS_SECRET: ${NEWS_SECRET:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_DAILY: ${AI_DAILY:-50}

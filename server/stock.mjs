@@ -1,6 +1,7 @@
 /* 주식 시세: 공공데이터포털의 금융위원회 주식시세정보(하루 한 번, 다음 거래일 오후 1시 뒤). 두 해 남짓을 하루치씩 모아 두고 조건을 세요
    GET /api/stock/find?q=삼성      회사 찾기
    GET /api/stock/my?c=005930,..  지금 값 · 석 달 그래프 · 쪼개기
+   GET /api/stock/one?c=005930    한 회사: 지금 값 · 석 달 그래프 · 전망 (흐름, 좋은 점, 조심할 점, 비슷한 흐름의 예전 비율)
    GET /api/stock/rec             추천과 예전 성적 */
 import fs from 'node:fs/promises';
 import { gzip, gunzip } from 'node:zlib';
@@ -43,7 +44,7 @@ export function stock({ key, base = 'https://apis.data.go.kr', dir, onDay = asyn
       await rest();
     }
     const C = [...M.values()].map(x => { const p = new Float64Array(N); let k = 1; for (let i = x.e; i >= x.s; i--) { p[i] = x.raw[i] * k; k *= x.f[i]; } return { c: x.c, nm: x.nm, s: x.s, e: x.e, p, w: x.w, m: x.m, f: x.f, raw: x.raw }; });
-    const live = C.filter(x => x.e === N - 1), next = new Map(live.map(x => [x.c, { c: x.c, nm: x.nm, p: x.raw[N - 1], r: x.e > x.s ? x.p[N - 1] / x.p[N - 2] - 1 : 0, m: x.m[N - 1], f: x.f[N - 1], h: Array.from(x.p.slice(Math.max(x.s, N - 60)), v => +v.toPrecision(6)), ev: Array.from(x.f, (v, i) => [D[i], +v.toFixed(6)]).filter(v => v[1] > 1.3 || v[1] < .77) }]));
+    const live = C.filter(x => x.e === N - 1), see = STOCK.today({ days: N, co: C }), next = new Map(live.map(x => [x.c, { c: x.c, nm: x.nm, p: x.raw[N - 1], r: x.e > x.s ? x.p[N - 1] / x.p[N - 2] - 1 : 0, m: x.m[N - 1], f: x.f[N - 1], see: see.get(x.c), h: Array.from(x.p.slice(Math.max(x.s, N - 60)), v => +v.toPrecision(6)), ev: Array.from(x.f, (v, i) => [D[i], +v.toFixed(6)]).filter(v => v[1] > 1.3 || v[1] < .77) }]));
     co = next; list = live.map(x => ({ c: x.c, nm: x.nm, k: x.nm.toLowerCase().replace(/\s/g, ''), m: x.m[N - 1] })).sort((a, b) => b.m - a.m); day = D[N - 1];
     // 추천은 보통주만 (끝자리 0), 다른 회사를 사려고 만든 빈 회사(스팩)는 빼요
     if (N >= 220) { const r = await STOCK.scan({ days: N, co: C.filter(x => x.c.endsWith('0') && !/스팩/.test(x.nm)) }, rest); rec = { ...r, from: D[STOCK.NEED], to: D[N - 1 - STOCK.HOLD], day }; }
@@ -76,7 +77,8 @@ export function stock({ key, base = 'https://apis.data.go.kr', dir, onDay = asyn
   const api = {
     find(q) { const k = q.toLowerCase().replace(/\s/g, ''); if (!k) return { list: [] }; const a = [], b = []; for (const x of list) { if (x.k.startsWith(k) || x.c.startsWith(k)) a.push(x); else if (x.k.includes(k)) b.push(x); if (a.length >= 8) break; } return { day, list: [...a, ...b].slice(0, 8).map(x => pub(co.get(x.c))) }; },
     my(q) { return { day, why: S.why || undefined, list: [...new Set(q.split(','))].slice(0, 40).map(c => co.get(c)).filter(Boolean).map(x => ({ ...pub(x), h: x.h, ev: x.ev })) }; },
+    one(q) { const x = co.get(q); if (!x) return { state: 'err', why: list.length ? 'none' : S.why || 'wait' }; const f = rec && x.see && x.see.big && rec.flow[x.see.f]; return { state: 'ok', day, ...pub(x), h: x.h, see: x.see, past: f ? { ...f, base: rec.base } : undefined }; },
     rec() { return rec ? { state: 'ok', why: S.why || undefined, ...rec } : S.why && S.why !== 'wait' && !on ? { state: 'err', why: S.why } : { state: 'read', got: S.got, of: S.of }; },
   };
-  return { start, look, api, get day() { return day; }, get co() { return co; }, stop: () => { stop = true; } };
+  return { start, look, api, get day() { return day; }, get co() { return co; }, name: c => (co.get(c.slice(0, 5) + '0') || co.get(c) || {}).nm || '', stop: () => { stop = true; } };
 }

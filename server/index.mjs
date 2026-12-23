@@ -1,6 +1,6 @@
 /* GGHelper 기록 서버: 열쇠를 여기에만 두고, 게임 회사에서 기록을 읽어 숫자로 바꿔 줘요.
-   GET /api/on              무엇이 켜져 있는지 { maple, lol, stock, push, ai }
-   /api/stock/...           주식 (stock.mjs) · 알람 (bell.mjs)   POST /api/poker  내 포커 숫자를 AI가 읽어요
+   GET /api/on              무엇이 켜져 있는지 { maple, lol, stock, push, news, ai }
+   /api/stock/...           주식 (stock.mjs) · 알람 (bell.mjs) · 기사 (news.mjs)   POST /api/poker  내 포커 숫자를 AI가 읽어요
    GET /api/maple?q=이름    GET /api/lol?q=이름%23태그
      { state: read 읽는 중 · ok · err, why, step, got, of, at, data }  data 는 읽는 중에도 먼저 나온 만큼 있어요 */
 import http from 'node:http';
@@ -20,7 +20,7 @@ const wr = async (f, v) => { const t = `${DIR}/${f}.${Math.random().toString(36)
 const SRC = {};
 if (E.NEXON_KEY) SRC.maple = nexon({ key: E.NEXON_KEY, base: E.NEXON_URL || undefined, perSec: +E.NEXON_PER_SEC || 5 });
 if (E.RIOT_KEY) SRC.lol = riot({ key: E.RIOT_KEY, base: E.RIOT_URL || undefined, ddragon: E.DDRAGON_URL || undefined, names: await rd('champ'), keepNames: v => wr('champ', v).catch(() => { }) });
-let ST = null, BL = null; if (E.STOCK_KEY) { const [{ stock }, { bell }] = await Promise.all([import('./stock.mjs'), import('./bell.mjs')]); BL = bell({ rd, wr }); await BL.start(); ST = stock({ key: E.STOCK_KEY, base: E.STOCK_URL || undefined, dir: DIR, perSec: +E.STOCK_PER_SEC || 5, onDay: (co, d) => BL.day(co, d) }); ST.start().catch(e => console.log('주식을 못 켰어요', e.message)); }
+let ST = null, BL = null, NW = null; if (E.STOCK_KEY) { const [{ stock }, { bell }] = await Promise.all([import('./stock.mjs'), import('./bell.mjs')]); BL = bell({ rd, wr }); await BL.start(); ST = stock({ key: E.STOCK_KEY, base: E.STOCK_URL || undefined, dir: DIR, perSec: +E.STOCK_PER_SEC || 5, onDay: (co, d) => BL.day(co, d) }); if (E.NEWS_ID && E.NEWS_SECRET) { const { news } = await import('./news.mjs'); NW = news({ id: E.NEWS_ID, secret: E.NEWS_SECRET, base: E.NEWS_URL || undefined }); } ST.start().catch(e => console.log('주식을 못 켰어요', e.message)); }
 let talk = null; if (E.ANTHROPIC_API_KEY) try { talk = (await import('./ai.mjs')).ai({ key: E.ANTHROPIC_API_KEY, model: E.AI_MODEL || '' }); } catch (e) { console.log('AI를 못 켰어요', e.message); }
 const NAME = { maple: '메이플스토리', lol: '리그 오브 레전드', poker: '친구끼리 치는 포커' }, CAP = E.AI_DAILY === undefined || E.AI_DAILY === '' ? 50 : +E.AI_DAILY || 0;
 
@@ -70,8 +70,9 @@ function view(S) {
 const news = new Map(); // 한 곳에서 하루에 새 이름 40개까지
 const many = (ip, max = 40) => { const d = Math.floor(Date.now() / DAY), x = news.get(ip); if (!x || x.d !== d) { if (news.size > 5000) news.clear(); news.set(ip, { d, n: 1 }); return false; } return ++x.n > max; };
 async function api(url, ip) {
-  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', ai: !!talk };
-  const sk = /^\/api\/stock\/(find|my|rec)$/.exec(url.pathname); if (sk) return ST ? ST.api[sk[1]]((url.searchParams.get(sk[1] === 'my' ? 'c' : 'q') || '').normalize('NFC').slice(0, 300)) : { state: 'err', why: 'off' };
+  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', news: !!NW, ai: !!talk };
+  if (url.pathname === '/api/stock/news') { const nm = NW && ST.name((url.searchParams.get('c') || '').slice(0, 12)); return !NW ? { state: 'err', why: 'off' } : !nm ? { state: 'err', why: 'none' } : many('n' + ip, 400) ? { state: 'err', why: 'busy' } : NW(nm); }
+  const sk = /^\/api\/stock\/(find|my|one|rec)$/.exec(url.pathname); if (sk) return ST ? ST.api[sk[1]]((url.searchParams.get(/my|one/.test(sk[1]) ? 'c' : 'q') || '').normalize('NFC').slice(0, 300)) : { state: 'err', why: 'off' };
   const game = url.pathname.slice(5); if (game !== 'maple' && game !== 'lol') return null;
   if (!SRC[game]) return { state: 'err', why: 'off' };
   let q = (url.searchParams.get('q') || '').normalize('NFC').trim();

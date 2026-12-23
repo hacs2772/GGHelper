@@ -18,15 +18,44 @@
   ];
   // 너무 작거나 거의 안 사고파는 회사는 빼요: 하루 평균 10억 원, 회사 크기 1,000억 원부터
   const big = (c, i, q) => i - c.s >= NEED && c.m[i] >= 1000 && c.w[i] > 0 && q.won(i, 20) >= 1000;
+  /* 흐름 다섯 가지: 지금 값 · 한 달(20일) 평균 · 석 달(60일) 평균의 순서로 나눠요. 어느 날이든 하나에만 들어가요 */
+  const FLOW = {
+    up: ['오르는 흐름', '한 달 평균이 석 달 평균보다 높고, 지금 값은 그보다도 높아요'],
+    rest: ['오르다 쉬는 흐름', '석 달로 보면 올랐는데, 지금은 한 달 평균보다 내려왔어요'],
+    back: ['내리다 돌아서는 흐름', '석 달로 보면 내렸는데, 지금은 한 달 평균보다 올라왔어요'],
+    down: ['내리는 흐름', '한 달 평균이 석 달 평균보다 낮고, 지금 값은 그보다도 낮아요'],
+    flat: ['제자리 흐름', '지금 값과 한 달 평균, 석 달 평균이 거의 같아요'],
+  };
+  const flow = (p, i, q) => { const a = q.avg(i, 20), b = q.avg(i, 60), x = p[i] / a - 1, y = a / b - 1; return Math.abs(x) < .02 && Math.abs(y) < .02 ? 'flat' : y >= 0 ? x >= 0 ? 'up' : 'rest' : x >= 0 ? 'back' : 'down'; };
+  // 한 달 뒤가 얼마였는지 1%씩 칸에 세요. 열 번 중 여덟 번이 들어간 자리(lo ~ hi)를 알려고
+  const BIN = 161, tally = () => ({ n: 0, up: 0, sum: 0, b: new Uint32Array(BIN) }), put = (t, g) => { t.n++; t.up += g > 0; t.sum += g; t.b[Math.max(0, Math.min(BIN - 1, Math.round(g * 100) + 60))]++; };
+  const cut = (t, k) => { let c = 0; for (let j = 0; j < BIN; j++) if ((c += t.b[j]) >= t.n * k) return j - 60; return 0; }, sum = t => ({ n: t.n, up: t.n ? t.up / t.n : 0, avg: t.n ? t.sum / t.n : 0, lo: cut(t, .1), hi: cut(t, .9) });
+  /* 회사마다 지금 어떤 흐름이고, 좋은 점과 조심할 점이 무엇인지. 값 · 사고판 돈 · 회사 크기만 봐요
+     { f 흐름, good, bad, big 예전 비율을 보여 줘도 되는 크기인지 } */
+  function today(T) {
+    const i = T.days - 1, A = T.co.filter(c => c.e === i && i - c.s >= 61).map(c => { const q = prep(c); return { c, q, g: (c.p[i] / c.p[i - 60] - 1) * 100, big: big(c, i, q) }; }), G = A.filter(x => x.big).map(x => x.g).sort((a, b) => a - b), mid = G.length ? G[G.length >> 1] : 0, M = new Map();
+    for (const { c, q, g, big } of A) {
+      const p = c.p, good = [], bad = [], s = q.shake(i, 20), mon = (p[i] / p[i - 20] - 1) * 100, wk = (p[i] / p[i - 5] - 1) * 100, k = Math.min(120, i - c.s + 1), d = (1 - p[i] / high(p, i, k)) * 100, w = q.won(i, 5) / (q.won(i, 60) || 1), half = k === 120 ? '여섯 달' : '석 달', vs = `석 달 동안 ${pct(g)}, 보통 회사는 ${pct(mid)}`;
+      if (!(c.w[i] > 0)) bad.push('마지막 날에 거래가 없었어요. 거래가 멈춘 주식일 수 있어요'); else if (q.won(i, 20) < 1000) bad.push('사고파는 사람이 적어서, 팔고 싶을 때 잘 안 팔릴 수 있어요');
+      if (mon > 30) bad.push(`한 달 만에 ${mon.toFixed(0)}% 올랐어요. 빨리 오른 만큼 빨리 내릴 수도 있어요`);
+      if (w > 1.8 && Math.abs(wk) > 1) (wk > 0 ? good : bad).push(`이번 주에 평소보다 ${w.toFixed(1)}배 많이 사고팔면서 값이 ${wk > 0 ? '올랐어요' : '내렸어요'}`);
+      if (g - mid > 8) good.push(vs + '였어요'); else if (g - mid < -8) bad.push(vs + '였어요');
+      if (d < 3) good.push(`${half} 중 제일 비쌌던 값에 가까워요`); else if (d > 25) bad.push(`${half} 중 제일 비쌌을 때보다 ${d.toFixed(0)}% 내려왔어요`);
+      if (s < 1.5 && c.w[i] > 0) good.push(`하루에 평균 ${s.toFixed(1)}%만 움직여서 덜 흔들려요`); else if (s > 3.5) bad.push(`하루에 평균 ${s.toFixed(1)}%씩 움직여서 많이 흔들려요`);
+      if (c.m[i] >= 1e5) good.push('우리나라에서 손꼽히게 큰 회사예요'); else if (c.m[i] < 1000) bad.push('작은 회사라 값이 갑자기 크게 바뀔 수 있어요');
+      M.set(c.c, { f: flow(p, i, q), good: good.slice(0, 3), bad: bad.slice(0, 3), big });
+    }
+    return M;
+  }
   /* 날마다 조건에 맞는 것 중 많이 사고파는 다섯 개를 골랐다고 치고, 한 달 뒤를 세요. 같은 회사는 한 달 안에 다시 세지 않아요.
      아무거나 = 그 무렵 고를 수 있던 회사 전부. rest 는 서버가 다른 일도 할 수 있게 가끔 쉬는 자리 */
   async function scan(T, rest = () => { }) {
-    const N = T.days, Q = T.co.map(prep), R = RULE.map(r => ({ r, n: 0, up: 0, sum: 0, last: new Map(), now: [] })); let bn = 0, bu = 0, bs = 0;
+    const N = T.days, Q = T.co.map(prep), R = RULE.map(r => ({ r, n: 0, up: 0, sum: 0, last: new Map(), now: [] })), B = tally(), F = Object.fromEntries(Object.keys(FLOW).map(k => [k, tally()]));
     for (let i = NEED; i < N; i++) {
       const hit = RULE.map(() => []), end = i === N - 1, past = i + HOLD < N;
       if (past || end) for (let k = 0; k < T.co.length; k++) {
         const c = T.co[k], q = Q[k]; if (i > c.e || !big(c, i, q)) continue;
-        if (past) { const g = c.p[Math.min(i + HOLD, c.e)] / c.p[i] - 1; bn++; bu += g > 0; bs += g; }
+        if (past) { const g = c.p[Math.min(i + HOLD, c.e)] / c.p[i] - 1; put(B, g); put(F[flow(c.p, i, q)], g); }
         for (let j = 0; j < RULE.length; j++) { const why = RULE[j].f(c.p, i, q); if (why) hit[j].push([k, q.won(i, 20), why]); }
       }
       for (let j = 0; j < RULE.length; j++) {
@@ -36,7 +65,7 @@
       }
       if (i % 8 === 0) await rest();
     }
-    return { days: Math.max(0, N - HOLD - NEED), base: { n: bn, up: bn ? bu / bn : 0, avg: bn ? bs / bn : 0 }, rules: R.map(x => ({ id: x.r.id, l: x.r.l, h: x.r.h, n: x.n, hit: x.up, up: x.n ? x.up / x.n : 0, avg: x.n ? x.sum / x.n : 0, now: x.now })) };
+    return { days: Math.max(0, N - HOLD - NEED), base: sum(B), flow: Object.fromEntries(Object.entries(F).map(([k, t]) => [k, sum(t)])), rules: R.map(x => ({ id: x.r.id, l: x.r.l, h: x.r.h, n: x.n, hit: x.up, up: x.n ? x.up / x.n : 0, avg: x.n ? x.sum / x.n : 0, now: x.now })) };
   }
   // 예전 성적을 한마디로. 아무거나보다 못 맞았으면 그렇게 말해요. 적게 세었거나 차이가 작으면 비슷하다고
   function verdict(r, base) {
@@ -44,8 +73,10 @@
     const d = (r.up - base.up) * 100, se = Math.sqrt(base.up * (1 - base.up) / r.n) * 100;
     return Math.abs(d) < Math.max(3, 1.5 * se) ? '아무거나 산 것과 비슷했어요' : d > 0 ? '아무거나 산 것보다 잘 맞았어요' : '아무거나 산 것보다 못 맞았어요';
   }
+  // 흐름은 날마다 겹쳐 세니까, 한 달에 한 번만 센 것으로 쳐서 더 조심스럽게 말해요
+  const outlook = (r, base) => verdict({ ...r, n: r.n / HOLD }, base).replace('산 것보다 잘 맞았어요', '산 것보다 오른 때가 많았어요').replace('산 것보다 못 맞았어요', '산 것보다 오른 때가 적었어요');
   const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
   // 알람 값에 닿았는지: hi 이상 · lo 이하 (0은 안 건 것)
   const ring = (x, p) => x.hi > 0 && p >= x.hi ? 'u' : x.lo > 0 && p <= x.lo ? 'd' : '';
-  return { scan, verdict, pct, ring, f0, RULE, NEED, HOLD, TOP };
+  return { scan, today, verdict, outlook, FLOW, pct, ring, f0, RULE, NEED, HOLD, TOP };
 });

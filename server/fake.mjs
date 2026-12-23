@@ -49,10 +49,15 @@ export const fake = http.createServer(async (q, s) => {
     const Q = u.searchParams; if (Q.get('serviceKey') !== 'S+K/=' || S.keyBad) return out(403, { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR', returnAuthMsg: '등록되지 않은 서비스키', returnReasonCode: '30' } } });
     const L = stockDay(Q.get('basDt')), n = +Q.get('numOfRows'), pg = +Q.get('pageNo'); return out(200, { response: { header: { resultCode: '00', resultMsg: 'NORMAL SERVICE.' }, body: { numOfRows: n, pageNo: pg, totalCount: L.length, items: { item: L.slice((pg - 1) * n, pg * n) } } } });
   }
+  if (p === '/search/v1/news') {
+    if (q.headers['x-ncp-apigw-api-key-id'] !== 'NI' || q.headers['x-ncp-apigw-api-key'] !== 'NSK' || S.newsBad) return out(401, { error: { errorCode: '200', message: 'Authentication Failed', details: '' } });
+    const nm = u.searchParams.get('query').replace(' 주가', ''), ago = h => new Date(Date.now() - h * 36e5).toUTCString().replace('GMT', '+0000'), it = (title, h, link, d = '') => ({ title, originallink: 'https://www.shinmun.example/a' + h, link, description: d, pubDate: ago(h) });
+    return out(200, { lastBuildDate: ago(0), total: 6, start: 1, display: 60, items: [it(`<b>${nm}</b>, 1분기 이익 &quot;깜짝&quot; 늘어 &amp; 또`, 1, 'https://n.news.naver.com/mnews/article/001/1'), it(`[속보] <b>${nm}</b>, 1분기 이익 "깜짝" 늘어난 듯`, 2, 'https://n.news.naver.com/2'), it('오늘의 날씨', 3, 'https://n.news.naver.com/3'), it('오늘 많이 산 주식', 4, 'https://n.news.naver.com/4', `<b>${nm}</b> 등이 올랐다`), it(`${nm} 나쁜 주소`, 5, 'javascript:alert(1)').title && { ...it(`${nm} 나쁜 주소`, 5, 'javascript:alert(1)'), originallink: 'x' }, it(`${nm} 아주 오래된 기사`, 24 * 50, 'https://n.news.naver.com/6'), it(`${nm} <img src=x onerror=alert(1)> 공장`, 30, 'https://n.news.naver.com/7')] });
+  }
   if (p === '/v1/models') return out(200, { data: [{ id: 'claude-opus-a', type: 'model', created_at: '2025-01-01T00:00:00Z', display_name: 'a' }, { id: 'claude-opus-b', type: 'model', created_at: '2026-01-01T00:00:00Z', display_name: 'b' }, { id: 'claude-other-c', type: 'model', created_at: '2026-06-01T00:00:00Z', display_name: 'c' }], has_more: false, first_id: null, last_id: null });
   if (p === '/v1/messages') { const b = JSON.parse(body), ids = b.output_config.format.schema.required, o = Object.fromEntries(ids.map(i => [i, i === 'night' ? '밤이 되면 87% 켜져요' : '가짜 AI가 쓴 ' + i])); o.title = '지고는 못 자는 미드'; return out(200, { id: 'm', type: 'message', role: 'assistant', model: b.model, content: [{ type: 'text', text: JSON.stringify(o) }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 } }); }
   out(404, {});
 }).listen(0, '127.0.0.1'); await wait(100);
 export const F = 'http://127.0.0.1:' + fake.address().port;
 export const keys = { NEXON_KEY: 'NK', NEXON_URL: F, NEXON_PER_SEC: 40, RIOT_KEY: 'RK', RIOT_URL: F, DDRAGON_URL: F, ANTHROPIC_API_KEY: 'AK', ANTHROPIC_BASE_URL: F };
-export const stockKeys = { STOCK_KEY: 'S+K/=', STOCK_URL: F, STOCK_PER_SEC: 2000 };
+export const stockKeys = { STOCK_KEY: 'S+K/=', STOCK_URL: F, STOCK_PER_SEC: 2000, NEWS_ID: 'NI', NEWS_SECRET: 'NSK', NEWS_URL: F };
