@@ -10,7 +10,8 @@
 {
 let s = Object.assign({ n: 4 }, GG.load('myid', {}));
 GG.add({
-  id: 'myid', name: '게임 이름', cat: '모임', find: '찾을 때 쓸 다른 이름',
+  id: 'myid', name: '게임 이름', man: [2, 12], cat: '모임', // man 몇 명이 하는지 (첫 화면 "몇 명?")
+  find: '찾을 때 쓸 다른 이름',
   keep: () => GG.save('myid', s),                    // 버튼을 누를 때마다 폰에 저장
   view: () => `<div class="in">${GG.head('게임 이름')}<div class="card">${GG.step('사람', s.n, 'n', '명')}</div></div>`,
   act: { bump(v) { s.n = GG.lim(s.n + +v, 2, 12); } }, // data-a="bump" 버튼을 누르면
@@ -27,3 +28,4 @@ GG.add({
 지우거나 처음으로 가는 버튼은 `GG.toast('비웠어요', 0, () => { s = old; })`로 되돌리기를 같이 줘요. 둘 중 하나 고르기는 `GG.seg('1등은', 'low', s.low, [[0, '높은 점수'], [1, '낮은 점수']])`, 긴 화면의 시작 버튼은 `<div class="dock">`으로 감싸면 늘 아래에 보여요.
 폰을 돌려 보는 게임은 `GG.pass(...)`, 사람 고르기는 `GG.whos(...)`를 써요 (`games/liar.js`가 가장 짧은 예).
 낱말이 필요하면 `calc/words.js`(주제마다 낱말, 비슷한 짝, 첫소리)를 같이 써요. 글을 적는 칸은 `class="ip"`, 규칙 목록은 `class="rules"`.
+화면 안의 버튼으로 뒤로 갈 때는 `history.back()` 말고 `GG.back()`. 빠르게 두 번 눌러도 앱 밖으로 안 나가요. 소리가 중요한 게임은 첫 화면에 `${GG.loud()}` (아이폰 무음 안내).

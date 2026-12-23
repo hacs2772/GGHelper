@@ -101,7 +101,7 @@ const A = {
 for (const k in A) { const f = A[k]; A[k] = (v, b) => { f(v, b); return false; }; }
 document.addEventListener('pointerdown', e => { if (S && on() && hiding() && e.target.closest('.slot.hole')) document.body.classList.add('peek'); });
 GG.add({
-  id: 'seven', name: '세븐포커', cat: '카드', dark: true, find: '7포커 세븐 포커 카드 승률 확률 스타일 홍진호 임요환', act: A,
+  id: 'seven', name: '세븐포커', man: [2, 6], cat: '카드', dark: true, find: '7포커 세븐 포커 카드 승률 확률 스타일 홍진호 임요환', act: A,
   enter() { S = good(GG.load(KEY, null)) || sample(); hist = []; big = !(going() && !S.sample && Date.now() - (S.at || 0) < 72e5); },
   leave() { job++; document.body.classList.remove('hid', 'peek', 'far'); }, back() { if (!big || !going()) return false; big = false; GG.draw(1); return true; }, onclose() { P = null; STYLE.close(); },
   view: () => big ? LAUNCH() : HTML(), drawn() { job++; document.body.classList.remove('hid'); if (!big) render(); },

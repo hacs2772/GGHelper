@@ -9,13 +9,13 @@ const snap = () => { hist.push(JSON.stringify(s)); if (hist.length > 60) hist.sh
 // 추천을 주사위 다섯 개의 남김 · 다시로 바꿔요
 const marks = keep => { const c = [...keep]; return s.d.map(x => { const i = c.indexOf(String(x)); if (i < 0) return false; c.splice(i, 1); return true; }); };
 GG.add({
-  id: 'yacht', name: '요트다이스', cat: '주사위', find: '야추 야찌 yacht 요트 주사위', keep: () => GG.save('yacht', s),
+  id: 'yacht', name: '요트다이스', man: [1, 6], cat: '주사위', find: '야추 야찌 yacht 요트 주사위', keep: () => GG.save('yacht', s),
   people: () => s.n, step: () => s.me + ':' + Object.keys(s.all[s.me]).length,
   view() {
     const used = s.all[s.me], many = s.n > 1, d = s.d, full = d.length === 5, end = s.all.every(full12), sc = s.all.map(u => Y.total(u)), top = Math.max(...sc);
     const best = full && s.left && !end ? marks(Y.keep(d, s.left, used)) : null, k = best ? s.k || best : null, mine = !!(k && s.k && s.k.join() !== best.join());
     const kept = k ? d.filter((_, i) => k[i]) : [], stay = !!k && kept.length === 5, write = full && !end && (!s.left || stay), rec = write ? Y.cell(d, used) : -1;
-    const see = many && look >= 0 ? look : end ? sc.indexOf(top) : s.me, mineS = see === s.me, sheet = s.all[see], up = Y.upper(sheet), tot = sc[s.me], nm = i => i < 6 ? `${i + 1} 모으기` : Y.NAMES[i];
+    const see = many && look >= 0 && look < s.n ? look : end ? sc.indexOf(top) : s.me, mineS = see === s.me, sheet = s.all[see], up = Y.upper(sheet), tot = sc[s.me], nm = i => i < 6 ? `${i + 1} 모으기` : Y.NAMES[i];
     const say = end ? (many ? `${GG.J(s.all.map((_, i) => i).filter(i => sc[i] === top).map(i => GG.esc(GG.nm(i))).join(', '), '이', '가')} 이겼어요!` : `끝! ${tot}점이에요`) : !full ? (d.length ? `주사위 ${5 - d.length}개 더 눌러요` : '굴려서 나온 주사위를 눌러요') : write ? `"${nm(rec)}" 칸에 적어요` : !kept.length ? '다섯 개 모두 다시 굴려요' : `${[...kept].sort().join(' ')} 남기고 ${5 - kept.length}개 다시 굴려요`;
     const sub = !full && d.length ? '잘못 눌렀으면 그 주사위를 다시 눌러요' : end ? (many ? `${top}점이에요. 한 판 더 해 볼까요?` : up >= 63 ? '1~6 보너스 35점까지 받았어요' : '한 판 더 해 볼까요?') : mine ? '내가 고른 대로예요' : write && s.left ? '더 굴리지 않는 게 좋아요' : ['마지막으로 굴린 주사위', '두 번째로 굴린 주사위', '첫 번째로 굴린 주사위'][s.left];
     const odds = k && !stay ? [7, 8, 9, 10, 11].filter(c => !(c in used)).map(c => [c, Y.chance(c, Y.key(kept), s.left) * 100]).filter(x => x[1] > 1e-9).sort((a, b) => b[1] - a[1]) : [];

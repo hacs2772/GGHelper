@@ -15,7 +15,7 @@ let memo = ['', null]; // 화면을 다시 그릴 때마다 또 세지 않게
 const hint = () => { const k = s.n + '|' + s.zero + '|' + s.log.join(';'); if (memo[0] !== k) memo = [k, { L: B.left(s.n, !!s.zero, s.log), g: B.next(s.n, !!s.zero, s.log) }]; return memo[1]; };
 const add = r => { s.log = [...s.log, r]; s.g = ''; s.S = s.B = s.own = 0; };
 GG.add({
-  id: 'baseball', name: '숫자야구', cat: '모임', find: '숫자 야구 스트라이크 볼 아웃 맞히기 추리', keep: () => GG.save('baseball', s), step: () => s.st + s.log.length,
+  id: 'baseball', name: '숫자야구', man: [1, 2], cat: '모임', find: '숫자 야구 스트라이크 볼 아웃 맞히기 추리', keep: () => GG.save('baseball', s), step: () => s.st + s.log.length,
   view() {
     const h = GG.head('숫자야구', s.st === 'set' ? '' : '<button class="nv" data-a="set">처음으로</button>');
     if (s.st === 'set') return `<div class="in">${h}<div class="phl" ${GG.pic('baseball.jpg')}></div>${GG.tabs('mode', s.mode, [[0, '친구 숫자 맞히기'], [1, '폰이 낸 숫자 맞히기']])}<div class="card"><p>${s.mode ? '폰이 숫자를 숨겨 둬요. 불러 보면 맞은 만큼 알려 줘요' : '친구가 정한 숫자를 맞힐 때, 무엇을 부르면 좋은지 알려 줘요'}</p><ul class="rules" style="margin-top:10px"><li>숫자도 자리도 맞으면 스트라이크, 숫자만 맞으면 볼</li><li>하나도 안 맞으면 아웃. 같은 숫자는 두 번 안 써요</li></ul></div><div class="card">${GG.seg('몇 자리', 'dig', s.n, [[3, '세 자리'], [4, '네 자리']])}${GG.seg('숫자', 'zero', s.zero, [[0, '1~9'], [1, '0~9']])}</div><div class="dock"><button class="go" data-a="start">시작하기</button></div></div>`;

@@ -29,11 +29,11 @@ const why = m => [m.got ? `상대 말 ${m.got > 1 ? m.got + '개를 ' : ''}잡�
 const btn = (m, i, L, c = '') => `<button data-a="mv" data-v="${i}" class="${c}"><i>${i + 1}</i><span>${s.R.length > 1 ? Y.THROW[m.k] + ': ' : ''}${label(m)}${why(m) ? `<small>${why(m)}</small>` : ''}</span></button>`;
 function add(k, st) {
   snap(); s.sticks = st || null; s.th--; if (k) s.R = [...s.R, k]; if (k > 3) s.th++;
-  s.msg = !k ? '낙이에요. 이번 것은 없어요' : Y.THROW[k] + (k > 3 ? '! 한 번 더 던져요' : '!'); GG.buzz(k > 3 ? 60 : 15); if (!s.th && !s.R.length) turn();
+  s.msg = !k ? '낙이에요. 이번 것은 없어요' : Y.THROW[k] + (k > 3 ? '! 한 번 더 던져요' : '!'); GG.buzz(k > 3 ? 60 : 15); if (!s.th && !s.R.length) { turn(); s.msg = `낙! 이제 ${team(s.me)} 차례예요`; }
 }
-function turn() { s.me = (s.me + 1) % s.tm; s.R = []; s.th = 1; s.sticks = null; }
+function turn() { s.me = (s.me + 1) % s.tm; s.R = []; s.th = 1; s.sticks = null; s.msg = ''; }
 GG.add({
-  id: 'yut', name: '윷놀이', cat: '모임', find: '윷 도 개 걸 모 빽도 명절 설날 추석 말판', keep: () => GG.save('yut', s), step: () => s.st + s.me + s.P.some(T => T.every(t => t.p === OUT)),
+  id: 'yut', name: '윷놀이', man: [2, 12], cat: '모임', find: '윷 도 개 걸 모 빽도 명절 설날 추석 말판', keep: () => GG.save('yut', s), step: () => s.st + s.me + s.P.some(T => T.every(t => t.p === OUT)),
   view() {
     if (s.st === 'set') return `<div class="in">${GG.head('윷놀이')}<div class="phl" ${GG.pic('yut.jpg')}></div><div class="card">${GG.step('팀', s.tm, 'tm', '팀')}${GG.step('말', s.pc, 'pc', '개씩')}${GG.seg('빽도', 'flip', s.back, [[0, '없이'], [1, '넣기']], 'back')}${GG.seg('좋은 수 알려 주기', 'flip', s.hint, [[0, '끄기'], [1, '켜기']], 'hint')}</div><div class="card"><h3>이렇게 해요</h3><ul class="rules"><li>도 한 칸, 개 두 칸, 걸 세 칸, 윷 네 칸, 모 다섯 칸${s.back ? ', 빽도는 한 칸 뒤로' : ''}</li><li>윷이나 모가 나오면 한 번 더 던져요</li><li>상대 말이 있는 자리에 가면 잡고, 한 번 더 던져요</li><li>내 말이 있는 자리에 가면 업고 같이 다녀요</li><li>큰 동그라미에 딱 멈추면 지름길로 가요</li><li>오른쪽 아래에서 출발해서 한 바퀴 돌아오면 나가요. 말을 먼저 다 내보낸 팀이 이겨요</li></ul></div><div class="dock"><button class="go" data-a="start">시작하기</button></div></div>`;
     const win = s.P.findIndex(T => T.every(t => t.p === OUT)), L = win < 0 && !s.th ? moves() : [], top = s.hint && L[0];
@@ -41,7 +41,7 @@ GG.add({
     const chips = s.R.length ? `<p class="yr">${s.R.map(k => `<b>${Y.THROW[k]}</b>`).join('')}</p>` : '';
     let b;
     if (win >= 0) b = `<div class="card stage"><h1>${team(win)}이 이겼어요!</h1><p class="m">말 ${s.pc}개를 모두 내보냈어요</p></div><div class="dock"><button class="go" data-a="start">한 판 더</button></div>`;
-    else if (s.th) b = `<div class="card"><div class="yl"><h3 class="yh">${s.msg && (s.R.length || s.sticks) ? s.msg : `${team(s.me)}, 윷을 던져요`}</h3>${sticks}</div>${chips}<p class="m" style="margin-top:8px">진짜 윷을 던졌으면 나온 것을 눌러요</p><div class="yk">${[...(s.back ? [-1] : []), 1, 2, 3, 4, 5, 0].map(k => `<button data-a="real" data-v="${k}">${k ? Y.THROW[k] : '낙'}</button>`).join('')}</div></div><div class="dock"><button class="go" data-a="throw">윷 던지기</button></div>`;
+    else if (s.th) b = `<div class="card"><div class="yl"><h3 class="yh">${s.msg || `${team(s.me)}, 윷을 던져요`}</h3>${sticks}</div>${chips}<p class="m" style="margin-top:8px">진짜 윷을 던졌으면 나온 것을 눌러요</p><div class="yk">${[...(s.back ? [-1] : []), 1, 2, 3, 4, 5, 0].map(k => `<button data-a="real" data-v="${k}">${k ? Y.THROW[k] : '낙'}</button>`).join('')}</div></div><div class="dock"><button class="go" data-a="throw">윷 던지기</button></div>`;
     else b = `<div class="card"><div class="yl"><h3 class="yh">${team(s.me)}: ${s.R.map(k => Y.THROW[k]).join(', ')}${L.length ? `<small>${top && L.length > 1 ? '검은 버튼이 가장 좋은 수예요' : L.length > 1 ? '어떻게 옮길까요?' : ''}</small>` : '<small>옮길 수 있는 말이 없어요</small>'}</h3>${sticks}</div>${top && L.length > 1 ? `<div class="ym">${L.map((m, i) => i ? btn(m, i, L) : '').join('')}</div>` : ''}</div><div class="dock">${!L.length ? '<button class="go" data-a="skip">다음 팀으로</button>' : `<div class="ym">${top || L.length < 2 ? btn(L[0], 0, L, 'best') : L.map((m, i) => btn(m, i, L)).join('')}</div>`}</div>`;
     return `<div class="in">${GG.head('윷놀이', `<button class="nv" data-a="undo" ${hist.length ? '' : 'disabled'}>되돌리기</button><button class="nv" data-a="set">처음으로</button>`)}<div class="yt">${s.P.map((T, a) => `<div class="${a === s.me && win < 0 ? 'on' : ''}" style="--c:${TEAM[a][1]}"><span>${TEAM[a][0]}</span><b>${done(a)}<small>/${s.pc}</small></b></div>`).join('')}</div>${board(L)}${b}</div>`;
   },

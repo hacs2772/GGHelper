@@ -33,7 +33,7 @@ function paint() {
   if (run && i > said) { said = i; GG.speak(same.map(x => x[2]).join(', ')); }
 }
 GG.add({
-  id: 'star', name: '스타 빌드', big: '스타<br>빌드', hue: '#3a3f4a', cat: 'PC', dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
+  id: 'star', name: '스타 빌드', big: '스타<br>빌드', hue: '#3a3f4a', man: [1, 1], cat: 'PC', dark: true, find: '스타크래프트 테란 프로토스 저그 빌드오더', step: () => String(b),
   leave() { run = false; }, back() { if (b == null) return false; b = null; run = false; GG.draw(1); return true; }, drawn() { if (b != null) paint(); },
   view() {
     if (b == null) return `<div class="in">${GG.head('스타 빌드')}${GG.tabs('race', race, [['테란', '테란'], ['프로토스', '프로토스'], ['저그', '저그']])}${all().map((x, i) => x.r === race ? `<button class="bd" data-a="build" data-v="${i}"><b>${GG.esc(x.n)}</b><span>${x.my ? `내가 적은 빌드, ${x.s.length}단계` : x.d}</span><em>${x.my ? '내 빌드' : x.v + ' 상대'}</em></button>` : '').join('')}<button class="b" data-a="write" style="margin-top:16px">내 빌드 적기</button><p class="foot">스타크래프트 1, 가장 빠름 기준이에요. 순서와 인구수는 <a href="https://liquipedia.net/starcraft/" target="_blank" rel="noopener">Liquipedia</a>(CC BY-SA)를 따랐고, 9드론과 9오버풀은 <a href="https://www.clien.net/service/board/lecture/13822361" target="_blank" rel="noopener">클리앙 강좌</a>, 9투는 <a href="https://sc1hub.com/boards/zvspboard/readPost?postNum=10" target="_blank" rel="noopener">sc1hub 글</a>을 따랐어요. 시간은 생산 시간과 자원으로 계산한 어림값이라 10~15초쯤 다를 수 있어요. 블리자드와 관계없는 앱이에요.</p></div>`;

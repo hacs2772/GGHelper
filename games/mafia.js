@@ -27,7 +27,7 @@ function shut(st) { const [r, , to] = NIGHT[st]; Object.assign(s, { st: 'gap', m
 const left = () => GG.mmss(Math.max(0, Math.ceil((s.end - Date.now()) / 1000)));
 const moon = `<div class="phl" style="background-image:url(photos/mafia.jpg);margin-top:-26px;margin-bottom:22px"></div>`;
 GG.add({
-  id: 'mafia', name: '마피아', cat: '모임', dark: true, find: '사회자 시민 경찰 의사', keep: save, people: () => s.n, step: () => s.st + s.i + (s.seen != null),
+  id: 'mafia', name: '마피아', man: [5, 12], cat: '모임', dark: true, find: '사회자 시민 경찰 의사', keep: save, people: () => s.n, step: () => s.st + s.i + (s.seen != null),
   view() {
     let b;
     if (s.st === 'set') b = `<div class="phl" ${GG.pic('mafia.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.step('마피아', s.maf, 'maf', '명')}<p class="m" style="margin:4px 0 12px">경찰 1명, 의사 1명, ${plus().map(r => r + ' 1명, ').join('')}시민 ${s.n - s.maf - 2 - plus().length}명</p>${GG.nameBtn}</div><div class="card"><h3>역할 더 넣기</h3>${MORE.map(r => GG.seg(r, 'role', s.n >= 7 && !!s.more[r], [[0, '빼기'], [1, '넣기']], r, s.n < 7 ? '일곱 명부터' : '') + `<p class="m">${ROLE[r]}</p>`).join('')}</div><div class="card"><h3>이렇게 해요</h3><p>폰을 돌려 가며 자기 역할을 몰래 봐요. 다 보면 폰을 가운데 놓아요. 폰이 말로 순서를 알려 줘서 사회자가 없어도 돼요.</p><p class="m" style="margin-top:10px">${GG.canTalk() ? '소리를 켜 주세요. 아이폰은 옆의 무음 스위치도 꺼요' : '이 폰은 말을 못 해요. 한 명이 화면을 읽어 주세요'}</p></div><div class="dock"><button class="go" data-a="deal">역할 나누기</button></div>`;

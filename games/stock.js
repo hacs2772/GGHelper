@@ -59,6 +59,7 @@ function detail() {
 const pickL = F => F.map(x => `<button class="rw" data-a="co" data-v="${x.c}"><b>${esc(x.nm)}</b><span class="m">${n0(x.p)}원</span></button>`).join('');
 let found = [], fq = 0; const byHand = q => q ? `<button class="rw" data-a="hand"><b>"${esc(q)}" 직접 적기</b><span class="m">지금 값도 손으로</span></button>` : '';
 async function look() {
+  if (!nw || nw.q == null || !$('#sl')) return; // 치다가 창을 닫았어요
   const q = nw.q.trim(), my = ++fq, e = $('#sl'); if (ex) { found = ex.co.filter(x => !q || x.nm.includes(q)).slice(0, 5); e.innerHTML = pickL(found); return; } if (!q) { e.innerHTML = '<p class="m none">국내 주식을 이름이나 번호로 찾아요</p>'; return; }
   try { const r = await GG.ask('stock/find?q=' + encodeURIComponent(q)); if (my !== fq || !$('#sl')) return; found = r.list || []; e.innerHTML = pickL(found) + byHand(q); } catch (x) { if (my === fq && $('#sl')) e.innerHTML = '<p class="m none">지금은 못 찾아요</p>' + byHand(q); }
 }
@@ -94,7 +95,7 @@ function bells() {
 const example = async () => { const E = await SAMPLE.stock(); ex = { ...E, L: E.L.map(x => ({ ...x })) }; };
 
 GG.add({
-  id: 'stock', name: '주식', cat: '도구', find: '주식 수익률 알람 추천 투자 증권 코스피 코스닥', keep, step: () => s.tab + !!ex,
+  id: 'stock', name: '주식', man: [1, 1], cat: '도구', find: '주식 수익률 알람 추천 투자 증권 코스피 코스닥', keep, step: () => s.tab + !!ex,
   enter() { ex = null; on = GG.load('on', null); GG.ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was) redraw(); pull(); pullRec(); }, () => { if (live()) { err = 'net'; redraw(); } }); check(); },
   leave() { clearTimeout(timer); ex = null; const e = $('#nt'); if (e) e.remove(); }, back() { if (!ex) return false; ex = null; GG.draw(1); return true; }, onclose() { nw = null; fq++; },
   view: () => `<div class="in">${GG.head('주식', ex ? '<button class="nv" data-a="exoff">예시 닫기</button>' : '')}${ex ? '<p class="ex">예시예요. 회사도 값도 지어낸 거예요.</p>' : ''}${GG.tabs('tab', s.tab, [['my', '내 주식'], ['rec', '추천'], ['bell', '알람']])}${!ex && err && L().length ? `<p class="ex">${WHY[err] || WHY.net}</p>` : ''}${{ my, rec: recs, bell: bells }[s.tab]()}${ex ? '' : live() ? `<p class="foot">${dayT(s.day || rec && rec.day) ? dayT(s.day || rec && rec.day) + '이에요. 하루 한 번 바뀌어요.<br>' : ''}${FROM}</p>` : ''}</div>`,

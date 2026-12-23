@@ -428,6 +428,6 @@ const css=`
 .gd{margin:0;display:grid;gap:12px}.gd dt{font-weight:700}.gd dd{margin:0;color:var(--mute);font-size:15px}
 `;
 GG.cardCss=css+STYLE.css; // 세븐포커도 같은 탁자 모양을 써요
-game('holdem',{name:'텍사스 홀덤',find:'포커 카드 승률 확률 스타일 홍진호 임요환',css:GG.cardCss});
-game('sutda',{name:'섯다',cat:'화투',find:'화투 승률 확률',css});
+game('holdem',{name:'텍사스 홀덤',man:[2,10],find:'포커 카드 승률 확률 스타일 홍진호 임요환',css:GG.cardCss});
+game('sutda',{name:'섯다',cat:'화투',man:[2,10],find:'화투 승률 확률',css});
 }

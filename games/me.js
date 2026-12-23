@@ -135,7 +135,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       return `${GG.tabs('by', by, M.map((x, i) => [i, x.l]))}<div class="card stage"><h1>${R.length ? esc(m.win(R[0].p)) : '아직 비교할 게 없어요'}</h1><p class="m">${m.h}</p>${R.map(x => `<button class="br" data-a="who" data-v="${x.i}"><span class="${x.i === who ? 'me' : ''}">${esc(o.short(x.p))}</span><i style="--w:${Math.max(1, x.v / mx * 100)}%"></i><b>${m.t(x.v, x.p)}</b></button>`).join('')}</div><p class="foot">이름을 누르면 그 사람 영수증으로 가요</p>`;
     }
     GG.add({
-      id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
+      id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', man: [1, 1], find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
       enter() { paint(); on = on || GG.load('on', null); ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was && open() && who == null) GG.draw(); }, () => { const had = on && on[o.id]; if (navigator.onLine !== false && !had) { on = { [o.id]: false }; if (open() && who == null) GG.draw(); } }); if (o.enter) o.enter(); },
       leave() { if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; cut = false; wrong = ''; if (o.leave) o.leave(); }, back,
       view() {
@@ -159,7 +159,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
         find() { const v = o.clean($('#nick').value); if (!v) { GG.toast('이름을 적어요'); $('#nick').focus(); return false; } last = $('#nick').value.trim(); wrong = ''; const i = idx(v); if (i >= 0) { show(i); read(L[i].by || v, true); } else { GG.mark(); read(v); } },
         sample() { ex = SAMPLE[o.id](); show(0); }, who(v) { const p = all()[v]; if (who == null) { show(+v); if (!(on && !on[o.id]) && Date.now() - p.got > 36e5) read(p.by || p.nm, true); } else { who = +v; tab = 'me'; fresh = true; paint(); } },
         cut() { cut = !cut; if (!L.length) cut = false; }, drop(v) { const x = L.splice(+v, 1)[0]; keep(); if (!L.length) cut = false; GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L.splice(+v, 0, x); keep(); }); }, again() { read(cur().by || cur().nm, true); job.quiet = false; },
-        other() { if (tab !== 'me') tab = 'me'; history.back(); return false; }, tab(v) { tab = v; fresh = false; paint(); }, by(v) { by = +v; }, see(v, b) { see(b); return false; }, pic() { const p = cur(); photo(lines(p), o.short(p)); return false; }, ...send, ...(o.act ? o.act({ cur, all, ex: () => !!ex }) : {}),
+        other() { if (tab !== 'me') tab = 'me'; GG.back(); return false; }, tab(v) { tab = v; fresh = false; paint(); }, by(v) { by = +v; }, see(v, b) { see(b); return false; }, pic() { const p = cur(); photo(lines(p), o.short(p)); return false; }, ...send, ...(o.act ? o.act({ cur, all, ex: () => !!ex }) : {}),
       },
     });
   }

@@ -13,7 +13,7 @@ const deal = () => {
   s.used[t] = [...u, w]; Object.assign(s, { st: 'deal', i: 0, now: s.fool ? '' : t, word: s.fool ? p[0] : w, fake: s.fool ? p[1] : '', liar: GG.R(s.n), first: GG.R(s.n), rung: 0 });
 };
 GG.add({
-  id: 'liar', name: '라이어 게임', cat: '모임', find: '라이어게임 거짓말 낱말 단어', keep: () => GG.save('liar', s), people: () => s.n,
+  id: 'liar', name: '라이어 게임', man: [3, 12], cat: '모임', find: '라이어게임 거짓말 낱말 단어', keep: () => GG.save('liar', s), people: () => s.n,
   step: () => s.st + s.i,
   view() {
     const h = GG.head('라이어 게임', s.st === 'set' ? '' : '<button class="nv" data-a="set">처음으로</button>'); let b;

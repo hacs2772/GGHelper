@@ -7,7 +7,7 @@ const hist = () => { s.h.push([...s.s]); if (s.h.length > 50) s.h.shift(); };
 const throwDice = () => { dice = [...Array(s.dn)].map(() => 1 + GG.R(6)); };
 const padView = () => GG.sheet(GG.shead(nm(pad.i), `지금 ${val(pad.i)}점. 몇 점을 바꿀까요?`) + `<p class="pn">${pad.t || '0'}</p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지우기', 0].map(k => `<button data-a="digit" data-v="${k}">${k}</button>`).join('')}</div><div class="two"><button class="b" data-a="give" data-v="-1">− 빼기</button><button class="go" data-a="give" data-v="1">+ 더하기</button></div>`);
 GG.add({
-  id: 'score', name: '점수판', cat: '도구', find: '점수 타이머 주사위 팀 순서 뽑기 스톱워치', keep, people: () => s.n, step: () => s.tab,
+  id: 'score', name: '점수판', man: [2, 12], cat: '도구', find: '점수 타이머 주사위 팀 순서 뽑기 스톱워치', keep, people: () => s.n, step: () => s.tab,
   enter() { if (!dice) throwDice(); },
   view() {
     const all = [...Array(s.n)].map((_, i) => val(i)), best = (s.low ? Math.min : Math.max)(...all), started = all.some(x => x); let b = '';

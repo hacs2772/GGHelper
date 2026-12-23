@@ -9,6 +9,7 @@ const GG = (() => {
      id 주소와 저장 이름 · name 이름 · cat 종류(CATS 중 하나) · find 찾을 때 쓸 다른 이름 · photo 첫 화면 사진 · big 사진 대신 크게 쓸 이름(두 줄)과 hue 바탕색 · dark 어두운 화면인지
      css 이 게임만의 모양 · view() 화면 글 · act {버튼 이름(v, 버튼)} · step() 바뀌면 맨 위로 올릴 화면 이름
      enter() 들어올 때 · leave() 나갈 때 · back() 뒤로 가기를 직접 처리했으면 true · tick(지금, 보이는지) 0.2초마다 */
+  // man [가장 적은 사람, 가장 많은 사람]: 첫 화면의 "몇 명?"으로 고를 때 써요
   const add = g => { games.push(g); by[g.id] = g; };
   // 지금 연 게임의 모양만 켜요. 게임이 수십 개여도 이름이 서로 부딪히지 않아요
   const look = document.head.appendChild(document.createElement('style'));
@@ -83,6 +84,8 @@ const GG = (() => {
   const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } };
   const beep = () => { buzz([200, 100, 200, 100, 200]); if (!ac) return; try { for (let i = 0; i < 4; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .28; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .24); } } catch (e) { } };
 
+  // 소리가 중요한 게임의 첫 화면에: 아이폰은 무음이면 앱 소리가 안 나요
+  const loud = () => iOS ? '<p class="m" style="margin-top:10px">소리가 안 나면 아이폰 옆의 무음 스위치를 꺼요</p>' : '';
   // 짧은 소리 한 번 (초읽기 · 째깍)
   const blip = (f = 1200, d = .05, v = .2) => { if (!ac) return; try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) { } };
 
@@ -100,8 +103,12 @@ const GG = (() => {
   // 뒤로 가기 한 번을 쓸 자리 만들기 (창 · 인원 고르기)
   function mark() { if (!spot) { spot = true; H(() => history.pushState({ g: cur ? cur.id : '', s: 1 }, '')); } }
   function go(id) { if (!by[id] || cur) return; spot = false; H(() => history.pushState({ g: id }, '', base() + '#' + id)); show(id); }
+  // 화면 안의 버튼으로 뒤로 가기. 빠르게 두 번 눌러도 한 번만 가요
+  let busy = false;
+  function back() { if (busy) return; if (!spot) { if (cur && cur.back) cur.back(); return; } busy = true; setTimeout(() => { busy = false; }, 600); H(() => history.back()); }
   function home() { const st = history.state; show(''); spot = false; if (st && st.g) H(() => history.go(st.s ? -2 : -1)); }
   addEventListener('popstate', () => {
+    busy = false;
     const st = history.state || {}, id = st.g || (history.state ? '' : location.hash.slice(1)), was = spot; spot = !!st.s;
     if (!ov.hidden) return close();
     if (was && !st.s && cur && cur.back && cur.back()) return;
@@ -130,19 +137,22 @@ const GG = (() => {
   }
 
   /* ---------- 첫 화면 ---------- */
-  let cat = '전체', q = '';
+  let cat = '전체', q = '', men = 0; // men 몇 명이 할지 (0 이면 상관없음)
   // 글자를 자모로 풀어서 찾아요: "홀"을 치는 중인 "호"도, 첫소리만 친 "ㅎㄷ"도 홀덤을 찾아요
   const flat = s => s.toLowerCase().replace(/\s/g, '').normalize('NFKD'), first = s => s.replace(/[\u1161-\u11ff]/g, '');
   const recent = () => { const r = load('recent', null), l = load('last', ''); return Array.isArray(r) ? r : l ? [l] : []; };
+  const fits = (g, n) => !g.man || n >= g.man[0] && n <= g.man[1];
   function grid() {
     const R = recent(), last = R[0], w = flat(q), at = g => { const i = R.indexOf(g.id); return i < 0 ? 99 : i; };
-    const L = games.filter(g => { if (cat !== '전체' && g.cat !== cat) return false; const n = flat(g.name + ' ' + (g.find || '')); return !w || n.includes(w) || first(n).includes(w); });
+    const L = games.filter(g => { if (cat !== '전체' && g.cat !== cat || men && !fits(g, men)) return false; const n = flat(g.name + ' ' + (g.find || '')); return !w || n.includes(w) || first(n).includes(w); });
     if (!w) L.sort((a, b) => at(a) - at(b)); // 요즘 한 게임 네 개까지 맨 앞에
     return L.length ? `<div class="pg">${L.map(g => `<button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.big || g.name}</b></button>`).join('')}</div>`
-      : `<div class="none"><p>"${esc(q.trim())}" 게임은 아직 없어요</p><button class="b" data-a="cat" data-v="전체">게임 모두 보기</button></div>`;
+      : `<div class="none"><p>${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : `${men}명이 하는 게임은 여기에 없어요`}</p><button class="b" data-a="all">게임 모두 보기</button></div>`;
   }
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
-  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button></div></div>`;
+  // 몇 명인지 고르면 할 수 있는 게임만. 못 정하겠으면 하나 골라 줘요
+  const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">아무거나 골라 줘요</button></div>`);
+  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button></div></div>`;
 
   /* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
   const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), iOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -173,7 +183,9 @@ const GG = (() => {
   /* ---------- 누르기 ---------- */
   const ACT = {
     home, open: go, close, install, invite,
-    cat(v) { cat = v; q = ''; draw(); },
+    cat(v) { cat = v; q = ''; draw(); }, all() { cat = '전체'; q = ''; men = 0; draw(); }, howmany: menSheet, men(v) { men = +v; q = ''; close(); draw(1); },
+    // PC 게임과 도구는 빼고, 요즘 안 한 것부터 골라요
+    lucky() { const L = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
     oops() { const f = oops, s = cur && cur.step ? cur.step() : 0; oops = null; $('#toast').hidden = true; if (!f) return; f(); if (cur && cur.keep) cur.keep(); draw(!!(cur && cur.step && cur.step() !== s)); },
     names() { editNames(cur && cur.people ? cur.people() : NMAX); },
     voice() { voice = !voice; save('voice', voice); if (!voice) hush(); draw(); },
@@ -234,5 +246,5 @@ const GG = (() => {
       navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
     });
   }
-  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, loud, back, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
 })();
