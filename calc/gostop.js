@@ -27,6 +27,13 @@
     if (yk >= 7) times.push(['멍따', 2]);
     return { total: times.reduce((a, x) => a * x[1], base + go), base, list, times, can };
   }
-  const api = { MONTHS, CARDS, score };
+  // 한 장만 더 먹으면 점수가 오르는 카드: [카드 번호(-1 은 피), 오르는 점수, 이유] 많이 오르는 것부터
+  function near(s) {
+    const now = score(s), names = new Set(now.list.map(x => x[0])), L = [], on = s.on || [];
+    const add = (i, r) => { const up = r.total - now.total; if (up > 0) L.push([i, up, r.list.filter(x => !names.has(x[0])).map(x => x[0]).join(', ')]); };
+    CARDS.forEach((_, i) => { if (!on.includes(i)) add(i, score({ ...s, on: [...on, i] })); }); if ((s.pi || 0) < 30) add(-1, score({ ...s, pi: (s.pi || 0) + 1 }));
+    return L.sort((a, b) => b[1] - a[1]);
+  }
+  const api = { MONTHS, CARDS, score, near };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.GGGostop = api;
 })(typeof self !== 'undefined' ? self : this);

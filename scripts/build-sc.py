@@ -1,5 +1,5 @@
 # 스타1 빌드의 "대략 몇 분 몇 초"를 계산해요.
-# 순서와 인구수: Liquipedia (CC BY-SA). 생산 시간 · 비용: BWAPI UnitType.cpp. 가장 빠름 속도 1프레임 = 42ms.
+# 순서와 인구수: Liquipedia (CC BY-SA). 9드론 · 9오버풀은 clien.net 13822361 강좌, 9투는 sc1hub.com 9투 글. 생산 시간 · 비용: BWAPI UnitType.cpp. 가장 빠름 속도 1프레임 = 42ms.
 # 일꾼은 쉬지 않고 뽑고, 돈이 모이는 대로 다음 것을 짓는다고 봐요. 자원 속도는 원문의 3해처리 뮤탈 스파이어 4:48~4:52에 맞췄어요.
 import sys
 F=1/.042
@@ -19,7 +19,7 @@ def sim(race,steps,per=float(sys.argv[1]) if len(sys.argv)>1 else 62,gasr=float(
         for e in [e for e in ev if e[0]<=t]:
             ev.remove(e);k=e[1]
             if k=='w':w+=1
-            elif k=='half':done[k]=1
+            elif k in('half','mspd1'):done[k]=1
             else:
                 done[k]=done.get(k,0)+1;cap+=D[k][4]
                 if k in('ref','gas','ext'):gas+=1
@@ -39,6 +39,7 @@ def sim(race,steps,per=float(sys.argv[1]) if len(sys.argv)>1 else 62,gasr=float(
                 if c[3]==-1:w-=1
                 ev.append((t+c[2],k))
                 if k=='spire': ev.append((t+900,'half'))
+                if k=='mspd': ev.append((t,'mspd1'))
                 out.append((k,need,t/F));left.remove(st);continue
         # 일꾼: 다음 것이 인구를 기다리거나, 돈이 남을 때
         spare=m-(c[0] if ok else 0)
@@ -55,6 +56,9 @@ B={
 '포지 더블 (PvZ)':('P',[('pylon',8),('forge',11,'pylon'),('nexus',15),('pylon',16),('gate',17),('cannon',18,'forge'),('gas',19),('core',20,'gate'),('zeal',22,'gate')]),
 '노게이트 더블 (PvT)':('P',[('pylon',8),('nexus',13),('gate',14),('gas',15),('core',17,'gate'),('gate',17),('zeal',17,'gate'),('pylon',21),('goon2',21,'core'),('range',25,'core'),('pylon',27),('goon2',27)]),
 '3해처리 뮤탈 (ZvT)':('Z',[('ovi',9),('hat',12),('pool',11),('hat',13),('ext',12),('ling2',0,'pool'),('ovi',16),('lair',0,'pool'),('ext',21),('mspd',0),('spire',0,'lair'),('ovi',24),('ovi3',0,'half')]),
+'9드론 (ZvX)':('Z',[('pool',9),('ext',9),('ovi',8),('ling6',0,'pool'),('mspd',0,'pool'),('hat',0,'mspd1')]),
+'9오버풀 (ZvP)':('Z',[('ovi',9),('pool',9),('ext',8),('ling6',0,'pool'),('mspd',0,'pool'),('hat',0,'mspd1')]),
+'9투 (ZvP)':('Z',[('hat',9),('ovi',9),('pool',9),('ovi',11),('ling6',0,'pool'),('ling6',0,'pool'),('hat',19)]),
 '12스포닝풀 (ZvZ)':('Z',[('ovi',9),('pool',12),('ext',11),('hat',11),('ling6',0,'pool'),('mspd',0,'pool'),('lair',0,'pool'),('spire',0,'lair')]),
 }
 if __name__=='__main__':

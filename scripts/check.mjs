@@ -5,7 +5,8 @@
 // 4) 살아 있는 상대의 카드가 보였을 때 그 사람 패로 넣어서 계산하는지
 // 5) 넛츠 6) 섯다 족보 · 특수 패 · 승률 7) 스타팅 핸드 표
 // 8) 요트다이스 점수 · 전략 표 9) 고스톱 점수
-// 10) 화면이 불러오는 파일이 다 있는지, 인터넷 없이 쓰기(sw.js) · 서버(Dockerfile) 목록이 맞는지
+// 10) 롤 · 메이플 11) 세븐포커 12) 포커 스타일 13) 주식 14) 윷놀이 · 블랙잭 · 사다리 · 낱말
+// 15) 화면이 불러오는 파일이 다 있는지, 인터넷 없이 쓰기(sw.js) · 서버(Dockerfile) 목록이 맞는지
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const E = require('../calc/engine.js');
@@ -159,6 +160,7 @@ console.log('9) 고스톱');
     ['1홍단 2홍단 3홍단', {}, 3], ['6청단 9청단 10청단', {}, 3], ['4초단 5초단 7초단', {}, 3], ['1홍단 2홍단 6청단 9청단 12비띠', {}, 1], ['1홍단 2홍단 3홍단 6청단 9청단', {}, 4], ['', { pi: 9 }, 0], ['', { pi: 12 }, 3],
     ['1광 3광 8광', { go: 1 }, 4], ['1광 3광 8광', { go: 2 }, 5], ['1광 3광 8광', { go: 3 }, 12], ['1광 3광 8광', { go: 4 }, 28], ['', { go: 2 }, 0], ['1광 3광 8광', { shake: 1 }, 6], ['1광 3광 8광', { shake: 2, gwangbak: true }, 24],
     ['1광 3광 8광', { pibak: true }, 3], ['', { pi: 10, pibak: true }, 2], ['5열끗 6열끗 7열끗 9열끗 10열끗 12열끗 2열끗', {}, 6], ['1홍단 2홍단 3홍단 2열끗 4열끗 8열끗', { pi: 12, go: 1 }, 12]];
+  const nx = G.near({ on: at('1광 3광 2열끗 4열끗'), pi: 9 }); ok(nx[0][0] === at('8열끗')[0] && nx[0][1] === 5 && nx.some(x => x[0] === at('12광')[0] && x[1] === 2) && nx.some(x => x[0] === -1 && x[1] === 1), '한 장만 더 먹으면: ' + JSON.stringify(nx));
   for (const [c, o, w] of T) { const r = G.score({ on: at(c), ...o }); ok(r.total === w, `${c || '피'} ${JSON.stringify(o)} → ${r.total}점 (정답 ${w}점)`); }
 }
 
@@ -216,7 +218,31 @@ console.log('13) 주식');
   function near(x, y, e) { return Math.abs(x - y) <= e; }
 }
 
-console.log('14) 파일 목록');
+console.log('14) 윷놀이 · 블랙잭 · 사다리 · 낱말');
+{
+  const Y = require('../calc/yut.js'), at = (p, k, h = []) => Y.move({ p, h }, k), sum = a => a.reduce((x, y) => x + y, 0), near = (a, b, e) => Math.abs(a - b) <= e;
+  for (const b of [true, false]) ok(near(sum(Object.values(Y.prob(b))), 1, 1e-9), '윷 확률 합이 1');
+  for (const [p, k, w, h] of [[0, 3, 3], [4, 2, 6], [5, 1, 21], [5, 3, 23], [5, 5, 25], [22, 2, 24, [5, 21]], [10, 3, 23], [27, 2, 28, [10, 26]], [23, 1, 28, [22]], [23, 3, 20, [22]], [25, 1, 15], [15, 5, 20], [19, 1, 20], [20, 1, 99], [19, 3, 99], [1, -1, 20], [23, -1, 22, [5, 21, 22]], [8, -1, 7, [6, 7]]]) ok(at(p, k, h).p === w, `${Y.NAMES[p] || '대기'} 에서 ${Y.THROW[k]} → ${Y.NAMES[at(p, k, h).p]} (정답 ${Y.NAMES[w] || '나감'})`);
+  ok(Y.move({ p: 0, h: [] }, -1) === null && Y.read([1, 0, 0, 0], true) === -1 && Y.read([1, 0, 0, 0], false) === 1 && Y.read([0, 0, 0, 0], true) === 5 && Y.read([1, 1, 1, 1], true) === 4, '윷 읽기');
+  const N = n => Array.from({ length: n }, () => ({ p: 0, h: [] })), r = Y.play([[{ p: 2, h: [1] }, ...N(3)], [{ p: 4, h: [] }, { p: 4, h: [] }, ...N(2)]], 0, [0], 2); ok(r.got === 2 && r.P[1].every(t => t.p === 0), '업은 말은 한꺼번에 잡혀요'); ok(Y.play([[{ p: 2, h: [] }, { p: 4, h: [] }], N(2)], 0, [0], 2).up === 1, '업기');
+  ok(Y.advise([[{ p: 2, h: [1] }, { p: 16, h: [] }], [{ p: 4, h: [] }, ...N(3)]], 0, [2], true)[0].got === 1, '잡을 수 있으면 잡아요'); ok(Y.advise([[{ p: 19, h: [] }, { p: 1, h: [] }], N(2)], 0, [3], true)[0].to === 99, '나갈 수 있으면 나가요');
+  // 추천대로 둔 쪽과 "잡기 먼저, 아니면 맨 앞 말" 쪽이 겨루면 추천이 더 많이 이겨야 해요
+  let sd = 11, win = 0; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647, G = 120, T = Y.turns(true), simple = (P, me, R) => { let b = null; for (const k of new Set(R)) for (const g of Y.groups(P[me])) { const x = Y.play(P, me, g, k); if (!x) continue; const v = (x.got ? 100 : 0) + (x.up ? 50 : 0) - T[x.to]; if (!b || v > b.v) b = { v, k, ids: g }; } return b ? [b] : []; };
+  for (let g = 0; g < G; g++) { let P = [N(4), N(4)], me = g % 2, over = -1; for (let t = 0; t < 300 && over < 0; t++) { let R = [], th = 1; while ((th || R.length) && over < 0) { while (th) { th--; const k = Y.read(Y.toss(rnd), true); R.push(k); if (k > 3) th++; } const m = (me ? simple(P, me, R) : Y.advise(P, me, R, true))[0]; if (!m) break; const x = Y.play(P, me, m.ids, m.k); P = x.P; R.splice(R.indexOf(m.k), 1); if (x.got && m.k < 4) th++; if (P[me].every(t => t.p === 99)) over = me; } me = 1 - me; } if (over === 0) win++; }
+  ok(win / G > .6, `추천대로 두면 ${G}판 중 ${win}판 이겨요`);
+
+  const B = require('../calc/blackjack.js'), D = (n, ...c) => { const d = B.full(n); for (const x of c) d[x]--; return d; }, d6 = B.dealer(D(6, 5), 5); ok(near(sum(d6), 1, 1e-9) && near(d6[5], .423, .004), `딜러가 6일 때 터질 확률 ${(d6[5] * 100).toFixed(1)}% (알려진 값 약 42.3%)`); ok(near(B.dealer(D(6, 0), 0)[6], 96 / 311, 1e-9), '딜러 A일 때 블랙잭'); ok(B.total([0, 0, 8]).join() === '21,true' && B.total([0, 9, 5]).join() === '17,false' && B.total([9, 9, 5])[0] === 26, '점수 세기');
+  // 널리 알려진 기본 전략
+  for (const [m, u, best, more] of [[[9, 5], 9, 'hit'], [[9, 5], 5, 'stand'], [[9, 1], 1, 'hit'], [[9, 2], 1, 'stand'], [[9, 6], 0, 'stand'], [[0, 6], 8, 'hit'], [[0, 6], 6, 'stand'], [[5, 4], 5, 'hit', 'dbl'], [[6, 3], 8, 'hit', 'dbl'], [[7, 7], 9, 'hit', 'split'], [[0, 0], 5, 'hit', 'split'], [[9, 9], 5, 'stand', '!split'], [[4, 4], 5, 'hit', '!split'], [[9, 7], 3, 'stand']]) { const a = B.advise(m, u, D(6, ...m, u)); ok(a.best === best && (!more || (more[0] === '!' ? !a[more.slice(1)] : a[more])), `${m.map(x => x + 1).join('+')} 대 ${u + 1}: ${a.best} (정답 ${best} ${more || ''})`); }
+  for (const u of [0, 5, 9]) { const a = B.dealer(D(6, u), u, true), q = B.quick(D(6, u), u); ok(Math.max(...q.map((x, i) => Math.abs(x - a[i]))) < .004, '빠른 셈'); }
+
+  const LD = require('../calc/ladder.js'); for (let n = 2; n <= 8; n++) for (let k = 0; k < 20; k++) { const L = LD.make(n, rnd), e = Array.from({ length: n }, (_, i) => LD.end(L, i)); if (new Set(e).size !== n || L.some(r => r.some((x, i) => x && r[i + 1])) || Array.from({ length: n - 1 }, (_, c) => sum(L.map(r => r[c]))).some(x => x < 2)) { ok(false, `사다리 ${n}명`); break; } }
+
+  const W = require('../calc/words.js'), all = new Set(Object.values(W.all).flat()); for (const k in W.all) { const a = W.all[k]; ok(a.length >= 30 && new Set(a).size === a.length && a.every(x => x && x === x.trim() && x.length < 14), `낱말 ${k}: ${a.filter((x, i) => a.indexOf(x) !== i || !x).join(' ')} (${a.length}개)`); }
+  ok(W.pairs.length > 100 && W.pairs.every(p => p.length === 2 && p[0] !== p[1] && p.every(x => all.has(x))) && new Set(W.pairs.map(p => p[0])).size === W.pairs.length, '바보 라이어 짝: ' + W.pairs.flat().filter(x => !all.has(x)).join(' ')); ok(W.cho('버스 정류장') === 'ㅂㅅ ㅈㄹㅈ', '첫소리');
+}
+
+console.log('15) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
@@ -228,9 +254,12 @@ console.log('14) 파일 목록');
   const code = ['app.css', 'app.js', ...games.map(g => 'games/' + g)].map(rd).join('\n');
   for (const m of code.matchAll(/url\(((?:photos|fonts)\/[^)$]+)\)/g)) files.add(m[1]);
   for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
+  for (const n of ['yut0', 'yut1', 'yut2', ...[1, 2, 3, 4, 5, 6].map(i => 'die' + i)]) files.add(`photos/${n}.png`);
   // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
   const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
   ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); const big = [...code.matchAll(/\bid: '([a-z]+)', name: '[^']+', big: '/g)].map(m => m[1]); for (const id of ids) if (!big.includes(id)) files.add(`photos/${id}.jpg`);
+  // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
+  for (const g of games) { const t = rd('games/' + g), i = t.indexOf('  act: {'); if (i < 0) continue; let d = 0, top = ''; for (let j = i + 7; j < t.length; j++) { if ('{(['.includes(t[j])) { d++; if (d > 1) continue; } else if ('})]'.includes(t[j])) { if (!--d) break; if (d === 1) top += '|'; continue; } if (d === 1) top += t[j]; } const n = [...top.matchAll(/([a-z0-9]+)\|/g)].map(m => m[1]); ok(new Set(n).size === n.length, `games/${g} act 이름이 겹쳐요: ` + n.filter((x, k) => n.indexOf(x) !== k).join(' ')); }
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);
   for (const f of files) {
     ok(has(f), `${f} 파일이 없어요`);

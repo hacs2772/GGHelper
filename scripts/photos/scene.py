@@ -152,5 +152,40 @@ if name=='stock':
         bpy.ops.mesh.primitive_cylinder_add(radius=1.3,depth=.19,vertices=128);o=bpy.context.object;o.location=(9.4+random.uniform(-.08,.08),4.6+random.uniform(-.08,.08),.2+i*.2);m=o.modifiers.new('b','BEVEL');m.width=.035;m.segments=3;o.data.materials.append(sv)
         bpy.ops.mesh.primitive_torus_add(major_radius=1.2,minor_radius=.04,major_segments=96);t=bpy.context.object;t.location=o.location;t.location.z+=.095;t.data.materials.append(sv)
     cam((-4,-19,22),(.6,.2,0),52,2.6,(-.4,-.6,0))
+def yut(x,y,r,up,z=0,t=None,L=17.,R=1.35):
+    # 반달 모양 막대. up=1 이면 납작한 배가 위, 0 이면 둥근 등이 위
+    bm=bmesh.new();uv=bm.loops.layers.uv.new();n=14;K=26;rows=[]
+    for i in range(K+1):
+        u=i/K*2-1;q=R*(1-.22*abs(u)**2.6)*(1 if abs(u)<.985 else .9);rows.append([bm.verts.new((u*L/2,q*math.cos(math.pi*j/n),q*math.sin(math.pi*j/n)*.86)) for j in range(n+1)])
+    def face(v,m,U):
+        f=bm.faces.new(v);f.material_index=m;f.smooth=m==0
+        for l,w in zip(f.loops,U):l[uv].uv=w
+    for i in range(K):
+        for j in range(n):face((rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1]),0,((i/K,j/n),((i+1)/K,j/n),((i+1)/K,(j+1)/n),(i/K,(j+1)/n)))
+        face((rows[i][n],rows[i+1][n],rows[i+1][0],rows[i][0]),1,((i/K,1),((i+1)/K,1),((i+1)/K,0),(i/K,0)))
+    for r0 in(rows[0],rows[K][::-1]):f=bm.faces.new(r0[::-1]);f.material_index=1
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=bpy.data.meshes.new('y');bm.to_mesh(me);o=bpy.data.objects.new('y',me);C.objects.link(o)
+    me.materials.append(tex('yutr',.42,.25,.03));me.materials.append(tex(t or 'yutf',.5,.1,.03));o.location=(x,y,z+(R*.86 if up else .01));o.rotation_euler=(math.pi if up else 0,0,math.radians(r));return o
+if name=='yut':
+    ground('wool');world('interior',.32,60);light(-30,24,34,18,56000);yut(-1.6,-1.6,14,1);yut(1.8,2.2,-24,0);yut(-3.2,6.2,38,1,t='yutm');yut(6.6,5.4,62,0)
+    cam((-3,-24,23),(1.0,2.0,0),52,2.6,(-.5,-1,.6))
+if name.startswith('yut') and len(name)==4:
+    yut(0,0,90,name[3]!='0',t='yutm' if name[3]=='2' else None);world('interior',.6,80);light(-26,16,40,18,62000);S.render.film_transparent=True;cam((0,-1.2,60),(0,0,.5),105,16)
+if name=='blackjack':
+    ground('felt');world('interior',.35,300);light(-32,26,38,20,60000);light(28,-12,28,28,8000,(.8,.88,1))
+    card('AS',-2.6,-1.0,7,0);card('KH',1.6,-.6,-6,.05);card('back',2.6,10.6,4,0);card('QC',-3.2,10.2,-5,.05);chips(9.4,3.4,5,(.45,.02,.03),2);chips(12.6,6.0,8,(.015,.015,.018),4)
+    cam((3,-25,25),(1.2,3.0,0),54,2.4,(-.4,-1,0))
+if name=='ladder':
+    ground('oak');world('interior',.5,30);light(-32,24,32,16,60000);slab(18,15,.03,.05,tex('ladder',.85,0,.04),mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0],0,0,0,-6);cam((3,-19,22),(.2,-.2,0),52,2.8,(0,-1,0))
+if name in('quiz','talk'):
+    ground('oak' if name=='quiz' else 'walnut');world('interior',.45,30 if name=='quiz' else 200);light(-32,24,32,16,58000);e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
+    if name=='quiz':
+        slab(10.5,7,.05,.3,tex('w3',.8,0,.04),e,7.4,8.4,0,-16);slab(10.5,7,.05,.3,tex('w2',.8,0,.04),e,-6.4,7.6,.02,12)
+        for k in range(12):slab(10.5,7,.05,.3,tex('w1',.8,0,.04) if k==11 else e,e,random.uniform(-.15,.15)+.6,random.uniform(-.1,.1)-1.2,.06+k*.055,random.uniform(-2,2)+4)
+        cam((-3,-19,21),(.4,1.6,0),54,2.6,(.4,-1.6,.6))
+    else:
+        for x,r,t in((-4.9,7,'q1'),(5.1,-6,'q2')):
+            for k in range(5):slab(8.6,11,.05,.35,tex(t,.8,0,.04) if k==4 else e,e,x+random.uniform(-.08,.08),random.uniform(-.08,.08),.02+k*.055,r+random.uniform(-1,1))
+        cam((-2,-21,22),(.1,.2,0),52,2.8,(0,-1,.3))
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
 S.render.threads_mode='FIXED';S.render.threads=TH;S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.render.image_settings.file_format='PNG';S.render.filepath=f'{B}/r/{name}.png';bpy.ops.render.render(write_still=True)

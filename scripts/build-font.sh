@@ -39,9 +39,9 @@ text=''.join(open(f,encoding='utf-8').read() for f in files)
 make(T+'/package/dist/web/variable/woff2/PretendardVariable.woff2',asc+''.join(c for c in set(text) if ord(c)>126)+'…·~',OUT,'GG Sans','GGSans-Variable','Pretendard 1.3.9')
 if not args:
     ks=''.join(bytes([a,b]).decode('euc-kr') for a in range(0xb0,0xc9) for b in range(0xa1,0xff))
-    make(T+'/pen.ttf',asc+ks,'fonts/gg-pen.woff2','GG Pen','GGPen-Regular','Nanum Pen Script')
+    make(T+'/pen.ttf',asc+ks+'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ','fonts/gg-pen.woff2','GG Pen','GGPen-Regular','Nanum Pen Script')
     for f,b in(('code',''),('codeb','-bold')):make(T+f'/{f}.ttf',asc+ks+'·…~−',f'fonts/gg-receipt{b}.woff2','GG Receipt','GGReceipt'+('-Bold' if b else '-Regular'),'Nanum Gothic Coding',False)
-    make(T+'/print.ttf','마피아경찰의사시민','fonts/gg-print.woff2','GG Print','GGPrint-ExtraBold','Nanum Myeongjo ExtraBold')
+    make(T+'/print.ttf','마피아경찰의사시민군인정치','fonts/gg-print.woff2','GG Print','GGPrint-ExtraBold','Nanum Myeongjo ExtraBold')
 PY
 cp "$T/package/dist/LICENSE.txt" fonts/OFL.txt
 rm -rf "$T"

@@ -260,6 +260,13 @@ function guide(tab){
   }
   let body='';
   if(tab==='rank')body=RINFO.map(([n,d,cs,p])=>`<div class="rr2"><h3>${n}</h3><span class="pc">${p}</span><p>${d}</p><div class="chips">${cs.split(' ').map(t=>`<span class="mc s${C(t)&3}">${RK[C(t)>>2]}${SU[C(t)&3]}</span>`).join('')}</div></div>`).join('')+`<ul class="rules"><li>내 패 2장 + 공용 5장, 7장 중 가장 좋은 5장으로 겨뤄요</li><li>같은 족보면 높은 숫자, 그다음 키커 순으로 비교해요</li><li>홀덤은 무늬에 순위가 없어요. 완전히 같으면 팟을 나눠요</li><li>A는 가장 높지만 A-2-3-4-5에서는 1로 쓰여요</li><li>오른쪽 숫자는 7장 중에 그 족보가 나올 확률이에요</li></ul>`;
+  else if(tab==='odds'){
+    // 모두 카드 장수로 바로 세는 값: 플랍까지 본 다섯 장을 빼면 47장이 남아요
+    const p=x=>(x*100).toFixed(x<.1?1:0)+'%',turn=o=>o/47,both=o=>1-(47-o)*(46-o)/(47*46),C2=n=>n*(n-1)/2,C3=n=>n*(n-1)*(n-2)/6;
+    const R=[['같은 무늬 네 장, 한 장 더 오면 플러시',9],['숫자 네 장이 이어짐, 양쪽 다 되면 스트레이트',8],['가운데 한 장이 비어서 스트레이트',4],['플러시도 스트레이트도 될 때',15],['투페어가 풀하우스로',4],['원페어가 트리플로',2],['내 두 장이 바닥보다 높을 때, 페어로',6]];
+    const F=[['처음 두 장이 페어',78/C2(52)],['처음 두 장에 A가 한 장이라도',1-C2(48)/C2(52)],['처음 두 장이 같은 무늬',4*C2(13)/C2(52)],['처음 두 장이 A A',6/C2(52)],['페어를 들고 플랍에서 트리플 이상',1-C3(48)/C3(50)],['페어 없이 플랍에서 하나라도 맞음',1-C3(44)/C3(50)],['같은 무늬 두 장으로 플랍에서 바로 플러시',C3(11)/C3(50)]];
+    body=`<h3>플랍을 봤을 때, 나에게 필요한 카드가 올 확률</h3><div class="odt"><div class="h"><span></span><b>다음 장</b><b>끝까지</b></div>${R.map(([n,o])=>`<div><span>${n}<small>필요한 카드 ${o}장</small></span><b>${p(turn(o))}</b><b>${p(both(o))}</b></div>`).join('')}</div><h3 style="margin-top:28px">처음 두 장과 플랍</h3><div class="odt one">${F.map(([n,x])=>`<div><span>${n}</span><b>${p(x)}</b></div>`).join('')}</div><p class="foot">쉽게 세는 법: 필요한 카드 장수에 2를 곱하면 다음 한 장, 플랍에서 4를 곱하면 끝까지 볼 때와 비슷해요</p>`;
+  }
   else if(tab==='word')body=`<dl class="gd">${WORDS.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   else{
     const opp=Math.max(1,Math.min(9,big?S.n-1:oppsLeft()||S.n-1)),d=ST.D[opp],e=d.w.map((w,i)=>w+d.t[i]/2);
@@ -269,7 +276,7 @@ function guide(tab){
       cells+=`<button class="${t*t>.4?'dk':''}${x===me?' me':''}" style="background:${shade(t*t)}" data-a="sc" data-x="${x}" aria-label="${RT[hi]}${RT[lo]}${i===j?'':i<j?' 수딧':' 오프수트'}">${RT[hi]}${RT[lo]}</button>`}
     body=`<p class="m">상대 ${opp}명이 끝까지 따라왔을 때 처음 두 장으로 이길 확률 순서예요. 밝을수록 좋은 패. 오른쪽 위는 같은 무늬, 왼쪽 아래는 다른 무늬, 대각선은 페어, T는 10.</p><p class="sinfo" id="sinfo">칸을 누르면 숫자를 볼 수 있어요</p><div class="sg" id="sg" data-opp="${opp}">${cells}</div>`;
   }
-  sheet(shead('홀덤 도우미','')+GG.tabs('tab',tab,[['rank','족보'],['start','처음 두 장'],['word','용어']])+`<div class="gb">${body}</div>`,{tall:1});
+  sheet(shead('홀덤 도우미','')+GG.tabs('tab',tab,[['rank','족보'],['odds','확률'],['start','처음 두 장'],['word','용어']])+`<div class="gb">${body}</div>`,{tall:1});
 }
 let TOP=[];
 
@@ -412,9 +419,9 @@ const css=`
 .more summary{list-style:none;display:grid;place-items:center;min-height:46px;margin-top:10px;border-color:var(--line);font-size:15px;cursor:pointer}.more summary::-webkit-details-marker{display:none}
 .prev{display:flex;gap:4px}.ps{border:1px solid var(--line);background:none;min-width:44px;height:44px;padding:0;display:grid;place-items:center;font-weight:700}.ps.on{border:2px solid var(--ink)}
 .sh .tabs{margin-bottom:12px}
+.odt>div{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}.odt.one>div{grid-template-columns:minmax(0,1fr) 64px}.odt small{display:block;color:var(--mute);font-size:13px}.odt b{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}.odt .h{padding:0 0 4px}.odt .h b{font-size:13px;font-weight:400;color:var(--mute)}
 .rr2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .rr2 h3{font-size:17px}.rr2 p{font-size:14px;color:var(--mute);grid-column:1}.rr2 .chips{grid-column:1/-1}.rr2 .pc{grid-row:1;grid-column:2;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rules{margin:18px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .sg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;margin:6px 0 10px}
 .sg button{aspect-ratio:1;border:0;padding:0;font-size:13px;font-weight:700;letter-spacing:-.06em;color:#fff}.sg .dk{color:#111}.sg .me{outline:3px solid #ff7a70;outline-offset:-1px;z-index:1}
 .sinfo{min-height:1.6em;font-size:16px;margin-top:10px}
