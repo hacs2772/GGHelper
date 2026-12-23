@@ -28,7 +28,7 @@ GG.add({
   act: {
     mode(v) { s.mode = +v; if (!topics().includes(s.topic)) s.topic = '아무거나'; }, topic(v) { s.topic = v; }, sec(v) { s.sec = +v; }, bump(v, b) { const k = b.dataset.k; s[k] = GG.lim(s[k] + +v, k === 'tm' ? 2 : 1, k === 'tm' ? 4 : 5); },
     start() { Object.assign(s, { st: s.mode === 2 ? 'cho' : 'ready', me: 0, r: 0, q: 0, pts: Array(s.tm).fill(0), log: [], end: 0 }); if (s.mode === 2) pull(); },
-    play() { GG.wakeSound(); s.log = []; pull(); s.st = 'play'; s.end = Date.now() + s.sec * 1000; }, yes() { answer(1); }, no() { answer(0); },
+    play() { GG.wakeSound(1); s.log = []; pull(); s.st = 'play'; s.end = Date.now() + s.sec * 1000; }, yes() { answer(1); }, no() { answer(0); },
     nextteam() { s.log = []; if (++s.me >= s.tm) { s.me = 0; s.r++; } s.st = s.r >= s.rd ? 'over' : 'ready'; },
     open1() { s.open = 1; }, got(v) { if (+v >= 0) s.pts = s.pts.map((p, i) => i === +v ? p + 1 : p); if (++s.q >= QN) s.st = 'over'; else pull(); },
     set() { const old = JSON.stringify(s), t = Date.now(); s.st = 'set'; const o = JSON.parse(old); if (o.st !== 'over') GG.toast('하던 판을 그만뒀어요', 0, () => { if (o.end) o.end += Date.now() - t; s = o; }); },

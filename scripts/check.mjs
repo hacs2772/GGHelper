@@ -276,6 +276,9 @@ console.log('15) 파일 목록');
   // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
   const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
   ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); const big = [...code.matchAll(/\bid: '([a-z]+)', name: '[^']+', big: '/g)].map(m => m[1]); for (const id of ids) if (!big.includes(id)) files.add(`photos/${id}.jpg`);
+  // 끝말잇기 첫 낱말이 넉넉하고 겹치지 않는지, 화면 높이를 다 쓰는 곳은 아이폰 카메라 자리(--st)를 뺐는지
+  const fw = rd('games/bomb.js').match(/const FIRST = '([^']*)'/)[1].split(' '); ok(fw.length >= 80 && new Set(fw).size === fw.length && fw.every(w => /^[가-힣]{2,4}$/.test(w)), '끝말잇기 첫 낱말');
+  for (const p of ['app.css', ...games.map(x => 'games/' + x)]) ok(!/height:100d?vh/.test(rd(p).replace(/body\{[^}]*\}/, '')), `${p}: 100dvh 에서 var(--st)를 빼야 아이폰 앱에서 아래가 안 잘려요`);
   // 질문 카드 · 폭탄 돌리기 글이 겹치지 않는지, 게임마다 몇 명이 하는지 적었는지
   for (const [g, name] of [['talk', 'TWO'], ['talk', 'KNOW'], ['talk', 'DARE'], ['bomb', 'Q']]) { const t = rd(`games/${g}.js`).match(new RegExp(`const ${name} = (['\`])([\\s\\S]*?)\\1\\.split\\('(.)'`)), a = t ? t[2].split(t[3]) : []; ok(a.length > 60 && new Set(a).size === a.length && a.every(x => x.trim() && (name !== 'TWO' || x.split('/').length === 2)), `${g} ${name} ${a.length}개, 겹친 것: ` + a.filter((x, i) => a.indexOf(x) !== i).join(' ')); }
   ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 23, '게임마다 man (몇 명)');

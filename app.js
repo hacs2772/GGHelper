@@ -18,6 +18,9 @@ const GG = (() => {
   /* ---------- 저장: 이 폰 안에만 ---------- */
   const PRE = 'gghelper.v1', mem = {}, kk = k => k ? PRE + '.' + k : PRE;
   const load = (k, d) => { try { const s = kk(k) in mem ? mem[kk(k)] : localStorage.getItem(kk(k)); const v = s == null ? d : JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
+  const drop = k => { delete mem[kk(k)]; try { localStorage.removeItem(kk(k)); } catch (e) { } };
+  // 한글도 되는 글자 ↔ 코드
+  const b64 = t => { let s = ''; for (const c of new TextEncoder().encode(t)) s += String.fromCharCode(c); return btoa(s); }, unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)));
   const save = (k, v) => { const s = JSON.stringify(v); mem[kk(k)] = s; try { localStorage.setItem(kk(k), s); } catch (e) { } };
 
   /* ---------- 자주 쓰는 것 ---------- */
@@ -82,7 +85,11 @@ const GG = (() => {
   const hush = () => { try { speechSynthesis.cancel(); } catch (e) { } };
   const voiceBtn = () => canTalk() ? `<button class="nv" data-a="voice">소리 ${voice ? '켜짐' : '꺼짐'}</button>` : '';
   let ac = null; // 아이폰은 버튼을 누를 때 한 번 켜 둬야 나중에 소리가 나요
-  const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } };
+  // need = 소리가 꼭 나야 하는 게임(폭탄 · 타이머): 아이폰이 무음이어도 나게 해요. 대신 폰에서 듣던 음악은 멈출 수 있어요
+  let dull = 0; const newSound = () => new (window.AudioContext || window.webkitAudioContext)();
+  const wakeSound = need => { H(() => { if (navigator.audioSession) navigator.audioSession.type = need ? 'playback' : 'auto'; }); H(() => { ac = ac || newSound(); }); hearAgain(); };
+  // 전화가 오거나 다른 앱에 다녀오면 아이폰이 소리를 멈춰 둬요. 돌아왔을 때 · 화면을 누를 때 다시 켜고, 그래도 안 켜지면 새로 만들어요
+  const hearAgain = tap => { if (!ac) return; if (ac.state === 'running') { dull = 0; return; } H(() => { if (tap && ++dull > 2) { dull = 0; const old = ac; ac = newSound(); old.close(); } else { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } }); };
   const beep = () => { buzz([200, 100, 200, 100, 200]); if (!ac) return; try { for (let i = 0; i < 4; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .28; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .24); } } catch (e) { } };
 
   // 소리가 중요한 게임의 첫 화면에: 아이폰은 무음이면 앱 소리가 안 나요
@@ -129,7 +136,7 @@ const GG = (() => {
   // 저장해 둔 것이 망가져서 게임이 안 열릴 때: 빈 화면 대신, 그 게임만 새로 시작하는 버튼 (지운 것은 ~ 를 붙여 남겨 둬요)
   let hurt = false; const ouch = e => { hurt = true; setTimeout(() => { throw e; }); };
   const sick = () => `<div class="in">${head(cur.name)}<div class="card stage"><h1>이 게임이 안 열려요</h1><p class="m">저장해 둔 것이 망가졌어요. 지우고 새로 시작하면 다시 열려요. 다른 게임은 그대로예요</p></div><div class="dock"><button class="go" data-a="mend">새로 시작</button></div></div>`;
-  function mend() { for (const k of [cur.id, ...cur.data || []]) { const v = load(k, null); if (v != null) save(k + '~', v); delete mem[kk(k)]; H(() => localStorage.removeItem(kk(k))); } location.reload(); }
+  function mend() { for (const k of [cur.id, ...cur.data || []]) { const v = load(k, null); if (v != null) save(k + '~', v); drop(k); } location.reload(); }
   function draw(top) {
     // 다시 그려도 누르던 버튼에 그대로 있게 (자판 · 화면 읽기로 쓰는 사람)
     const f = document.activeElement, d = f && app.contains(f) && f.dataset.a ? f.dataset : null, y = scrollY;
@@ -158,7 +165,7 @@ const GG = (() => {
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
   // 몇 명인지 고르면 할 수 있는 게임만. 못 정하겠으면 하나 골라 줘요
   const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">아무거나 골라 줘요</button></div>`);
-  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button></div></div>`;
+  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
 
   /* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
   const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), iOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -176,7 +183,27 @@ const GG = (() => {
     if (m === 'kakao') { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
     if (m === 'prompt' && askInstall) { askInstall.prompt(); askInstall.userChoice.finally(() => { askInstall = null; setInstall(); }); return; }
     if (m === 'android') return sheet(t + '<ol class="steps"><li>오른쪽 위(삼성 인터넷은 아래)의 <b>메뉴 버튼</b>을 눌러요. 점 세 개나 줄 세 개 모양이에요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치 · 추가</b>를 누르면 끝</li></ol>');
-    sheet(t + '<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol>');
+    sheet(t + '<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol><p class="foot">홈 화면 앱은 기록을 따로 저장해요. 여기에 적은 것을 가져가려면 먼저 첫 화면 아래의 "기록 옮기기"에서 복사해요</p>');
+  }
+  /* 기록 옮기기: 저장은 주소마다 · 홈 화면 앱마다 따로라서, 주소나 폰을 바꾸면 복사해서 가져가요 */
+  const SKIP = /^(last|undo|starrun)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
+  const pack = o => 'GG1.' + b64(JSON.stringify(o));
+  // 남이 준 글을 붙여 넣을 수도 있어서, 화면에 끼어들 수 있는 글자는 빼요
+  const wash = x => typeof x === 'string' ? x.replace(/[<>"]/g, '') : Array.isArray(x) ? x.map(wash) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [wash(k), wash(v)])) : x;
+  const unpack = t => { try { const o = JSON.parse(unb64(t.replace(/\s/g, '').match(/GG1\.([A-Za-z0-9+/=]+)/)[1])), r = {}; for (const k in o) if (/^[a-z]{0,12}$/.test(k) && !SKIP.test(k) && o[k] != null) r[k] = wash(o[k]); return Object.keys(r).length ? r : null; } catch (e) { return null; } };
+  const moveSheet = () => sheet(shead('기록 옮기기', '이름, 점수, 내 주식처럼 이 폰에 적은 것을 새 주소나 새 폰으로 가져가요') + '<h3 style="margin-bottom:10px">지금 쓰는 곳에서</h3><button class="go" data-a="pack">기록 복사하기</button><h3 style="margin:24px 0 6px">새로 쓸 곳에서</h3><textarea class="ip" id="mv" rows="3" style="height:auto;padding:12px 14px;resize:none" placeholder="여기를 꾹 눌러 붙여 넣어요" aria-label="복사한 기록" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="er" id="me" role="alert"></p><button class="b" data-a="unpack">기록 넣기</button><p class="foot">같은 게임의 기록은 새로 넣은 것으로 바뀌어요</p>', { top: true });
+  function packIt(v, b) {
+    const o = mine(); if (!Object.keys(o).some(k => !/^(recent|voice)$/.test(k))) { b.textContent = '아직 적은 기록이 없어요'; return; }
+    const t = pack(o), ok = () => { b.textContent = '복사했어요. 새로 쓸 곳에서 붙여 넣어요'; }, no = () => { const e = $('#mv'); e.value = t; e.focus(); e.select(); let y = false; H(() => { y = document.execCommand('copy'); }); if (y) { e.value = ''; ok(); } else b.textContent = '아래 글을 모두 복사해요'; };
+    try { navigator.clipboard.writeText(t).then(ok, no); } catch (e) { no(); }
+  }
+  function unpackIt() {
+    const o = unpack($('#mv').value); if (!o) { $('#me').textContent = $('#mv').value.trim() ? '복사한 기록이 아니거나 글이 잘렸어요. 다시 복사해서 넣어 주세요' : '먼저 복사한 기록을 붙여 넣어요'; return; }
+    const old = {}; for (const k in o) old[k] = load(k, null); for (const k in o) save(k, o[k]); save('undo', { t: Date.now(), old }); location.reload();
+  }
+  function moved() {
+    const u = load('undo', null); if (!u) return; drop('undo'); if (Date.now() - u.t > 6e4) return;
+    toast('기록을 넣었어요', 9000, () => { for (const k in u.old) if (u.old[k] == null) drop(k); else save(k, u.old[k]); location.reload(); });
   }
   function invite() {
     // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
@@ -188,7 +215,7 @@ const GG = (() => {
 
   /* ---------- 누르기 ---------- */
   const ACT = {
-    home, open: go, close, install, invite, mend,
+    home, open: go, close, install, invite, mend, move: moveSheet, pack: packIt, unpack: unpackIt,
     cat(v) { cat = v; q = ''; draw(); }, all() { cat = '전체'; q = ''; men = 0; draw(); }, howmany: menSheet, men(v) { men = +v; q = ''; close(); draw(1); },
     // PC 게임과 도구는 빼고, 요즘 안 한 것부터 골라요
     lucky() { const L = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
@@ -229,8 +256,8 @@ const GG = (() => {
   // 쓰는 동안 화면이 꺼지지 않게 (지원하는 폰에서만)
   let wake = null;
   async function keepAwake() { try { if (!wake && 'wakeLock' in navigator && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
-  document.addEventListener('visibilitychange', keepAwake);
-  document.addEventListener('pointerdown', keepAwake, { passive: true });
+  document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState === 'visible') hearAgain(); });
+  document.addEventListener('pointerdown', () => { keepAwake(); hearAgain(1); }, { passive: true });
 
   /* ---------- 켜기 ---------- */
   function start(d) {
@@ -238,7 +265,8 @@ const GG = (() => {
     names = load('names', []); if (!Array.isArray(names)) names = [];
     const id = location.hash.slice(1), st = history.state; spot = !!(st && st.s);
     if (by[id] && !(st && st.g)) { H(() => history.replaceState({}, '', base())); H(() => history.pushState({ g: id }, '', base() + '#' + id)); }
-    show(by[id] ? id : '');
+    show(by[id] ? id : ''); moved();
+    if (isApp()) H(() => { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p) p.catch(() => { }); }); // 앱으로 넣은 폰에서는 기록을 함부로 지우지 말라고 부탁해요
   }
   function boot() {
     const hot = window.claude && window.claude.hot;

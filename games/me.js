@@ -14,7 +14,7 @@ const ME = (() => {
 .rh{display:flex;align-items:center;justify-content:space-between}.rh h3{margin:0}.rh .nv{height:44px}
 .ld{padding:26px 0}.ld h1{font-size:28px;margin-bottom:18px}.ld .rw{min-height:50px}.ld .rw.w{opacity:.35}
 .ex{margin:0 -16px;padding:10px 16px;background:var(--soft);font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
-.desk{margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:0 14px calc(36px + env(safe-area-inset-bottom,0px));min-height:calc(100vh - 103px);background:#1a120c url(photos/desk.jpg) center top/cover}
+.desk{margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:0 14px calc(36px + env(safe-area-inset-bottom,0px));min-height:calc(100vh - 103px - var(--st));background:#1a120c url(photos/desk.jpg) center top/cover}
 .slot{height:16px;margin:0 -14px;background:linear-gradient(#050505,#1b1b1b);box-shadow:0 3px 10px #000a;position:relative;z-index:1}
 .rcw{overflow:hidden;padding:0 4px 14px;filter:drop-shadow(0 10px 14px #000b)}
 .rc{max-width:370px;margin:0 auto;padding:30px 20px 38px;color:#2a2a2d;background:#eeede8 url(photos/paper.jpg) center top/100% auto;font:15px/1.55 "GG Receipt",ui-monospace,monospace;letter-spacing:-.01em;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/11px 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/11px 100% repeat-x}

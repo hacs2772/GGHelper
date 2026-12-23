@@ -18,10 +18,10 @@ GG.add({
   },
   act: {
     mode(v) { s.mode = +v; }, sec(v) { s.sec = +v; }, inc(v) { s.inc = +v; }, first(v) { s.me = +v; }, bump(v, b) { const k = b.dataset.k; s[k] = k === 'n' ? GG.lim(s.n + +v, 2, 6) : GG.lim(s.min + +v, 1, 90); if (s.me >= s.n) s.me = 0; },
-    start() { GG.wakeSound(); Object.assign(s, { st: 'play', left: Array(s.n).fill(full()), used: Array(s.n).fill(0), out: Array(s.n).fill(0), cnt: 0, pause: 0, rang: 0, prev: null, t: Date.now() }); },
+    start() { GG.wakeSound(1); Object.assign(s, { st: 'play', left: Array(s.n).fill(full()), used: Array(s.n).fill(0), out: Array(s.n).fill(0), cnt: 0, pause: 0, rang: 0, prev: null, t: Date.now() }); },
     tap() {
       if (s.pause) { s.pause = 0; s.t = Date.now(); return; }
-      GG.wakeSound(); GG.blip(700, .06, .25); GG.buzz(25); const g = gone(); s.prev = { me: s.me, left: [...s.left], used: [...s.used], out: [...s.out], cnt: s.cnt };
+      GG.wakeSound(1); GG.blip(700, .06, .25); GG.buzz(25); const g = gone(); s.prev = { me: s.me, left: [...s.left], used: [...s.used], out: [...s.out], cnt: s.cnt };
       s.used[s.me] += g; s.left[s.me] = s.mode ? full() : Math.max(0, s.left[s.me] - g) + (s.out[s.me] ? 0 : s.inc * 1000); s.cnt++; s.me = nextOf(s.me); s.rang = 0; s.t = Date.now();
     },
     back1() { const p = s.prev; if (!p) return; s.me = p.me; s.left = p.left; s.used = p.used; s.out = p.out; s.cnt = p.cnt; s.prev = null; s.rang = 0; s.t = Date.now(); },
@@ -33,7 +33,7 @@ GG.add({
     if (!x && !s.rang) { s.rang = 1; GG.beep(); if (!s.mode) s.out[s.me] = 1; GG.save('clock', s); if (!s.mode && s.out.filter(o => !o).length < 1) { hold(); s.st = 'end'; } GG.draw(); }
   },
   css: `
-.ck{display:flex;flex-direction:column;min-height:100dvh;padding:0!important;margin-bottom:calc(-28px - env(safe-area-inset-bottom,0px))!important}.fc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:190px;border:0;background:#e9e7df;color:#6d6b62;padding:10px}.fc:disabled{opacity:1}.fc.up{transform:rotate(180deg)}.fc span{font-size:19px;font-weight:600}.fc b{font-size:clamp(76px,25vw,128px);font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.fc em{font-style:normal;font-size:16px;min-height:24px}
+.ck{display:flex;flex-direction:column;min-height:calc(100dvh - var(--st));padding:0!important;margin-bottom:calc(-28px - env(safe-area-inset-bottom,0px))!important}.fc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:190px;border:0;background:#e9e7df;color:#6d6b62;padding:10px}.fc:disabled{opacity:1}.fc.up{transform:rotate(180deg)}.fc span{font-size:19px;font-weight:600}.fc b{font-size:clamp(76px,25vw,128px);font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.fc em{font-style:normal;font-size:16px;min-height:24px}
 .fc.on{background:#17181b;color:#fff}.fc.hot{background:var(--red)}.fc.on:active{opacity:.85}.fc.out:not(.on){text-decoration:line-through;opacity:.6}
 .cb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;padding:10px 12px;background:var(--bg)}.cb button{padding:6px 4px;font-size:15px}.cb:last-child{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .co{background:var(--bg)}.co div{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border-bottom:1px solid var(--line)}.co b{font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}.co .out{opacity:.45;text-decoration:line-through}

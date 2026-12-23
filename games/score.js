@@ -32,7 +32,7 @@ GG.add({
     },
     team() { const m = GG.mix([...Array(s.n).keys()]); teams = [...Array(s.tn)].map((_, i) => m.filter((_, j) => j % s.tn === i)); },
     sec(v) { s.sec = left = +v; end = 0; }, again() { left = s.sec; end = 0; },
-    run() { GG.wakeSound(); if (end) { left = Math.max(0, (end - Date.now()) / 1000); end = 0; } else { if (left <= 0) left = s.sec; end = Date.now() + left * 1000; } },
+    run() { GG.wakeSound(1); if (end) { left = Math.max(0, (end - Date.now()) / 1000); end = 0; } else { if (left <= 0) left = s.sec; end = Date.now() + left * 1000; } },
     throw() { throwDice(); thrown = true; setTimeout(() => { thrown = false; }); GG.buzz(20); },
   },
   // 다른 화면에 가 있어도 시간이 끝나면 알려 줘요

@@ -29,8 +29,8 @@ GG.add({
       const old = { ...s }, t = Date.now(); s.st = 'set';
       if (old.st !== 'end') GG.toast('하던 판을 그만뒀어요', 0, () => { if (old.end) old.end += Date.now() - t; s = old; });
     }, show() { s.st = 'end'; },
-    next() { if (++s.i >= s.n) { s.st = 'talk'; s.end = Date.now() + 180000; GG.wakeSound(); } },
-    more() { s.end = Math.max(Date.now(), s.end) + 60000; s.rung = 0; GG.wakeSound(); },
+    next() { if (++s.i >= s.n) { s.st = 'talk'; s.end = Date.now() + 180000; GG.wakeSound(1); } },
+    more() { s.end = Math.max(Date.now(), s.end) + 60000; s.rung = 0; GG.wakeSound(1); },
   },
   tick(n, on) {
     if (s.st !== 'talk') return; const t = GG.$('#tm'); if (on && t) t.textContent = left();

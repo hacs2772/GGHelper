@@ -53,7 +53,7 @@ GG.add({
       GG.hush(); const old = s, t = Date.now(); s = { ...blank, n: s.n, maf: s.maf, more: s.more, out: [] };
       if (old.st !== 'over') GG.toast('하던 판을 그만뒀어요', 0, () => { const d = Date.now() - t; if (old.due) old.due += d; if (old.end) old.end += d; s = old; });
     },
-    night() { if (s.st === 'told') s.night++; GG.wakeSound(); go('sleep'); },
+    night() { if (s.st === 'told') s.night++; GG.wakeSound(1); go('sleep'); },
     pick(v) { s.pick = +v === s.pick ? null : +v; },
     ok() { if (s.st === 'maf') s.kill = s.pick; if (s.st === 'doc') s.save = s.pick; if (s.st === 'pol') { s.seen = s.pick; return; } shut(s.st); },
     shut() { shut('pol'); }, vote() { s.st = 'vote'; s.pick = null; }, more() { s.end = Math.max(Date.now(), s.end) + 60000; s.rung = 0; },
