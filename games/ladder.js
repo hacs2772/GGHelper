@@ -1,7 +1,8 @@
 /* 사다리타기: 당첨 뽑기, 순서 정하기, 직접 적기 (길은 calc/ladder.js) */
 {
 const L = GGLadder, blank = { st: 'set', n: 4, mode: 0, win: 1, txt: [], L: null, res: [], open: [], cur: -1 };
-let s = Object.assign({}, blank, GG.load('ladder', {})), fresh = false;
+let s = Object.assign({}, blank, GG.load('ladder', {})), fresh = 0;
+const stop = () => { clearTimeout(fresh); fresh = 0; };
 const nm = i => GG.esc(GG.nm(i)), VW = () => Math.min(innerWidth, 520) - 4, VH = () => Math.round(Math.min(innerHeight * .44, 320)), X = i => ((i + .5) / s.n * VW()).toFixed(1), yy = r => (12 + (r + 1) / (s.L.length + 1) * (VH() - 24)).toFixed(1);
 const result = () => s.mode === 0 ? GG.mix([...Array(s.n)].map((_, i) => i < s.win ? '당첨' : '꽝')) : s.mode === 1 ? GG.mix([...Array(s.n)].map((_, i) => `${i + 1}번째`)) : [...Array(s.n)].map((_, i) => (s.txt[i] || '').trim() || `${i + 1}번`);
 const path = i => L.walk(s.L, i).map(([c, r], k) => `${k ? 'L' : 'M'}${X(c)} ${r < 0 ? 0 : r === s.L.length ? VH() : yy(r)}`).join('');
@@ -12,17 +13,17 @@ GG.add({
   view() {
     if (s.st === 'set') return `<div class="in">${GG.head('사다리타기')}<div class="phl" ${GG.pic('ladder.jpg')}></div>${GG.tabs('mode', s.mode, [[0, '당첨 뽑기'], [1, '순서 정하기'], [2, '직접 적기']])}<div class="card">${GG.step('사람', s.n, 'n', '명')}${s.mode === 0 ? GG.step('당첨', s.win, 'win', '명') : ''}<div class="${s.mode === 2 ? 'two' : ''}" style="margin-top:8px">${GG.nameBtn}${s.mode === 2 ? '<button class="b" data-a="write">결과 적기</button>' : ''}</div>${s.mode === 2 ? `<p class="m" style="margin-top:12px">${result().map(GG.esc).join(', ')}</p>` : ''}</div><div class="dock"><button class="go" data-a="make">사다리 만들기</button></div></div>`;
     const any = s.open.some(Boolean), all = s.open.every(Boolean), c = s.cur, hit = i => s.res[L.end(s.L, i)], bars = s.L.map((row, r) => row.map((x, k) => x ? `M${X(k)} ${yy(r)}H${X(k + 1)}` : '').join('')).join('');
-    return `<div class="in">${GG.head('사다리타기', '<button class="nv" data-a="set">처음으로</button>')}<p class="say ls">${c >= 0 ? `${nm(c)}: ${GG.esc(hit(c))}` : '이름을 누르면 내려가요'}</p>
+    return `<div class="in">${GG.head('사다리타기', '<button class="nv" data-a="set">처음으로</button>')}<p class="say ls">${c >= 0 ? fresh ? `${nm(c)}, 내려가는 중` : `${nm(c)}: ${GG.esc(hit(c))}` : '이름을 누르면 내려가요'}</p>
 <div class="lad" style="--n:${s.n}"><div class="lr">${s.open.map((o, i) => `<button data-a="go" data-v="${i}" class="${i === c ? 'on' : o ? 'ok' : ''}">${nm(i)}</button>`).join('')}</div>
 <svg viewBox="0 0 ${VW()} ${VH()}" preserveAspectRatio="none" aria-hidden="true"><path d="${s.res.map((_, i) => `M${X(i)} 0V${VH()}`).join('')}${any ? bars : ''}" class="ln"/>${c >= 0 ? `<path d="${path(c)}" class="pt${fresh ? ' an' : ''}" pathLength="1"/>` : ''}</svg>${any ? '' : '<p class="lcv">가로줄은 아직 가려 뒀어요</p>'}
-<div class="lr lb">${s.res.map((r, k) => `<div class="${c >= 0 && L.end(s.L, c) === k ? 'on' : ''}${r === '당첨' ? ' w' : ''}">${GG.esc(r)}</div>`).join('')}</div></div>
-${any ? `<div class="card"><ul class="ll">${s.open.map((o, i) => o ? `<li><span>${nm(i)}</span><b class="${hit(i) === '당첨' ? 'w' : ''}">${GG.esc(hit(i))}</b></li>` : '').join('')}</ul></div>` : ''}
+<div class="lr lb">${s.res.map((r, k) => `<div class="${c >= 0 && !fresh && L.end(s.L, c) === k ? 'on' : ''}${r === '당첨' ? ' w' : ''}">${GG.esc(r)}</div>`).join('')}</div></div>
+${any ? `<div class="card"><ul class="ll">${s.open.map((o, i) => o && !(fresh && i === c) ? `<li><span>${nm(i)}</span><b class="${hit(i) === '당첨' ? 'w' : ''}">${GG.esc(hit(i))}</b></li>` : '').join('')}</ul></div>` : ''}
 <div class="dock"><div class="two"><button class="b" data-a="every" ${all ? 'disabled' : ''}>모두 보기</button><button class="go" data-a="make">새 사다리</button></div></div></div>`;
   },
   act: {
     mode(v) { s.mode = +v; }, bump(v, b) { const k = b.dataset.k; s[k] = GG.lim(s[k] + +v, k === 'n' ? 2 : 1, k === 'n' ? 8 : 7); s.win = GG.lim(s.win, 1, s.n - 1); }, write() { sheet(); return false; },
-    make() { Object.assign(s, { st: 'play', L: L.make(s.n, Math.random), res: result(), open: Array(s.n).fill(0), cur: -1 }); },
-    go(v) { s.cur = +v; s.open = s.open.map((o, i) => i === +v ? 1 : o); fresh = true; setTimeout(() => { fresh = false; }); GG.buzz(20); }, every() { s.open = s.open.map(() => 1); }, set() { s.st = 'set'; },
+    make() { stop(); Object.assign(s, { st: 'play', L: L.make(s.n, Math.random), res: result(), open: Array(s.n).fill(0), cur: -1 }); },
+    go(v) { s.cur = +v; s.open = s.open.map((o, i) => i === +v ? 1 : o); clearTimeout(fresh); fresh = GG.calm() ? 0 : setTimeout(() => { fresh = 0; GG.buzz(40); if (GG.now() && GG.now().id === 'ladder') GG.draw(); }, 1850); GG.buzz(20); }, every() { stop(); s.open = s.open.map(() => 1); }, set() { stop(); s.st = 'set'; },
   },
   css: `
 .ls{padding:14px 0 12px;font-size:23px;font-weight:700;letter-spacing:-.035em;min-height:62px}

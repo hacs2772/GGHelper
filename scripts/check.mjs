@@ -251,6 +251,15 @@ console.log('14) 윷놀이 · 블랙잭 · 사다리 · 낱말');
   ok(BG.best(5, on(5, 0, 1, 2, 3))[0].join() === '4,1,0' && BG.best(5, on(5))[0][0] === 12 && BG.best(3, on(3, 0, 1, 6, 4))[0][1] === 2, '빙고 다음 칸');
 }
 
+console.log('오목');
+{
+  const O = require('../calc/omok.js'), N = O.N, at = t => { const B = Array(N * N).fill(0); t.split('/').forEach((r, y) => [...r].forEach((c, x) => { B[(y + 4) * N + x + 4] = c === 'X' ? 1 : c === 'O' ? 2 : 0; })); return B; }, I = (x, y) => (y + 4) * N + x + 4;
+  ok(O.double3(at('..../.XX./X.../X...'), I(0, 1), 1) && O.double3(at('...../..X.X/.X.../.X...'), I(1, 1), 1), '쌍삼 (붙은 셋, 띈 셋)'); ok(!O.double3(at('..../.XXO/X.../X...'), I(0, 1), 1) && !O.double3(at('...../.XXX./X..../X....'), I(0, 1), 1), '막힌 셋과 4-3은 쌍삼이 아니에요');
+  ok(O.five(at('XXXXX'), I(2, 0)).length === 5 && O.five(at('XXXXXX'), I(0, 0)).length === 6 && !O.five(at('XXXX'), I(0, 0)) && O.five(at('X/.X/..X/...X/....X'), I(4, 4)), '다섯 줄');
+  const w = O.best(at('XXXX/OOOO'), 1, true); ok([I(-1, 0), I(4, 0)].includes(w.i) && w.why === 'win', '이길 수 있으면 바로'); const b = O.best(at('OXXXX/.....'), 2, true); ok(b.i === I(5, 0) && b.why === 'block', '넷은 막아요'); ok([I(-1, 0), I(3, 0), I(-2, 0), I(4, 0)].includes(O.best(at('XXX/...OO'), 2, true).i), '열린 셋은 막아요'); ok(O.best(Array(N * N).fill(0), 1, true).i === 112, '첫 수는 한가운데');
+  let sd = 5, win = 0; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647; for (let g = 0; g < 6; g++) { const B = Array(N * N).fill(0); let c = 1; for (let n = 0; n < 200; n++) { const lv = (c === 1) === (g % 2 === 0) ? 1 : 0, m = O.best(B, c, true, lv, rnd); if (B[m.i] || O.double3(B, m.i, c)) { ok(false, '둘 수 없는 자리'); break; } B[m.i] = c; if (O.five(B, m.i)) { win += lv; break; } c = 3 - c; } } ok(win >= 5, `보통이 쉬움을 ${win}/6 이겨요`);
+}
+
 console.log('15) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
@@ -263,13 +272,13 @@ console.log('15) 파일 목록');
   const code = ['app.css', 'app.js', ...games.map(g => 'games/' + g)].map(rd).join('\n');
   for (const m of code.matchAll(/url\(((?:photos|fonts)\/[^)$]+)\)/g)) files.add(m[1]);
   for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
-  for (const n of ['yut0', 'yut1', 'yut2', ...[1, 2, 3, 4, 5, 6].map(i => 'die' + i)]) files.add(`photos/${n}.png`);
+  for (const n of ['yut0', 'yut1', 'yut2', 'stone0', 'stone1', ...[1, 2, 3, 4, 5, 6].map(i => 'die' + i)]) files.add(`photos/${n}.png`);
   // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
   const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
   ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); const big = [...code.matchAll(/\bid: '([a-z]+)', name: '[^']+', big: '/g)].map(m => m[1]); for (const id of ids) if (!big.includes(id)) files.add(`photos/${id}.jpg`);
   // 질문 카드 · 폭탄 돌리기 글이 겹치지 않는지, 게임마다 몇 명이 하는지 적었는지
   for (const [g, name] of [['talk', 'TWO'], ['talk', 'KNOW'], ['talk', 'DARE'], ['bomb', 'Q']]) { const t = rd(`games/${g}.js`).match(new RegExp(`const ${name} = (['\`])([\\s\\S]*?)\\1\\.split\\('(.)'`)), a = t ? t[2].split(t[3]) : []; ok(a.length > 60 && new Set(a).size === a.length && a.every(x => x.trim() && (name !== 'TWO' || x.split('/').length === 2)), `${g} ${name} ${a.length}개, 겹친 것: ` + a.filter((x, i) => a.indexOf(x) !== i).join(' ')); }
-  ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 20, '게임마다 man (몇 명)');
+  ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 23, '게임마다 man (몇 명)');
   // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
   for (const g of games) { const t = rd('games/' + g), i = t.indexOf('  act: {'); if (i < 0) continue; let d = 0, top = ''; for (let j = i + 7; j < t.length; j++) { if ('{(['.includes(t[j])) { d++; if (d > 1) continue; } else if ('})]'.includes(t[j])) { if (!--d) break; if (d === 1) top += '|'; continue; } if (d === 1) top += t[j]; } const n = [...top.matchAll(/([a-z0-9]+)\|/g)].map(m => m[1]); ok(new Set(n).size === n.length, `games/${g} act 이름이 겹쳐요: ` + n.filter((x, k) => n.indexOf(x) !== k).join(' ')); }
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);

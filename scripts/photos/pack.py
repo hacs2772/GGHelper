@@ -16,6 +16,12 @@ for i in range(6):
     body=c.convert('RGB').point(lambda v:int(255*(v/255)**1.5));body.paste(w,(0,0),m);body.putalpha(al);body.resize((132,132),Image.LANCZOS).save(f'photos/chip{i}.png',optimize=True)
 # 트럼프 뒷면
 b=Image.open(T+'back.png').convert('RGB').resize((250,350),Image.LANCZOS);b.save('photos/back.jpg',quality=80,optimize=True)
+# 오목: 바둑판 나무와 바둑돌
+if os.path.exists(R+'kaya.png'):
+    from PIL import ImageStat;k=Image.open(R+'kaya.png').convert('RGB').resize((720,720),Image.LANCZOS);a=ImageStat.Stat(k).mean # 진한 나무색으로 맞춰요
+    Image.merge('RGB',[c.point(lambda v,m=m,a=a:min(255,int(m*(v/a)**1.6))) for c,m,a in zip(k.split(),(207,164,106),a)]).save('photos/kaya.jpg',quality=80,optimize=True)
+    for i in(0,1):
+        c=Image.open(f'{R}stone{i}.png').convert('RGBA');c.crop(c.getbbox()).resize((132,132),Image.LANCZOS).save(f'photos/stone{i}.png',optimize=True)
 if os.path.exists(R+'icon.png'):
     im=Image.open(R+'icon.png').convert('RGB')
     for s,n in((192,'icon-192.png'),(512,'icon-512.png'),(512,'icon-maskable-512.png')):im.resize((s,s),Image.LANCZOS).quantize(255,dither=1).save(n,optimize=True)

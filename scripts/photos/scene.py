@@ -36,9 +36,9 @@ def ground(kind):
         for x,(p,c) in zip(e,cs):x.position=p;x.color=(*c,1)
         L.new(src,r.inputs[0]);return r
     bu=N.new('ShaderNodeBump')
-    if kind in('oak','walnut'):
+    if kind in('oak','walnut','kaya'):
         q=noise(1.2,(.05,1.3,1),12,.68);f=noise(9,(.03,2.2,1),6,.7)
-        cs=[(.3,(.20,.095,.04)),(.5,(.36,.19,.085)),(.7,(.50,.29,.14))] if kind=='oak' else [(.3,(.030,.013,.007)),(.52,(.085,.038,.018)),(.72,(.15,.072,.034))]
+        cs=[(.3,(.20,.095,.04)),(.5,(.36,.19,.085)),(.7,(.50,.29,.14))] if kind=='oak' else [(.25,(.50,.29,.11)),(.5,(.62,.39,.17)),(.75,(.70,.47,.22))] if kind=='kaya' else [(.3,(.030,.013,.007)),(.52,(.085,.038,.018)),(.72,(.15,.072,.034))]
         r=ramp(q.outputs[0],cs);g=ramp(f.outputs[0],[(.38,(.45,.45,.45)),(.55,(1,1,1))]);mx=N.new('ShaderNodeMixRGB');mx.blend_type='MULTIPLY';mx.inputs[0].default_value=.55;L.new(r.outputs[0],mx.inputs[1]);L.new(g.outputs[0],mx.inputs[2]);L.new(mx.outputs[0],b.inputs['Base Color'])
         b.inputs['Roughness'].default_value=.38;L.new(f.outputs[0],bu.inputs['Height']);bu.inputs['Strength'].default_value=.12
     else:
@@ -224,5 +224,32 @@ if name=='clock':
     for sx,h in((-4.7,.7),(4.7,1.5)):
         bpy.ops.mesh.primitive_cylinder_add(radius=.75,depth=h,vertices=64,location=(sx,0,9.4+h/2));o=bpy.context.object;k=o.modifiers.new('b','BEVEL');k.width=.12;k.segments=3;o.data.materials.append(brass)
     cam((-7,-34,13),(.2,0,5.0),62,3.4,(0,-2.6,5))
+def stone(x,y,b,z=0,r=1.09):
+    m=mat('st'+str(b),Base_Color=(.012,.012,.014) if b else (.80,.79,.74),Roughness=.34 if b else .22,Coat_Weight=.15 if b else .5)[0]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=96,ring_count=48,location=(x,y,z+r*.42));o=bpy.context.object;o.scale=(1,1,.42);o.data.materials.append(m);bpy.ops.object.shade_smooth()
+if name=='kaya': # 바둑판 나무를 위에서
+    ground('kaya');world('interior',.9,60);light(-26,20,60,60,60000);cam((0,0,60),(0,.01,0),90,16)
+if name in('stone0','stone1'): # 바둑돌 한 알 (배경 투명)
+    stone(0,0,name=='stone0');world('interior',.6,80);light(-14,12,26,10,22000);S.render.film_transparent=True;cam((0,-.6,30),(0,0,.4),200,16)
+if name=='omok':
+    ground('kaya');world('interior',.45,30);light(-32,24,30,14,56000);D=2.3
+    for i in range(-9,10):
+        for w,d,x,y in((.07,D*18,i*D,0),(D*18,.07,0,i*D)):
+            bpy.ops.mesh.primitive_plane_add(size=1,location=(x,y,.004));o=bpy.context.object;o.scale=(w,d,1);o.data.materials.append(blk)
+    for x,y,b in((-2,-1,1),(-1,0,1),(0,1,1),(1,2,1),(-3,-2,0),(0,0,0),(1,0,0),(0,-1,0),(1,1,1),(-1,1,0),(2,0,1),(2,3,0),(-1,3,1),(3,1,0)):stone(x*D+random.uniform(-.09,.09),y*D+random.uniform(-.09,.09),b)
+    cam((-7,-22,14),(.2,1.0,0),56,2.2,(-1.5,-1.2,.5))
+if name=='cards': # 원카드 한창: 버린 카드 더미와 뽑을 더미
+    ground('oak');world('interior',.45,40);light(-32,24,32,16,60000);light(26,-10,28,24,8000,(.8,.88,1))
+    for k in range(14):card('back',6.6+random.uniform(-.12,.12),1.6+random.uniform(-.1,.1),-7+random.uniform(-1.5,1.5),k*.05)
+    for t,x,y,r in(('10S',-4.6,2.8,34),('QC',-1.0,3.2,-28),('KH',-4.4,-.2,-14),('AS',-1.2,-.2,20),('7D',-2.6,.8,-5)):card(t,x,y,r,(['10S','QC','KH','AS','7D'].index(t))*.06)
+    cam((-1,-22,21),(1.0,.7,0),54,2.4,(-2.6,-1,.2))
+if name=='wheel': # 종이로 만든 돌림판과 압정
+    ground('oak');world('interior',.5,30);light(-32,24,32,16,60000);e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
+    slab(17,17,.06,8.49,tex('wheel',.85,0,.04),e,0,0,.05,13)
+    pin=mat('pin',Base_Color=(.55,.012,.02),Roughness=.18,Coat_Weight=.8)[0]
+    for r1,r2,h,z in((.95,.75,.35,.1),(.45,.45,1.1,.45),(.85,1.0,.45,1.45)):
+        bpy.ops.mesh.primitive_cone_add(radius1=r1,radius2=r2,depth=h,vertices=64,location=(0,0,z+h/2));o=bpy.context.object;k=o.modifiers.new('b','BEVEL');k.width=.09;k.segments=4;o.data.materials.append(pin);bpy.ops.object.shade_smooth()
+    me=bpy.data.meshes.new('ar');me.from_pydata([(-1.1,11.4,.12),(1.1,11.4,.12),(0,8.0,.12)],[],[(0,2,1)]);o=bpy.data.objects.new('ar',me);C.objects.link(o);me.materials.append(pin)
+    cam((-3,-21,20.5),(.3,.5,0),46,2.8,(0,-1.5,0))
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
 S.render.threads_mode='FIXED';S.render.threads=TH;S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.render.image_settings.file_format='PNG';S.render.filepath=f'{B}/r/{name}.png';bpy.ops.render.render(write_still=True)

@@ -60,3 +60,15 @@ def dial(out,mn,seed):
         s,o=np.sin(a),np.cos(a);d.polygon([(c-o*w,c-s*w),(c+s*l,c-o*l),(c+o*w,c+s*w),(c-s*90,c+o*90)],fill=k)
     hand(np.pi*mn/30,470,20);hand(np.pi/6*(11+mn/60),300,28);hand(np.pi*seed/30,500,7,(190,30,28));d.ellipse((c-36,c-36,c+36,c+36),fill=(16,16,18));im.filter(ImageFilter.GaussianBlur(.7)).save(f'tex/{out}.png')
 dial('dial1',48,20);dial('dial2',55,41)
+# 돌림판: 종이에 색연필로 칠하고 펜으로 적은 것
+def wheel(out,L,seed=21,W=1600):
+    im=paper(W,W,seed);c=W/2;random.seed(seed);n=len(L);lay=Image.new('RGBA',(W,W),(0,0,0,0));q=ImageDraw.Draw(lay);col=[(206,70,62),(236,190,84),(92,140,176),(120,160,104)]
+    for i in range(n):
+        a,b=360*i/n,360*(i+1)/n;m=Image.new('L',(W,W),0);ImageDraw.Draw(m).pieslice((40,40,W-40,W-40),a,b,fill=255);h=Image.new('RGBA',(W,W),(0,0,0,0));hd=ImageDraw.Draw(h);y=0
+        while y<W*2:hd.line((0,y,y*1.0,0),fill=(*col[i%4],random.randint(120,175)),width=random.randint(7,11));y+=random.uniform(9,13)
+        z=Image.new('RGBA',(W,W),(0,0,0,0));z.paste(h,(0,0),m);lay=Image.alpha_composite(lay,z)
+    im.paste(lay,(0,0),lay);d=ImageDraw.Draw(im)
+    for i in range(n):
+        a=2*np.pi*i/n;pen(d,[(c,c),(c+(c-40)*np.cos(a),c+(c-40)*np.sin(a))],ink,8);t=Image.new('RGBA',(W,W),(0,0,0,0));ImageDraw.Draw(t).text((c+c*.56,c),L[i],font=ImageFont.truetype(PEN,190),fill=ink,anchor='mm');t=t.rotate(-360*(i+.5)/n,resample=Image.BICUBIC);im.paste(t,(0,0),t)
+    pen(d,[(c+(c-40)*np.cos(t),c+(c-40)*np.sin(t)) for t in np.linspace(0,6.3,120)],ink,9);im.filter(ImageFilter.GaussianBlur(.8)).save(f'tex/{out}.png')
+wheel('wheel',['짜장면','김밥','피자','떡볶이','치킨','라면','햄버거','국밥'])
