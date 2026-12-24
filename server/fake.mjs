@@ -49,6 +49,13 @@ export const fake = http.createServer(async (q, s) => {
     const Q = u.searchParams; if (Q.get('serviceKey') !== 'S+K/=' || S.keyBad) return out(403, { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR', returnAuthMsg: '등록되지 않은 서비스키', returnReasonCode: '30' } } });
     const L = stockDay(Q.get('basDt')), n = +Q.get('numOfRows'), pg = +Q.get('pageNo'); return out(200, { response: { header: { resultCode: '00', resultMsg: 'NORMAL SERVICE.' }, body: { numOfRows: n, pageNo: pg, totalCount: L.length, items: { item: L.slice((pg - 1) * n, pg * n) } } } });
   }
+  if (p === '/1160100/GetKrxListedInfoService_V3/getItemInfo_V3' || p === '/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2') {
+    const Q = u.searchParams, send = L => out(200, { response: { header: { resultCode: '00', resultMsg: 'NORMAL SERVICE.' }, body: { numOfRows: 100, pageNo: 1, totalCount: L.length, items: L.length ? { item: L } : '' } } }); if (Q.get('serviceKey') !== 'S+K/=' || S.noMoney) return out(403, { OpenAPI_ServiceResponse: { cmmMsgHeader: { returnReasonCode: '30' } } });
+    if (p.includes('Krx')) { const c = Q.get('likeSrtnCd'); return send(c === '000090' ? [] : [{ basDt: '20261222', srtnCd: 'A' + c, isinCd: 'K', mrktCtg: 'KOSPI', itmsNm: 'x', crno: '1301110' + c, corpNm: 'x' }]); }
+    // 항목 이름과 글자 모양은 진짜 답(2025년 별도 요약)을 옮긴 공개 자료와 같게
+    const y = (bizYear, k, s, o, basDt = bizYear + '1231') => ({ basDt, crno: Q.get('crno'), bizYear, fnclDcd: k ? '110' : '120', fnclDcdNm: k ? '연결요약재무제표' : '별도요약재무제표', enpSaleAmt: String(s), enpBzopPft: String(o), iclsPalClcAmt: '1', enpCrtmNpf: String(o * .8), enpTastAmt: '9', enpTdbtAmt: '300000000000', enpTcptAmt: '100000000000', enpCptlAmt: '5', fnclDebtRto: '300', curCd: 'KRW' });
+    return send(Q.get('crno').endsWith('000020') ? [y('2025', 0, 5e11, 1e10)] : [y('2025', 1, 26e11, 45e10), y('2025', 0, 1e11, 1e9), y('2023', 1, 2e12, -5e10), y('2024', 1, 1e12, 1e10, '20240630'), y('2024', 1, 22e11, 3e11), y('2022', 1, 18e11, 1e11), y('2021', 1, 15e11, 1e11)]);
+  }
   if (p === '/search/v1/news') {
     if (q.headers['x-ncp-apigw-api-key-id'] !== 'NI' || q.headers['x-ncp-apigw-api-key'] !== 'NSK' || S.newsBad) return out(401, { error: { errorCode: '200', message: 'Authentication Failed', details: '' } });
     const nm = u.searchParams.get('query').replace(' 주가', ''), ago = h => new Date(Date.now() - h * 36e5).toUTCString().replace('GMT', '+0000'), it = (title, h, link, d = '') => ({ title, originallink: 'https://www.shinmun.example/a' + h, link, description: d, pubDate: ago(h) });

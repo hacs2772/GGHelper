@@ -218,6 +218,8 @@ console.log('13) 주식');
   const V = K.today(T), F = Object.values(R.flow); ok(V.get('up').f === 'up' && V.get('down').f === 'down' && V.get('flat').f === 'flat' && !V.has('gone') && !V.get('small').big, '흐름: ' + [...V].map(([c, v]) => c + ' ' + v.f).join(', '));
   ok(F.reduce((a, x) => a + x.n, 0) === R.base.n && R.flow.up.up > .99 && R.flow.down.up === 0 && R.flow.up.hi === 8 && R.flow.down.hi === -8, `흐름을 다 더하면 아무거나와 같아요 (${F.map(x => x.n).join(' + ')}), 한 달 뒤 ${R.flow.up.hi}%`);
   ok(V.get('up').good.length && !V.get('up').bad.length && V.get('down').bad.length && /팔고 싶을 때/.test(V.get('small').bad[0]) && [...V.values()].every(v => v.good.length <= 3 && v.bad.length <= 3), '좋은 점 · 조심할 점: ' + V.get('down').bad.join(' / ')); ok(/비슷/.test(K.outlook({ n: 40000, up: .52 }, { up: .5 })) && /적었어요/.test(K.outlook({ n: 40000, up: .4 }, { up: .5 })) && /믿기/.test(K.outlook({ n: 300, up: .9 }, { up: .5 })), '전망 한마디');
+  const Y = (...a) => a.map(([s, o], i) => ({ y: 2023 + i, s, o, n: o, d: 10, e: 100 })), E1 = K.earn(Y([100, 10], [100, 10], [130, 40])), E2 = K.earn(Y([100, 5], [100, -5], [80, -9])), E3 = K.earn(Y([100, -5], [100, 5])); ok(E1.good.join('|') === '2025년에 남긴 돈이 한 해 전보다 4.0배가 됐어요|2025년에 판 돈이 한 해 전보다 30% 늘었어요|빚이 회사 돈의 절반도 안 돼요' && !E1.bad.length, E1.good.join('|')); ok(E2.bad.join('|') === '2년 이어서 장사로 손해를 봤어요|2025년에 판 돈이 한 해 전보다 20% 줄었어요', E2.bad.join('|')); ok(/손해였는데/.test(E3.good[0]) && !K.earn([]).good.length, '실적 말');
+  const D = [{ y: 2025, s: null, o: null, n: 1, d: 900, e: 100 }]; ok(K.earn(D, '가나전자').bad[0] === '빚이 회사 돈의 9.0배예요' && !K.earn(D, '파하은행').bad.length && K.earn([{ ...D[0], e: -1 }], '가').bad.length === 1, '빚'); ok([301e12, 2.34e12, 4520e8, -31e8, 5e6].map(K.cash).join() === '301조,2.3조,4,520억,−31억,500만', [301e12, 2.34e12, 4520e8, -31e8, 5e6].map(K.cash).join());
   function near(x, y, e) { return Math.abs(x - y) <= e; }
 }
 
@@ -293,7 +295,9 @@ console.log('15) 파일 목록');
     if (f !== 'sw.js') ok(sw.includes(`'./${f}'`), `sw.js 목록에 ${f}가 없어요`);
     ok(f.includes('/') ? dock.includes(`COPY ${f.split('/')[0]}/`) : new RegExp(`COPY [^\\n]*\\b${f.replace(/\./g, '\\.')}\\b`).test(dock), `Dockerfile COPY에 ${f}가 없어요`);
   }
-  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
+  // 열쇠 넣기 파일: 한글이 안 깨지게 BOM, 열쇠 이름은 .env.example · docker-compose.yml 과 같게
+  { const ps = rd('scripts/keys.ps1'), K = [...ps.matchAll(/; k = @\(([^)]*)\)/g)].flatMap(m => m[1].match(/[A-Z_]+/g)), env = rd('.env.example'), dc = rd('docker-compose.yml'); ok(ps.charCodeAt(0) === 0xFEFF, 'scripts/keys.ps1 앞에 BOM이 없어요 (윈도우에서 한글이 깨져요)'); ok(K.length === 7 && K.every(k => new RegExp(`^${k}=`, 'm').test(env) && dc.includes('${' + k)), '열쇠 이름이 서로 달라요: ' + K); }
+  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell', 'money', 'news', 'open'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
   ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
   for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }

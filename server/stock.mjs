@@ -6,25 +6,22 @@
 import fs from 'node:fs/promises';
 import { gzip, gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
-import { gate, ask, Stop, sleep } from './gate.mjs';
+import { gate, Stop, sleep } from './gate.mjs';
+import { open, num } from './open.mjs';
 import STOCK from '../calc/stock.js';
 const zip = promisify(gzip), unzip = promisify(gunzip), DAY = 864e5, KST = 9 * 36e5, WANT = 420, BACK = 640, ROWS = 1000;
-const dstr = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, ''), num = v => +String(v ?? '').replace(/,/g, '') || 0;
+const dstr = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
 const rest = () => new Promise(r => setImmediate(r));
 
-export function stock({ key, base = 'https://apis.data.go.kr', dir, onDay = async () => { }, perSec = 5, now = () => Date.now() }) {
-  const G = gate([[perSec, 1]]), K = /%[0-9A-Fa-f]{2}/.test(key) ? key : encodeURIComponent(key); // 열쇠는 두 가지 모양(Encoding · Decoding) 다 돼요
+export function stock({ key, base, dir, onDay = async () => { }, perSec = 5, now = () => Date.now() }) {
+  const G = gate([[perSec, 1]]), call = open({ key, base, turn: () => G.turn() });
   const box = dir + '/stock'; let have = [], none = {}, S = { why: 'wait', got: 0, of: 0 }, co = new Map(), list = [], rec = null, day = '';
 
   // 하루치. 쉬는 날이거나 아직 안 나온 날이면 null
   async function one(d) {
     const out = []; let all = 1;
     for (let page = 1; out.length < all && page <= 12; page++) {
-      const r = await ask(`${base}/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3?serviceKey=${K}&resultType=json&numOfRows=${ROWS}&pageNo=${page}&basDt=${d}`, {}, () => G.turn()), t = await r.text();
-      let j = null; try { j = JSON.parse(t); } catch (e) { }
-      const code = j && j.OpenAPI_ServiceResponse ? String((j.OpenAPI_ServiceResponse.cmmMsgHeader || {}).returnReasonCode) : (/<returnReasonCode>(\d+)/.exec(t) || [])[1], res = j && (j.response || j), rc = res && res.header && String(res.header.resultCode);
-      if (code || !r.ok || !res || !res.body || rc && rc !== '00' && rc !== '0') { const c = code || rc || 'http ' + r.status; throw new Stop(/^(20|29|30|31|32|33)$/.test(c) || !code && (r.status === 401 || r.status === 403) ? 'key' : 'busy', '주식 ' + c); }
-      const it = res.body.items && res.body.items.item, L = Array.isArray(it) ? it : it ? [it] : []; all = num(res.body.totalCount); if (!L.length) break; out.push(...L);
+      const { L, all: n } = await call('GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3', { numOfRows: ROWS, pageNo: page, basDt: d }, '주식'); all = n; if (!L.length) break; out.push(...L);
     }
     if (!out.length) return null; if (out.length < all) throw new Stop('busy', `주식 ${d} ${out.length}/${all}`);
     return out.filter(x => /^(KOSPI|KOSDAQ)$/.test(x.mrktCtg)).map(x => [String(x.srtnCd).replace(/^A(?=\d{6}$)/, ''), x.itmsNm, num(x.clpr), num(x.vs), Math.round(num(x.trPrc) / 1e6), Math.round(num(x.mrktTotAmt) / 1e8)]);
@@ -80,5 +77,5 @@ export function stock({ key, base = 'https://apis.data.go.kr', dir, onDay = asyn
     one(q) { const x = co.get(q); if (!x) return { state: 'err', why: list.length ? 'none' : S.why || 'wait' }; const f = rec && x.see && x.see.big && rec.flow[x.see.f]; return { state: 'ok', day, ...pub(x), h: x.h, see: x.see, past: f ? { ...f, base: rec.base } : undefined }; },
     rec() { return rec ? { state: 'ok', why: S.why || undefined, ...rec } : S.why && S.why !== 'wait' && !on ? { state: 'err', why: S.why } : { state: 'read', got: S.got, of: S.of }; },
   };
-  return { start, look, api, get day() { return day; }, get co() { return co; }, name: c => (co.get(c.slice(0, 5) + '0') || co.get(c) || {}).nm || '', stop: () => { stop = true; } };
+  return { start, look, api, get day() { return day; }, get co() { return co; }, name: c => (co.get(c.slice(0, 5) + '0') || co.get(c) || {}).nm || '', base: c => co.has(c.slice(0, 5) + '0') ? c.slice(0, 5) + '0' : co.has(c) ? c : '', stop: () => { stop = true; } };
 }

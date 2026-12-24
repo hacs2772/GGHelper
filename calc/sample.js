@@ -65,7 +65,8 @@
     const rec = { state: 'ok', ...await STOCK.scan({ days: N, co: CO }) }, see = STOCK.today({ days: N, co: CO });
     const one = c => { const x = co.find(y => y.c === c), v = see.get(c); return { state: 'ok', ...x, see: v, past: { ...rec.flow[v.f], base: rec.base } }; };
     const news = nm => [[`${nm}, 석 달 실적 발표 앞두고 거래 늘어`, 3], [`${nm} 새 공장 내년에 문 연다`, 27], [`같은 업종 회사들 나란히 움직여, ${nm}도`, 75]].map(([t, h]) => ({ t, s: '예시 신문', at: Date.now() - h * HOUR }));
-    return { co, one, news, rec, L: [mine(0, 64800, 25, 15, 5), mine(6, 61500, 40, 0, 10), mine(3, 25100, 60, 20, 0), { ...mine(9, 0, 0, 5, 5), at: 183500 }] };
+    const money = c => { const k = co.findIndex(y => y.c === c), r = rng(k * 77 + 5), s0 = 10 ** (11.6 + r() * 1.8), g = .94 + r() * .3, m = -.03 + r() * .16, last = new Date().getFullYear() - 1, d = .3 + r() * 2.2; return { state: 'ok', all: k % 3 !== 0, y: [3, 2, 1, 0].map(a => { const s = s0 * g ** (3 - a) * (.96 + r() * .08), o = s * (m + (r() - .5) * .05), e = s0 * .8; return { y: last - a, s, o, n: o * .76, d: e * d, e }; }) }; };
+    return { co, one, news, money, rec, L: [mine(0, 64800, 25, 15, 5), mine(6, 61500, 40, 0, 10), mine(3, 25100, 60, 20, 0), { ...mine(9, 0, 0, 5, 5), at: 183500 }] };
   }
   return { lol, maple, stock };
 });

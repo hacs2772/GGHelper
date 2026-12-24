@@ -21,6 +21,8 @@
   - **숫자는 코드가 세고 AI는 말로만 풀어요.** AI가 쓴 글에 숫자가 있으면 버려요. 이름 · 길드 · 월드는 AI에게 안 보내요. 모델 이름은 코드에 적지 않아요 (가장 새것을 저절로)
   - 주식 `stock.mjs`는 하루치씩 `/data/stock/`에 모으고 조건은 `calc/stock.js`가 세요. 알람 `bell.mjs`는 웹 푸시 (열쇠는 처음 켤 때 스스로 만들어 `/data/push.json`). 자동매매 · 증권 계좌 · "사세요" 금지, 예전에 맞은 비율은 늘 아무거나 샀을 때와 나란히
   - 전망은 `STOCK.today`(흐름 다섯 가지 · 좋은 점 · 조심할 점)와 `scan().flow`(같은 흐름의 한 달 뒤). "오를 거예요"처럼 맞히는 말 금지. 기사 `news.mjs`는 제목 · 신문사 주소 · 시간만 보여 주고 저장하지 않아요. 열쇠(`NEWS_ID` · `NEWS_SECRET`)가 없으면 네이버로 가는 버튼만
+  - 실적 `money.mjs`는 시세와 같은 열쇠(공공데이터포털, 부르는 곳은 `open.mjs` 하나). 한 해에 한 번 나오는 값이고, 말은 `STOCK.earn`이 만들어요
+  - 열쇠를 더하면 `.env.example` · `docker-compose.yml` · `scripts/keys.ps1` · `docs/keys.md`를 같이 고쳐요. `keys.ps1`은 BOM이 있는 UTF-8이어야 윈도우에서 한글이 안 깨지고, PowerShell 5.1에 있는 말만 써요
   - 게임 회사 규칙: 부르는 속도 지키기(`gate.mjs`), 안내 문구(라이엇 · 넥슨) 지우지 않기, MMR 계산 · 게임 중 지시 금지, 넥슨 기록은 30일이 지나면 새로 받거나 지우기
   - 검사: `node server/test.mjs` (가짜 넥슨 · 라이엇 · AI `fake.mjs`로 15초). 처음이면 `server`에서 `npm ci`
 - 휴대폰에서 앱처럼 쓰는 **PWA** (`manifest.webmanifest`, `sw.js`). 한 번 열면 인터넷 없이도 돼요

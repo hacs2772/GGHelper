@@ -49,7 +49,7 @@
 | `og.jpg` | 카카오톡 등에 주소를 보낼 때 뜨는 그림 |
 | `sw.js` | 인터넷 없이 쓰기. `node scripts/build-sw.mjs`가 만들어요 |
 | `scripts/check.mjs` | 계산 · 파일 검사 (`node scripts/check.mjs`) |
-| `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + 기록 서버 + Cloudflare 터널 (`start.bat` / `stop.bat`) |
+| `Dockerfile`, `deploy/nginx.conf`, `docker-compose.yml` | nginx 웹 + 기록 서버 + Cloudflare 터널 (`start.bat` / `stop.bat`). 열쇠 넣기는 `keys.bat` → `scripts/keys.ps1` |
 
 스타 빌드의 순서와 인구수는 [Liquipedia](https://liquipedia.net/starcraft/) (CC BY-SA)를 따랐어요. 저그 9드론 · 9오버풀은 [클리앙 강좌](https://www.clien.net/service/board/lecture/13822361), 9투는 [sc1hub 글](https://sc1hub.com/boards/zvspboard/readPost?postNum=10).
 주식 값: 금융위원회 주식시세정보 ([공공데이터포털](https://www.data.go.kr/data/15094808/openapi.do), 공공누리 제1유형).

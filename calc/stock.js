@@ -75,8 +75,25 @@
   }
   // 흐름은 날마다 겹쳐 세니까, 한 달에 한 번만 센 것으로 쳐서 더 조심스럽게 말해요
   const outlook = (r, base) => verdict({ ...r, n: r.n / HOLD }, base).replace('산 것보다 잘 맞았어요', '산 것보다 오른 때가 많았어요').replace('산 것보다 못 맞았어요', '산 것보다 오른 때가 적었어요');
+  // 돈을 짧게: 301조 · 2.3조 · 4,520억
+  const cash = v => { const a = Math.abs(v), m = v < 0 ? '−' : ''; return a >= 1e13 ? `${m}${f0(a / 1e12)}조` : a >= 1e12 ? `${m}${(a / 1e12).toFixed(1)}조` : a >= 1e8 ? `${m}${f0(a / 1e8)}억` : a >= 1e4 ? `${m}${f0(a / 1e4)}만` : '0'; };
+  /* 실적 읽기: 해마다의 [{ y, s 매출, o 영업이익, n 순이익, d 빚, e 내 돈 }] → 좋은 점 · 조심할 점.
+     은행 · 보험처럼 남의 돈을 맡는 회사는 빚이 많은 것이 보통이라 빚 이야기를 빼요 */
+  function earn(Y, nm = '') {
+    const good = [], bad = [], z = Y[Y.length - 1], y = Y[Y.length - 2], ok = y && y.y === z.y - 1; if (!z) return { good, bad };
+    const how = (a, b) => (a / b - 1) * 100, big = g => g >= 200 ? `${(g / 100 + 1).toFixed(1)}배가 됐어요` : `${Math.abs(g).toFixed(0)}% ${g > 0 ? '늘었어요' : '줄었어요'}`;
+    if (z.o !== null) {
+      let k = 0; for (let i = Y.length - 1; i >= 0 && Y[i].o !== null && Y[i].o < 0 && (i === Y.length - 1 || Y[i].y === Y[i + 1].y - 1); i--) k++;
+      if (z.o < 0) bad.push(k > 1 ? `${k}년 이어서 장사로 손해를 봤어요` : `${z.y}년에 장사로 손해를 봤어요`);
+      else if (ok && y.o !== null && y.o < 0) good.push(`${y.y}년에는 손해였는데 ${z.y}년에는 돈을 남겼어요`);
+      else if (ok && y.o > 0) { const g = how(z.o, y.o); if (Math.abs(g) >= 10) (g > 0 ? good : bad).push(`${z.y}년에 남긴 돈이 한 해 전보다 ${big(g)}`); }
+    }
+    if (ok && z.s > 0 && y.s > 0) { const g = how(z.s, y.s); if (Math.abs(g) >= 10) (g > 0 ? good : bad).push(`${z.y}년에 판 돈이 한 해 전보다 ${big(g)}`); }
+    if (z.d !== null && z.e !== null && !/은행|금융|증권|보험|화재|생명|손해|캐피탈|카드|투자/.test(nm)) { if (z.e <= 0) bad.push('빚이 회사가 가진 것보다 많아요'); else { const r = z.d / z.e; if (r > 2) bad.push(`빚이 회사 돈의 ${r.toFixed(1)}배예요`); else if (r < .5) good.push('빚이 회사 돈의 절반도 안 돼요'); } }
+    return { good, bad };
+  }
   const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
   // 알람 값에 닿았는지: hi 이상 · lo 이하 (0은 안 건 것)
   const ring = (x, p) => x.hi > 0 && p >= x.hi ? 'u' : x.lo > 0 && p <= x.lo ? 'd' : '';
-  return { scan, today, verdict, outlook, FLOW, pct, ring, f0, RULE, NEED, HOLD, TOP };
+  return { scan, today, earn, cash, verdict, outlook, FLOW, pct, ring, f0, RULE, NEED, HOLD, TOP };
 });
