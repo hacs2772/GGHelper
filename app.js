@@ -39,7 +39,20 @@ const GG = (() => {
   const seg = (l, a, now, L, k = '', no = '') => `<div class="sgr"><span>${l}${no ? `<small>${no}</small>` : ''}</span><div role="group">${L.map(([v, t]) => `<button data-a="${a}" data-v="${v}"${k ? ` data-k="${k}"` : ''} class="${+now === v ? 'on' : ''}" aria-pressed="${+now === v}" ${no ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
   const tabs = (a, now, L) => `<div class="tabs">${L.map(([v, l]) => `<button data-a="${a}" data-v="${v}" class="${String(now) === String(v) ? 'on' : ''}"${String(now) === String(v) ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
   // 우리 서버(api/)에 묻기. body 가 있으면 보내기
-  const ask = async (p, body) => { const r = await fetch('api/' + p, { cache: 'no-store', ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw Error(r.status); return r.json(); };
+  const ask = async (p, body) => { const r = await fetch('api/' + p, { cache: 'no-store', ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); const js = /json/.test(r.headers.get('content-type') || ''); if (r.status === 401 && js && (await r.json()).why === 'lock') lockUp(); if (!r.ok || !js) throw Error(r.status); return r.json(); };
+  /* 친구 비밀번호: 서버가 401을 주면 앱을 덮어요. 폰마다 한 번만 적고(쿠키), 서버가 꺼져 있으면 묻지 않아요.
+     화면만 가리는 거라 진짜로 막는 것은 서버예요: 비밀번호 없이는 api/ 를 못 써요 */
+  function lockUp() {
+    if ($('#lk')) return; save('lock', 1); app.inert = true;
+    const e = document.body.appendChild(Object.assign(document.createElement('form'), { id: 'lk', noValidate: true })); e.innerHTML = '<h1>GGHelper</h1><label for="pw">친구 비밀번호</label><input class="ip" id="pw" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><p class="er" role="alert"></p><button class="go">들어가기</button><p class="foot">이 폰에서는 한 번만 적으면 돼요. 모르면 앱을 알려 준 친구에게 물어봐요.</p>';
+    const i = $('#pw'), b = e.querySelector('button'), say = t => { e.querySelector('.er').textContent = t; }; i.focus({ preventScroll: true });
+    e.onsubmit = async v => {
+      v.preventDefault(); if (b.disabled) return; if (!i.value.trim()) { say('비밀번호를 적어요'); return i.focus(); } b.disabled = true; say('');
+      try { const r = await ask('login', { pw: i.value }); if (r.ok) { drop('lock'); return location.reload(); } say(r.why === 'many' ? '너무 많이 틀렸어요. 15분 뒤에 다시 해요' : '비밀번호가 달라요. 다시 적어요'); i.select(); } catch (x) { say('지금 서버에 닿지 않아요. 조금 뒤에 다시 눌러요'); } b.disabled = false;
+    };
+  }
+  // 켤 때 한 번 물어봐요: 비밀번호가 있는 서버인지, 이 폰이 벌써 적었는지
+  const knock = () => { if (load('lock', 0)) lockUp(); if (/^https?:$/.test(location.protocol) && window.top === window) ask('on').then(r => { save('on', r); const e = $('#lk'); if (load('lock', 0)) drop('lock'); if (e) { e.remove(); app.inert = false; } }, () => { }); };
   // back 을 주면 "되돌리기" 버튼이 같이 나와요. 지우거나 처음으로 갈 때는 꼭 줘요
   let toastT, oops = null, toastN = 0;
   const toast = (t, ms = 2600, back = null) => {
@@ -131,7 +144,7 @@ const GG = (() => {
     root.classList.toggle('dark', !cur || !!cur.dark); root.dataset.g = id;
     document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper';
     hurt = false; if (cur && cur.enter) try { cur.enter(); } catch (e) { ouch(e); }
-    draw(1); // 첫 화면도 맨 위부터: 방금 한 게임이 맨 앞에 있어요
+    draw(1); // 첫 화면도 맨 위부터: 별표와 방금 한 게임이 맨 앞에 있어요
   }
   // 저장해 둔 것이 망가져서 게임이 안 열릴 때: 빈 화면 대신, 그 게임만 새로 시작하는 버튼 (지운 것은 ~ 를 붙여 남겨 둬요)
   let hurt = false; const ouch = e => { hurt = true; setTimeout(() => { throw e; }); };
@@ -154,12 +167,14 @@ const GG = (() => {
   // 글자를 자모로 풀어서 찾아요: "홀"을 치는 중인 "호"도, 첫소리만 친 "ㅎㄷ"도 홀덤을 찾아요
   const flat = s => s.toLowerCase().replace(/\s/g, '').normalize('NFKD'), first = s => s.replace(/[\u1161-\u11ff]/g, '');
   const recent = () => { const r = load('recent', null), l = load('last', ''); return Array.isArray(r) ? r : l ? [l] : []; };
+  const favs = () => { const f = load('fav', []); return Array.isArray(f) ? f : []; };
+  const STAR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
   const fits = (g, n) => !g.man || n >= g.man[0] && n <= g.man[1];
   function grid() {
-    const R = recent(), last = R[0], w = flat(q), at = g => { const i = R.indexOf(g.id); return i < 0 ? 99 : i; };
+    const R = recent(), F = favs(), last = R[0], w = flat(q), at = g => { const f = F.indexOf(g.id), i = R.indexOf(g.id); return f >= 0 ? f - 99 : i < 0 ? 99 : i; };
     const L = games.filter(g => { if (cat !== '전체' && g.cat !== cat || men && !fits(g, men)) return false; const n = flat(g.name + ' ' + (g.find || '')); return !w || n.includes(w) || first(n).includes(w); });
-    if (!w) L.sort((a, b) => at(a) - at(b)); // 요즘 한 게임 네 개까지 맨 앞에
-    return L.length ? `<div class="pg">${L.map(g => `<button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.big || g.name}</b></button>`).join('')}</div>`
+    if (!w) L.sort((a, b) => at(a) - at(b)); // 별표를 누른 게임, 그다음 요즘 한 게임 네 개
+    return L.length ? `<div class="pg">${L.map(g => `<div><button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.big || g.name}</b></button><button class="fv" data-a="fav" data-v="${g.id}" aria-pressed="${F.includes(g.id)}" aria-label="${g.name} 별표">${STAR}</button></div>`).join('')}</div>`
       : `<div class="none"><p>${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : `${men}명이 하는 게임은 여기에 없어요`}</p><button class="b" data-a="all">게임 모두 보기</button></div>`;
   }
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
@@ -186,7 +201,7 @@ const GG = (() => {
     sheet(t + '<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol><p class="foot">홈 화면 앱은 기록을 따로 저장해요. 여기에 적은 것을 가져가려면 먼저 첫 화면 아래의 "기록 옮기기"에서 복사해요</p>');
   }
   /* 기록 옮기기: 저장은 주소마다 · 홈 화면 앱마다 따로라서, 주소나 폰을 바꾸면 복사해서 가져가요 */
-  const SKIP = /^(last|undo|starrun)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
+  const SKIP = /^(last|undo|starrun|on|lock)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
   const pack = o => 'GG1.' + b64(JSON.stringify(o));
   // 남이 준 글을 붙여 넣을 수도 있어서, 화면에 끼어들 수 있는 글자는 빼요
   const wash = x => typeof x === 'string' ? x.replace(/[<>"]/g, '') : Array.isArray(x) ? x.map(wash) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [wash(k), wash(v)])) : x;
@@ -210,7 +225,7 @@ const GG = (() => {
     const url = location.origin + location.pathname, ok = /^https?:$/.test(location.protocol) && window.top === window && !/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
     if (!ok) return sheet(shead('친구 초대', '') + '<p class="m">내 도메인 주소로 열었을 때 그 주소의 QR이 나와요. 지금은 내 PC나 미리보기 화면이라 만들지 않았어요.</p>');
     let svg = ''; try { const c = qrcode(0, 'M'); c.addData(url); c.make(); svg = c.createSvgTag(6, 2); } catch (e) { }
-    sheet(shead('친구 초대', '친구 폰 카메라로 찍으면 바로 열려요') + `<div class="qr" role="img" aria-label="앱 주소 QR 코드">${svg}</div><p class="url">${url}</p><button class="b" data-a="copy" data-v="${url}">주소 복사</button>`);
+    sheet(shead('친구 초대', '친구 폰 카메라로 찍으면 바로 열려요') + `<div class="qr" role="img" aria-label="앱 주소 QR 코드">${svg}</div><p class="url">${url}</p><button class="b" data-a="copy" data-v="${url}">주소 복사</button>${(load('on', null) || {}).pw ? '<p class="foot">친구가 처음 열 때 비밀번호를 물어봐요. 비밀번호도 같이 알려 주세요.</p>' : ''}`);
   }
 
   /* ---------- 누르기 ---------- */
@@ -220,6 +235,7 @@ const GG = (() => {
     // PC 게임과 도구는 빼고, 요즘 안 한 것부터 골라요
     lucky() { const L = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
     oops() { const f = oops, s = cur && cur.step ? cur.step() : 0; oops = null; $('#toast').hidden = true; if (!f) return; f(); if (cur && cur.keep) cur.keep(); draw(!!(cur && cur.step && cur.step() !== s)); },
+    fav(v) { const F = favs(), on = !F.includes(v), g = by[v]; if (!g) return; save('fav', on ? [...F.filter(x => by[x]), v] : F.filter(x => x !== v)); draw(); toast(on ? `${J(g.name, '을', '를')} 맨 위에 뒀어요` : `${g.name} 별표를 뺐어요`); },
     names() { editNames(cur && cur.people ? cur.people() : NMAX); },
     voice() { voice = !voice; save('voice', voice); if (!voice) hush(); draw(); },
     reload() { location.reload(); },
@@ -265,7 +281,7 @@ const GG = (() => {
     names = load('names', []); if (!Array.isArray(names)) names = [];
     const id = location.hash.slice(1), st = history.state; spot = !!(st && st.s);
     if (by[id] && !(st && st.g)) { H(() => history.replaceState({}, '', base())); H(() => history.pushState({ g: id }, '', base() + '#' + id)); }
-    show(by[id] ? id : ''); moved();
+    show(by[id] ? id : ''); moved(); knock();
     if (isApp()) H(() => { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p) p.catch(() => { }); }); // 앱으로 넣은 폰에서는 기록을 함부로 지우지 말라고 부탁해요
   }
   function boot() {

@@ -1,6 +1,7 @@
 /* GGHelper 기록 서버: 열쇠를 여기에만 두고, 게임 회사에서 기록을 읽어 숫자로 바꿔 줘요.
    GET /api/on              무엇이 켜져 있는지 { maple, lol, stock, push, news, ai }
    /api/stock/...           주식 (stock.mjs) · 알람 (bell.mjs) · 기사 (news.mjs) · 실적 (money.mjs)   POST /api/poker  내 포커 숫자를 AI가 읽어요
+   POST /api/login { pw }   친구 비밀번호 (lock.mjs)
    GET /api/maple?q=이름    GET /api/lol?q=이름%23태그
      { state: read 읽는 중 · ok · err, why, step, got, of, at, data }  data 는 읽는 중에도 먼저 나온 만큼 있어요 */
 import http from 'node:http';
@@ -10,6 +11,7 @@ import { Stop } from './gate.mjs';
 import { riot } from './riot.mjs';
 import { nexon } from './nexon.mjs';
 import { FACTS } from './facts.mjs';
+import { lock } from './lock.mjs';
 import PLAY from '../calc/play.js';
 
 const E = process.env, DIR = E.DATA_DIR || '/data', HOUR = 36e5, DAY = 24 * HOUR, FRESH = 6 * HOUR, KEEP = 30 * DAY;
@@ -17,6 +19,7 @@ await fs.mkdir(DIR, { recursive: true });
 const rd = async f => { try { return JSON.parse(await fs.readFile(`${DIR}/${f}.json`, 'utf8')); } catch (e) { return null; } };
 const wr = async (f, v) => { const t = `${DIR}/${f}.${Math.random().toString(36).slice(2)}.tmp`; await fs.writeFile(t, JSON.stringify(v)); await fs.rename(t, `${DIR}/${f}.json`); };
 
+const LK = await lock({ pw: E.APP_PASSWORD, rd, wr }); // 비밀번호가 없으면 null
 const SRC = {};
 if (E.NEXON_KEY) SRC.maple = nexon({ key: E.NEXON_KEY, base: E.NEXON_URL || undefined, perSec: +E.NEXON_PER_SEC || 5 });
 if (E.RIOT_KEY) SRC.lol = riot({ key: E.RIOT_KEY, base: E.RIOT_URL || undefined, ddragon: E.DDRAGON_URL || undefined, names: await rd('champ'), keepNames: v => wr('champ', v).catch(() => { }) });
@@ -70,7 +73,7 @@ function view(S) {
 const news = new Map(); // 한 곳에서 하루에 새 이름 40개까지
 const many = (ip, max = 40) => { const d = Math.floor(Date.now() / DAY), x = news.get(ip); if (!x || x.d !== d) { if (news.size > 5000) news.clear(); news.set(ip, { d, n: 1 }); return false; } return ++x.n > max; };
 async function api(url, ip) {
-  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', news: !!NW, ai: !!talk };
+  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', news: !!NW, pw: !!LK, ai: !!talk };
   if (url.pathname === '/api/stock/news') { const nm = NW && ST.name((url.searchParams.get('c') || '').slice(0, 12)); return !NW ? { state: 'err', why: 'off' } : !nm ? { state: 'err', why: 'none' } : many('n' + ip, 400) ? { state: 'err', why: 'busy' } : NW(nm); }
   if (url.pathname === '/api/stock/money') { const c = MN && ST.base((url.searchParams.get('c') || '').slice(0, 12)); return !MN ? { state: 'err', why: 'off' } : !c ? { state: 'err', why: 'none' } : many('m' + ip, 400) ? { state: 'err', why: 'busy' } : MN(c); }
   const sk = /^\/api\/stock\/(find|my|one|rec)$/.exec(url.pathname); if (sk) return ST ? ST.api[sk[1]]((url.searchParams.get(/my|one/.test(sk[1]) ? 'c' : 'q') || '').normalize('NFC').slice(0, 300)) : { state: 'err', why: 'off' };
@@ -90,17 +93,21 @@ async function api(url, ip) {
 async function post(url, req, ip) {
   const o = req.headers.origin || ''; let host = ''; try { host = new URL(o).host; } catch (e) { } if (!/^application\/json/.test(req.headers['content-type'] || '') || host !== (req.headers['x-forwarded-host'] || req.headers.host)) return [403, {}];
   let s = ''; for await (const c of req) { s += c; if (s.length > 20000) return [413, {}]; } let b = null; try { b = JSON.parse(s); } catch (e) { } if (!b || typeof b !== 'object') return [400, {}];
+  if (LK && url.pathname === '/api/login') { const w = LK.login(b, ip); return w ? [200, { ok: false, why: w }] : [200, { ok: true }, { 'set-cookie': LK.cookie(/^https:/.test(o)) }]; }
+  if (LK && !LK.ok(req)) return [401, { why: 'lock' }];
   if (url.pathname === '/api/stock/bell') return [200, BL ? BL.set(b, 'https://' + host) : { ok: false, why: 'off' }];
   if (url.pathname === '/api/stock/test') return [200, BL ? await BL.test(b) : { ok: false, why: 'off' }];
   if (url.pathname === '/api/poker') return [200, await poker(b, ip)];
   return [404, {}];
 }
 const srv = http.createServer(async (req, res) => {
-  const out = (c, v) => { res.writeHead(c, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(v)); };
+  const out = (c, v, h = {}) => { res.writeHead(c, { ...h, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(v)); };
   try {
     const url = new URL(req.url, 'http://x'); const ip = req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress; if (req.method === 'POST') return out(...await post(url, req, ip)); if (req.method !== 'GET') return out(405, {});
     if (url.pathname === '/ping') return out(200, { ok: 1 });
-    const v = await api(url, ip); out(v ? 200 : 404, v || {});
+    if (LK && !LK.ok(req)) return out(401, { state: 'err', why: 'lock' });
+    // 쓰는 폰은 쿠키를 새로 줘서 기한이 안 끝나게
+    const v = await api(url, ip); out(v ? 200 : 404, v || {}, LK && url.pathname === '/api/on' ? { 'set-cookie': LK.cookie(/https/.test(req.headers['x-forwarded-proto'] || req.headers['cf-visitor'] || '')) } : {});
   } catch (e) { console.log('잘못', e.message); out(500, { state: 'err', why: 'busy' }); }
 });
 srv.listen(+E.PORT || 8080, () => console.log('켜졌어요', srv.address().port, 'maple', !!SRC.maple, 'lol', !!SRC.lol, 'stock', !!ST, 'ai', !!talk));

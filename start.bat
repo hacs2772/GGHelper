@@ -49,6 +49,12 @@ echo.
 echo  켜졌어요!  내 도메인 주소로 열어 보세요
 echo  (내 PC 확인용: http://localhost:8092)
 echo.
+findstr /r /c:"^APP_PASSWORD=[A-Za-z0-9]" ".env" >nul
+if errorlevel 1 (
+    echo  [꼭 봐 주세요] 친구 비밀번호가 없어서 주소를 아는 사람은 누구나 열 수 있어요.
+    echo  keys.bat 을 열고 7번에서 넣어 주세요.
+    echo.
+)
 echo  이 창은 닫아도 서버는 계속 켜져 있어요.
 echo  PC를 다시 켜면 Docker Desktop 이 켜질 때 저절로 다시 켜져요.
 echo  끄려면: stop.bat

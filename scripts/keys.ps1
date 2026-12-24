@@ -15,6 +15,7 @@ $list = @(
   @{ n = '롤'; d = '이름으로 기록 읽기 (무료)'; k = @('RIOT_KEY'); u = @('https://developer.riotgames.com/'); t = @('첫 화면의 Development API Key 는 24시간 뒤에 꺼져요. 계속 쓰려면 Personal API Key 를 신청해요') }
   @{ n = 'AI'; d = '성향을 글로 써 줘요 (쓴 만큼 돈이 나가요)'; k = @('ANTHROPIC_API_KEY'); u = @('https://platform.claude.com/'); t = @('API keys 에서 만들어요') }
   @{ n = '도메인 터널'; d = '도메인을 산 뒤에'; k = @('TUNNEL_TOKEN'); u = @('https://one.dash.cloudflare.com/'); t = @('docs\deploy.md 의 2단계를 봐요. eyJ 로 시작하는 긴 글자예요') }
+  @{ n = '친구 비밀번호'; d = '친구만 앱을 열 수 있게. 도메인을 연결하기 전에 꼭 넣어요'; k = @('APP_PASSWORD'); u = @(); t = @('영어와 숫자로 6글자부터 마음대로 정해요. 친구는 폰마다 한 번만 적어요', '바꾸면 친구들도 새 비밀번호를 다시 적어야 해요') }
 )
 
 function Read-Env { return [IO.File]::ReadAllText($file, $utf8) }
@@ -29,6 +30,7 @@ function Show($v) { if (-not $v) { return '비어 있음' }; if ($v.Length -lt 1
 # 붙여 넣은 것 다듬기: 앞뒤 빈칸, 따옴표, "STOCK_KEY=" 까지 같이 복사한 것
 function Clean($s, $name) { if ($null -eq $s) { return '' }; $s = $s.Trim().Trim('"', "'").Trim(); if ($s.StartsWith($name + '=')) { $s = $s.Substring($name.Length + 1).Trim() }; return $s }
 function Wrong($s, $name) {
+  if ($name -eq 'APP_PASSWORD') { if ($s -notmatch '^[A-Za-z0-9]{6,30}$') { return '영어와 숫자만, 6글자부터 30글자까지예요' }; return '' }
   if ($s -notmatch '^[\x21-\x7e]+$') { return '빈칸이나 한글이 섞여 있어요. 열쇠만 다시 복사해 주세요' }
   if ($s.Contains('$')) { return '열쇠에 없는 글자($)가 있어요. 다시 복사해 주세요' }
   if ($s.Length -lt 8) { return '너무 짧아요. 처음부터 끝까지 복사했는지 봐 주세요' }
@@ -59,12 +61,12 @@ try {
     Write-Host ''; $c = Read-Host '  번호를 적고 Enter (다 했으면 그냥 Enter)'; if ($null -eq $c -or -not $c.Trim()) { break }
     $n = 0; if (-not [int]::TryParse($c.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt $list.Count) { Write-Host ('  1부터 ' + $list.Count + ' 중에 적어 주세요'); continue }
     $x = $list[$n - 1]; Write-Host ''; Write-Host ('  [' + $x.n + ']'); foreach ($t in $x.t) { Write-Host ('  ' + $t) }
-    $o = Read-Host '  열쇠를 받는 사이트를 열까요? 열려면 1, 벌써 받았으면 그냥 Enter'; if ($o -and $o.Trim() -eq '1') { foreach ($u in $x.u) { try { Start-Process $u } catch { Write-Host ('  ' + $u) } } }
+    $o = ''; if ($x.u.Count) { $o = Read-Host '  열쇠를 받는 사이트를 열까요? 열려면 1, 벌써 받았으면 그냥 Enter' }; if ($o -and $o.Trim() -eq '1') { foreach ($u in $x.u) { try { Start-Process $u } catch { Write-Host ('  ' + $u) } } }
     $done = $true; $new = @{}
     foreach ($k in $x.k) {
       while ($true) {
-        $label = '열쇠'; if ($k -eq 'NEWS_ID') { $label = 'Client ID' } elseif ($k -eq 'NEWS_SECRET') { $label = 'Client Secret' }
-        $s = Clean (Read-Host ('  ' + $label + ' 붙여 넣고 Enter (그만두려면 그냥 Enter, 지우려면 x)')) $k
+        $label = '열쇠'; if ($k -eq 'NEWS_ID') { $label = 'Client ID' } elseif ($k -eq 'NEWS_SECRET') { $label = 'Client Secret' } elseif ($k -eq 'APP_PASSWORD') { $label = '비밀번호' }
+        $s = Clean (Read-Host ('  ' + $label + ' 적고 Enter (그만두려면 그냥 Enter, 지우려면 x)')) $k
         if (-not $s) { $done = $false; break }; if ($s -eq 'x') { $new[$k] = ''; break }
         $w = Wrong $s $k; if ($w) { Write-Host ('  ' + $w); continue }; $new[$k] = $s; break
       }
