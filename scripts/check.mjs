@@ -270,7 +270,30 @@ console.log('오목');
   let sd = 5, win = 0; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647; for (let g = 0; g < 6; g++) { const B = Array(N * N).fill(0); let c = 1; for (let n = 0; n < 200; n++) { const lv = (c === 1) === (g % 2 === 0) ? 1 : 0, m = O.best(B, c, true, lv, rnd); if (B[m.i] || O.double3(B, m.i, c)) { ok(false, '둘 수 없는 자리'); break; } B[m.i] = c; if (O.five(B, m.i)) { win += lv; break; } c = 3 - c; } } ok(win >= 5, `보통이 쉬움을 ${win}/6 이겨요`);
 }
 
-console.log('15) 파일 목록');
+console.log('15) 메이플 월드');
+{
+  const W = require('../calc/mworld.js'), d = require('../calc/mworld-data.js'), D = W.open(d), near = (a, b, e) => Math.abs(a - b) <= e, sum = L => L.reduce((a, b) => a + b, 0);
+  ok(sum([...Array(9)].map((_, i) => W.exp(i + 1))) === 3347 && W.exp(1) === 15 && W.exp(51) === Math.floor(W.exp(50) * 1.0548) && [...Array(198)].every((_, i) => W.exp(i + 2) > W.exp(i + 1)) && W.exp(200) === 0, '경험치 표: 1~9 합 ' + sum([...Array(9)].map((_, i) => W.exp(i + 1))));
+  for (const [ev, mob, me] of [[15, 40, 40], [20, 60, 50], [35, 100, 68]]) { const n = W.needAcc(ev, mob, me); ok(W.hit(n, ev, mob, me) === 1 && W.hit(n - 1, ev, mob, me) < 1 && W.hit(1, ev, mob, me) === 0, `명중 ${n}`); const m = W.needMag(ev, mob, me); ok(W.hitMag(m * 10, 0, ev, mob, me) > .97 && W.hitMag(m * 4, 0, ev, mob, me) < .5, `마법 명중 ${m}`); }
+  // 몇 방: 아무렇게나 3만 번 쳐 본 것과 비교
+  let sd = 7; const rnd = () => (sd = sd * 48271 % 2147483647) / 2147483647; for (const [hp, lo, hi, n] of [[1000, 300, 500, 3], [2100, 300, 500, 5], [5000, 300, 700, 10], [9200, 300, 700, 18]]) { let c = 0; for (let i = 0; i < 3e4; i++) { let s = 0; for (let k = 0; k < n; k++) s += lo + rnd() * (hi - lo); c += s >= hp; } ok(near(W.dead(hp, lo, hi, n), c / 3e4, .012), `${n}방 안에 ${W.dead(hp, lo, hi, n).toFixed(3)}, 쳐 보면 ${(c / 3e4).toFixed(3)}`); }
+  const h = W.hits(1000, 300, 500); ok(h.a === 2 && h.b === 4 && near(h.avg, 3.02, .02) && W.hits(100, 0, 5) === null && W.hits(100, 100, 100).avg === 1, '몇 방 ' + JSON.stringify(h));
+  for (const [n, p, b] of [[7, 60, 0], [5, 10, 0], [10, 30, 50], [3, 100, 0]]) { const r = W.scroll(n, p, b); ok(near(sum(r.P), 1, 1e-9) && near(sum(r.P.map((v, k) => v * k)), r.avg, 1e-9) && (b ? r.live < 1 : r.live === 1), `주문서 ${n}번 ${p}%`); }
+  ok(W.cut(50, 30)[0] === 4 && W.cut(50, 29)[0] === 3.2 && W.cut(50, 19)[0] === .5 && W.cut(50, 9)[0] === .2 && W.cut(200, 121)[0] === 4, '플래닛 레벨 차이');
+  // 자료: 서로 가리키는 번호가 다 있고, 이름이 비지 않고, 설명 글이나 주소가 안 섞였는지
+  ok(D.mobs.length > 350 && D.maps.length > 550 && D.items.length > 2500 && D.quests.length > 400, `몬스터 ${D.mobs.length} · 맵 ${D.maps.length} · 아이템 ${D.items.length} · 퀘스트 ${D.quests.length}`);
+  for (const [t, L] of [['mob', D.mobs], ['map', D.maps], ['item', D.items], ['quest', D.quests]]) { ok(new Set(L.map(x => x.id)).size === L.length, t + ' 번호가 겹쳐요'); const X = L.filter(x => !x.name || x.name.length > 45 || /undefined|null|NaN|https?:|\\|삭제/.test(x.name)); ok(!X.length, t + ' 이름: ' + X.slice(0, 5).map(x => x.id + x.name).join(', ')); }
+  ok(D.mobs.every(m => m.drop.every(i => D.get('item', i)) && m.lv > 0 && m.hp > 0) && D.maps.every(p => p.near.every(i => D.get('map', i))) && D.quests.every(q => q.npc && q.want.every(([i]) => D.get('item', i)) && q.gift.every(([i]) => D.get('item', i))), '번호가 끊긴 곳');
+  ok(JSON.stringify(d).length < 9e5, '자료가 너무 커요: ' + JSON.stringify(d).length);
+  const first = q => (D.find(q)[0] || {}).name; for (const [q, n] of [['장공60', '장갑 공격력 주문서 60%'], ['귀지10', '귀 장식 지력 주문서 10%'], ['머쉬맘', '머쉬맘'], ['망용둥', '망가진 용의 둥지'], ['일비', '일비 표창'], ['하늘둥지입구', '하늘 둥지 입구'], ['개미굴1', '개미굴1']]) ok(first(q) === n, `"${q}" → ${first(q)}`); ok(D.find('ㅁㅅㅁ').some(x => x.name === '머쉬맘') && !D.find('ㅋㅌㅊㅍㅋㅌ').length && !D.find('').length, '첫소리로 찾기');
+  ok(D.way(211041100).length > 5 && D.get('map', D.way(211041100)[0]).name === '엘나스' && D.way(105050000).length === 2, '마을에서 가는 길');
+  for (const [m, p] of [['마노', '해안가풀숲3'], ['데우', '로얄 카투스 사막'], ['레비아탄', '레비아탄의 협곡'], ['자쿰', '자쿰의 제단']]) { const x = D.find(m).find(x => x.t === 'mob' && x.maps.length); ok(x && x.boss && x.maps.some(([i]) => D.get('map', i).name === p), `${m} 사는 곳`); }
+  for (let l = 5; l <= 200; l += 5) { const S = D.spots(l); ok(S.length > 2 && S.every(r => r.xp > 0 && r.sc > 0 && isFinite(r.sc)), `레벨 ${l} 사냥터 ${S.length}곳`); } { const a = D.spots(50, { dmg: [900, 1500] }), b = D.spots(50, { dmg: [900, 1500], acc: 1 }); ok(a.length && b.every(r => r.hit <= 1) && b[0].sc < a[0].sc, '명중이 낮으면 점수도 낮아요'); }
+  // 사람들이 많이 가는 곳: 맵이 있고, 몬스터가 그 레벨에 터무니없지 않은지
+  const src = (await import('node:fs')).readFileSync(new URL('../games/mworld.js', import.meta.url), 'utf8'), GO = new Function('return ' + src.match(/const GO = (\{[\s\S]*?\});\nconst PQ/)[1])(); for (const k of 'PL') { let was = 0; for (const [a, b, ids] of GO[k]) { ok(a < b && a >= was - 1, `길 순서 ${a}`); was = a; for (const i of ids) { const p = D.get('map', i), L = p ? p.mobs.map(([m]) => D.get('mob', m).lv) : []; ok(L.length && Math.min(...L) <= b + 10 && Math.max(...L) >= a - 16, `${k} ${a}~${b} ${i} ${p && p.name}: ${L}`); } } }
+}
+
+console.log('16) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
@@ -291,7 +314,7 @@ console.log('15) 파일 목록');
   for (const p of ['app.css', ...games.map(x => 'games/' + x)]) ok(!/height:100d?vh/.test(rd(p).replace(/body\{[^}]*\}/, '')), `${p}: 100dvh 에서 var(--st)를 빼야 아이폰 앱에서 아래가 안 잘려요`);
   // 질문 카드 · 폭탄 돌리기 글이 겹치지 않는지, 게임마다 몇 명이 하는지 적었는지
   for (const [g, name] of [['talk', 'TWO'], ['talk', 'KNOW'], ['talk', 'DARE'], ['bomb', 'Q']]) { const t = rd(`games/${g}.js`).match(new RegExp(`const ${name} = (['\`])([\\s\\S]*?)\\1\\.split\\('(.)'`)), a = t ? t[2].split(t[3]) : []; ok(a.length > 60 && new Set(a).size === a.length && a.every(x => x.trim() && (name !== 'TWO' || x.split('/').length === 2)), `${g} ${name} ${a.length}개, 겹친 것: ` + a.filter((x, i) => a.indexOf(x) !== i).join(' ')); }
-  ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 24, '게임마다 man (몇 명)');
+  ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 25, '게임마다 man (몇 명)');
   // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
   for (const g of games) { const t = rd('games/' + g), i = t.indexOf('  act: {'); if (i < 0) continue; let d = 0, top = ''; for (let j = i + 7; j < t.length; j++) { if ('{(['.includes(t[j])) { d++; if (d > 1) continue; } else if ('})]'.includes(t[j])) { if (!--d) break; if (d === 1) top += '|'; continue; } if (d === 1) top += t[j]; } const n = [...top.matchAll(/([a-z0-9]+)\|/g)].map(m => m[1]); ok(new Set(n).size === n.length, `games/${g} act 이름이 겹쳐요: ` + n.filter((x, k) => n.indexOf(x) !== k).join(' ')); }
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);

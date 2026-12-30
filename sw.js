@@ -1,5 +1,5 @@
 // GGHelper: 한 번 열면 인터넷 없이도 돼요. scripts/build-sw.mjs 가 만든 파일이라 손으로 고치지 않아요
-const V = 'gghelper-959848769a';
+const V = 'gghelper-2b5f446a8f';
 const SHELL = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const SHELL = [
   './calc/ladder.js',
   './calc/lol.js',
   './calc/maple.js',
+  './calc/mworld-data.js',
+  './calc/mworld.js',
   './calc/omok.js',
   './calc/play.js',
   './calc/sample.js',
@@ -38,6 +40,7 @@ const SHELL = [
   './games/mafia.js',
   './games/maple.js',
   './games/me.js',
+  './games/mworld.js',
   './games/omok.js',
   './games/quiz.js',
   './games/score.js',
