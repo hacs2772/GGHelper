@@ -8,7 +8,7 @@ const keep = () => GG.save('mworld', s), world = () => MW.WORLD.find(w => w[0] =
 let D = null, fail = false, q = '', more = 1, path = [], here = null;
 
 function read() {
-  if (D) return; fail = false; const ready = () => { D = MW.open(MWD); if (GG.now() && GG.now().id === 'mworld') GG.draw(); };
+  if (D) return; fail = false; const ready = () => { D = MW.open(MWD); for (const f of s.fav) if (f.p && f.t === 'item' && D.get('item', f.id)) { const v = MESO.read(f.p); if (v) { PRICE.put('w', D.get('item', f.id).name, v); delete f.p; keep(); } } if (GG.now() && GG.now().id === 'mworld') GG.draw(); };
   if (typeof MWD !== 'undefined') return ready();
   const e = document.createElement('script'); e.src = 'calc/mworld-data.js'; e.onload = ready; e.onerror = () => { e.remove(); fail = true; if (GG.now() && GG.now().id === 'mworld') GG.draw(); }; document.head.append(e);
 }
@@ -75,7 +75,7 @@ const calc = {
 const left100 = (up, left, m) => { if (!(up > 0 && m > 0 && left >= 0)) return '<small>경험치를 적으면 남은 시간을 알려 줘요</small>'; const t = Math.ceil(left / up * m); return `레벨업까지 ${t >= 60 ? `${n0(Math.floor(t / 60))}시간 ` : ''}${t % 60}분`; };
 
 /* ---------- 찜 ---------- */
-const favs = () => s.fav.length ? s.fav.map((f, i) => { const x = D.get(f.t, f.id); return x ? `<div class="fvr${f.t === 'item' ? ' w' : ''}">${row(x)}${f.t === 'item' ? `<label class="ni"><span>내가 본 값</span><input data-mw="fav" data-i="${i}" autocomplete="off" maxlength="20" value="${esc(f.p || '')}" placeholder="예: 350만" aria-label="${esc(x.name)} 값"></label>` : ''}<button class="nv" data-a="star" data-v="${x.id}" data-k="${x.t}">빼기</button></div>` : ''; }).join('') : none('마음에 드는 것을 눌러서 "찜하기"를 누르면 여기 모여요. 아이템은 값도 적어 둘 수 있어요');
+const favs = () => s.fav.length ? s.fav.map((f, i) => { const x = D.get(f.t, f.id); return x ? `<div class="fvr${f.t === 'item' ? ' w' : ''}">${row(x)}${f.t === 'item' ? (o => `<span class="m">${o ? `${PRICE.say(o.v)}, ${PRICE.day(o.t)}` : esc(f.p || '')}</span><button class="nv" data-a="price" data-v="${x.id}" aria-label="${esc(x.name)} 값 적기">값 적기</button>`)(PRICE.last('w', x.name)) : ''}<button class="nv" data-a="star" data-v="${x.id}" data-k="${x.t}">빼기</button></div>` : ''; }).join('') : none('마음에 드는 것을 눌러서 "찜하기"를 누르면 여기 모여요. 아이템은 값도 적어 둘 수 있어요');
 
 /* ---------- 자세히 (창) ---------- */
 const kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`, sec = (t, b, c = '') => b ? `<div class="card"><h3>${t}</h3>${b}${c}</div>` : '';
@@ -101,13 +101,14 @@ ${W.length > 1 ? sec('가는 길', `<ol class="way">${W.map(p => `<li><button da
     const L = (A, t) => cutList(A.filter(([i]) => D.get(t, i)), ([i, n]) => row(D.get(t, i), `${n0(n)}${t === 'mob' ? '마리' : '개'}`), t), pre = x.pre.map(i => D.get('quest', i)).filter(Boolean), at = (x.at || []).map(i => D.get('map', i)).filter(Boolean), done = s.done.includes(x.id);
     return `<div class="card">${kv('레벨', `${x.lo ? x.lo + '부터' : x.hi ? '' : '제한 없음'}${x.hi ? ` ${x.hi}까지` : ''}`)}${kv('주는 사람', esc(x.npc || '자료 없음'))}${x.xp ? kv('경험치', n0(x.xp) + (rate() !== 1 ? ' <small>배수 빼고</small>' : '')) : ''}${x.meso ? kv('메소', n0(x.meso)) : ''}</div><button class="${done ? 'b' : 'go'}" data-a="done" data-v="${x.id}" style="margin:14px 0">${done ? '다 했어요 취소' : '다 했어요'}</button>${sec('만나는 곳', at.map(p => row(p, '', esc(p.st))).join(''))}${sec('모을 것', L(x.want, 'item'))}${sec('잡을 것', L(x.kill, 'mob'))}${sec('받는 것', L(x.gift, 'item').replace(/data-v="item"/, 'data-v="gift"'))}${sec('먼저 할 퀘스트', pre.map(p => row(p, s.done.includes(p.id) ? '다 함' : '')).join(''))}`;
   },
+  price: x => PRICE.body('w', x.name),
   road() { return `<div class="card">${walk().map(goRow).join('')}</div><div class="card"><h3>파티 퀘스트</h3>${party().map(([a, b, n, w]) => kv(`${a}~${b} ${n}`, w)).join('')}</div><p class="foot" style="margin-bottom:16px">${wn()} 공략 글에서 모았어요. ${s.w === 'planet' ? '2026년 5월에서 9월' : '2026년 1월'} 글이라 지금은 조금 다를 수 있어요</p>`; },
 };
 function show(keepY) {
-  const x = here.t === 'road' ? null : D.get(here.t, here.id), y = GG.$('#sh').scrollTop, on = x && star(x);
-  GG.sheet(`<div class="shh"><div><h2>${x ? esc(x.name) : '1부터 200까지 길'}</h2>${x ? `<p class="m">${sub(x)}</p>` : ''}</div>${path.length ? '<button class="nv" data-a="prev">‹ 뒤로</button>' : ''}<button class="nv" data-a="close">닫기</button></div>${x ? `<button class="b" data-a="star" data-v="${x.id}" data-k="${x.t}" aria-pressed="${on}">${on ? '찜 빼기' : '찜하기'}</button>` : ''}${page[here.t](x)}`, { tall: 1 }); GG.$('#sh').scrollTop = keepY ? y : 0;
+  const pr = here.t === 'price', x = here.t === 'road' ? null : D.get(pr ? 'item' : here.t, here.id), y = GG.$('#sh').scrollTop, on = x && star(x);
+  GG.sheet(`<div class="shh"><div><h2>${x ? esc(x.name) : '1부터 200까지 길'}</h2>${x ? `<p class="m">${pr ? '내가 본 값' : sub(x)}</p>` : ''}</div>${path.length ? '<button class="nv" data-a="prev">‹ 뒤로</button>' : ''}<button class="nv" data-a="close">닫기</button></div>${x && !pr ? `<button class="b" data-a="star" data-v="${x.id}" data-k="${x.t}" aria-pressed="${on}">${on ? '찜 빼기' : '찜하기'}</button>${x.t === 'item' ? (o => `<button class="b" data-a="price" data-v="${x.id}" style="margin-top:8px">${o ? `내가 본 값 ${PRICE.say(o.v)}` : '내가 본 값 적기'}</button>`)(PRICE.last('w', x.name)) : ''}` : ''}${page[here.t](x)}`, { tall: 1 }); GG.$('#sh').scrollTop = keepY ? y : 0;
 }
-const go = (t, id) => { if (here && !GG.$('#ov').hidden) path.push({ ...here, y: GG.$('#sh').scrollTop }); else path = []; here = { t, id: +id, all: [] }; if (t !== 'road') { s.seen = [[t, +id], ...s.seen.filter(a => a[0] !== t || a[1] !== +id)].slice(0, 8); keep(); } show(); };
+const go = (t, id) => { if (here && !GG.$('#ov').hidden) path.push({ ...here, y: GG.$('#sh').scrollTop }); else path = []; here = { t, id: +id, all: [] }; if (t === 'price') PRICE.open('w', D.get('item', id).name, () => show(1)); else if (t !== 'road') { s.seen = [[t, +id], ...s.seen.filter(a => a[0] !== t || a[1] !== +id)].slice(0, 8); keep(); } show(); };
 
 /* ---------- 내 이름표 ---------- */
 const who = () => GG.sheet(GG.shead('내 캐릭터', '적을수록 추천이 정확해져요', '다 됐어요') + `<p class="m">어디서 해요?</p><div class="stack" style="margin:8px 0 6px">${MW.WORLD.map(([k, n, r]) => `<button class="b${s.w === k ? ' on' : ''}" data-a="world" data-v="${k}" aria-pressed="${s.w === k}">${n}</button>`).join('')}</div>${GG.step('레벨', s.lv, 'lv')}<p class="m" style="margin:10px 0 0">직업</p>${chips('job', s.job, MW.JOBS)}
@@ -127,15 +128,16 @@ const SET = { lv: [1, 200], rate: [0, 100], lo: [0, 199999], hi: [0, 199999], ac
 document.addEventListener('input', e => {
   const k = e.target.dataset.mw; if (!k) return; const v = e.target.value;
   if (k === 'q') { q = v; more = 1; GG.$('#mwf').innerHTML = found(); GG.$('#mwb').hidden = !!q.trim(); return; }
-  if (k === 'fav') { const f = s.fav[+e.target.dataset.i]; if (f) { f.p = v; keep(); } return; }
   const n = parseFloat(v.replace(/,/g, '')) || 0; if (/^ex\d$/.test(k)) { s.ex[+k[2]] = GG.lim(n, 0, k === 'ex2' ? 999 : 100); keep(); GG.$('#mwe').innerHTML = left100(s.ex[1] - s.ex[0], 100 - s.ex[1], s.ex[2]); return; }
   s[k] = GG.lim(n, ...SET[k]); s.set = 1; keep();
 });
+// 값을 처음 적으면 찜에도 넣어요. 그래야 다시 찾기 쉬워요
+PRICE.onfirst = w => { if (w === 'w' && here && !s.fav.some(f => f.t === 'item' && f.id === here.id)) { s.fav.unshift({ t: 'item', id: here.id }); keep(); } };
 const fixDmg = () => { if (s.lo && s.hi && s.lo > s.hi) [s.lo, s.hi] = [s.hi, s.lo]; if (!s.lo !== !s.hi) s.lo = s.hi = s.lo || s.hi; keep(); };
 
 GG.add({
   id: 'mworld', name: '메이플 월드', big: '메이플<br>월드', hue: '#2f6a4f', man: [1, 1], cat: 'PC', find: '메이플월드 메이플랜드 메랜 메이플 플래닛 메플 클래식 월드 옛날 메이플 빅뱅 전 템 검색 드랍 사냥터 레벨업 주문서 maple',
-  enter: read, leave() { q = ''; more = 1; path = []; here = null; }, step: () => s.tab,
+  data: ['price'], enter: read, leave() { q = ''; more = 1; path = []; here = null; }, step: () => s.tab,
   onclose() { path = []; here = null; fixDmg(); if (GG.now() && GG.now().id === 'mworld') GG.draw(); },
   view,
   act: {
@@ -144,7 +146,7 @@ GG.add({
     pick(v, b) { const k = b.dataset.k; if (k === 'job') { s.job = s.job === +v ? 0 : +v; s.set = 1; keep(); who(); return; } if (k === 'sp') { const [p, x] = v.split('/'); s.sc[1] = +p; s.sc[2] = +x; } else s.part[k] = v; more = 1; keep(); },
     bump(v, b) { const k = b.dataset.k; if (k === 'sc0') s.sc[0] = GG.lim(s.sc[0] + +v, 1, 15); else { s.lv = GG.lim(s.lv + +v, 1, 200); s.set = 1; more = 1; } keep(); if (!GG.$('#ov').hidden) { const y = GG.$('#sh').scrollTop; who(); GG.$('#sh').scrollTop = y; } },
     who() { who(); return false; }, world(v) { s.w = v; s.rate = 0; s.set = 1; keep(); who(); },
-    see(v, b) { go(b.dataset.k, v); return false; }, road() { go('road', 0); return false; }, prev() { here = path.pop(); const y = here.y; show(); GG.$('#sh').scrollTop = y; return false; }, all(v) { here.all.push(v); show(1); return false; },
+    ...PRICE.act, price(v) { go('price', v); return false; }, see(v, b) { go(b.dataset.k, v); return false; }, road() { go('road', 0); return false; }, prev() { here = path.pop(); const y = here.y; show(); GG.$('#sh').scrollTop = y; return false; }, all(v) { here.all.push(v); show(1); return false; },
     star(v, b) { const t = b.dataset.k, i = s.fav.findIndex(f => f.t === t && f.id === +v), re = () => { keep(); if (here && !GG.$('#ov').hidden) show(1); }; if (i < 0) { s.fav.unshift({ t, id: +v, p: '' }); GG.toast('찜했어요'); } else { const o = s.fav.splice(i, 1)[0]; GG.toast('찜에서 뺐어요', 0, () => { s.fav.splice(i, 0, o); re(); }); } re(); },
     done(v) { const i = s.done.indexOf(+v); if (i < 0) s.done.push(+v); else s.done.splice(i, 1); keep(); show(1); },
     tocalc(v) { const x = D.get('item', v); s.sc = [s.sc[0], x.pc, x.boom || 0]; s.calc = 'scroll'; s.tab = 'calc'; keep(); GG.close(); },
@@ -163,7 +165,7 @@ GG.add({
 .res{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:16px;line-height:1.35}.res small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute)}
 .pb{margin:14px 0}.pb div{display:grid;grid-template-columns:3.2em 1fr 3.4em;align-items:center;gap:10px;min-height:30px;font-size:15px}.pb i{height:12px;width:max(2px,var(--w));background:var(--ink)}.pb b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .tb2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tb2 th{font-weight:400;font-size:14px;color:var(--mute);text-align:right;padding:6px 0}.tb2 td{text-align:right;padding:11px 0;border-top:1px solid var(--line)}.tb2 .l{text-align:left}
-.fvr{display:flex;align-items:center;gap:0 10px;border-bottom:1px solid var(--line)}.fvr.w{flex-wrap:wrap;padding-bottom:6px}.fvr:not(.w) .mr{width:auto;flex:1}.fvr .mr{border:0}.fvr .ni{flex:1;border:0}.fvr .nv{margin-left:auto}
+.fvr{display:flex;align-items:center;gap:0 10px;border-bottom:1px solid var(--line)}.fvr.w{flex-wrap:wrap;padding-bottom:6px}.fvr:not(.w) .mr{width:auto;flex:1}.fvr .mr{border:0}.fvr .ni{flex:1;border:0}.fvr.w .m{margin-right:auto}`+PRICE.css+`
 .stack .on{background:var(--btn);color:var(--btni)}.shh+.b{margin:0 0 4px}.shh .nv+.nv{margin-left:-4px}.lvc .m{margin-top:4px}`,
 });
 }

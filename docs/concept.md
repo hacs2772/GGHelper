@@ -141,6 +141,12 @@
   - 빅뱅 때 이름이 바뀐 맵 60곳쯤은 옛 이름으로 (mapledb.kr 맵 목록). 로봇을 막은 사이트(meowdb.com, maplelandzzul.gg)는 쓰지 않아요
   - 많이 가는 곳: 플래닛은 [공략 1](https://www.hiki-trivia.com/2026/05/blog-post_11.html) · [공략 2](https://damagoci.postincome.co.kr/mapleplanet/leveling-guide), 메이플랜드는 [공략 3](https://kr.ldplayer.net/blog/mapleland-best-hunting-spots-by-level.html). 플래닛 배수와 레벨 차이 규칙은 [2026년 9월 글](https://www.hiki-trivia.com/2026/09/9-17-31-4-13-919-12.html). 명중 식은 [빅뱅 전 식 모음](https://ayumilovemaple.wordpress.com/2009/09/06/maplestory-formula-compilation/)
 
+- **메이플 시세 적기** (2026-12-30, "경매장 api가져와서 실시간 시세" → "시세 화면 만들기")
+  - [넥슨 공식 API](https://openapi.nexon.com/ko/game/maplestory/?id=14)에 메이플 경매장이 없어요 (2026-12-30에 항목을 다 확인. 마비노기에는 있음). 생기면 그때 바로 연결해요
+  - [웹 경매장](https://maplestory.nexon.com/guide/n23gameinformation/articles/394)은 200레벨 · 넥슨 OTP가 있어야 하고 하루 100번만 찾을 수 있어요. 로그인한 화면을 자동으로 긁는 것은 계정이 막힐 수 있어서 넣지 않아요
+  - 대신 시세 사이트(메소노미 · 아이템프라이스)와 웹 경매장을 바로 열고, 본 값을 적으면 그래프 · 평균 · 제일 쌌을 때 · 수수료(5%, MVP 스페셜 · 프리미엄 PC방 3%)를 뺀 메소를 보여 줘요
+  - 메이플 월드는 아이템을 누르면 값을 적을 수 있고, 찜에서 모아 봐요. 월드마다 수수료를 몰라서 계산은 안 해요
+
 ## 3. 하지 않을 것 (사용자가 직접 정함)
 
 - 칩 · 돈 계산 (팟 오즈 계산기, 칩 금액 기록). 확률만 보여 줘요 (2026-12-09)
@@ -149,4 +155,5 @@
 
 - 메이플 · 롤 · 주식 · AI를 진짜 열쇠로 확인하기 (지금까지는 가짜 회사로만 검사했어요). 진짜 폰에 알람이 오는지도
 - 메이플 월드 규칙이 바뀌면 고치기 (플래닛 배수 · 벌칙은 2026년 9월, 메이플랜드 길은 2026년 1월 글이에요)
+- 메이플 경매장 공식 API가 생겼는지 가끔 보기. 시세 사이트 운영자에게 자료를 써도 되는지 물어보기 (사용자가 정함)
 - 도메인 이름 (사용자가 살 예정)

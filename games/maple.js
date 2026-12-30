@@ -48,12 +48,12 @@ function hunt() {
 const clear = () => { end = null; last = null; bad = ''; };
 
 ME.game({
-  data: ['hunt'],
-  id: 'maple', name: '메이플스토리', big: '메이플<br>스토리', hue: '#b4441c', find: '메이플 maple 메소 넥슨 시간당', ask: '캐릭터 이름을 넣어요', label: '캐릭터 이름', hint: '캐릭터 이름',
+  data: ['hunt', 'price'],
+  id: 'maple', name: '메이플스토리', big: '메이플<br>스토리', hue: '#b4441c', find: '메이플 maple 메소 넥슨 시간당 시세 경매장 옥션 템값 수수료', ask: '캐릭터 이름을 넣어요', label: '캐릭터 이름', hint: '캐릭터 이름',
   need: '서버에 넥슨 열쇠를 넣으면 켜져요. 그동안 예시를 보거나, 시간당 메소는 지금 바로 잴 수 있어요.', wait: '처음에는 30초쯤 걸려요. 다음부터는 바로 나와요.',
   clean: s => s.replace(/\s/g, ''), short: p => p.nm, sub: p => `${p.cls} ${p.lv}`, steps: ai => ['캐릭터 찾기', '장비 · 성향 · 랭킹', '90일 경험치', ...(ai ? ['AI가 읽는 중'] : [])],
-  receipt, nums, tabs: [['hunt', '사냥 기록']], view: (t, p, ex) => { const d = ex ? p.hunts : null; if (key !== p.nm || demo !== d) { clear(); key = p.nm; demo = d; } return hunt(); },
-  home: () => `<button class="b" data-a="alone">${h.run ? '사냥하는 중, 이어서 보기' : '시간당 메소 재기'}</button>`, away: () => alone ? hunt() : '', close() { alone = false; }, leave() { alone = false; clear(); }, enter: clear,
+  receipt, nums, tabs: [['hunt', '사냥 기록'], ['price', '시세']], css: PRICE.css, view: (t, p, ex) => { if (t === 'price') return PRICE.view(); const d = ex ? p.hunts : null; if (key !== p.nm || demo !== d) { clear(); key = p.nm; demo = d; } return hunt(); },
+  home: () => `<button class="b" data-a="alone">${h.run ? '사냥하는 중, 이어서 보기' : '시간당 메소 재기'}</button><button class="b" data-a="prices">아이템 시세 적기</button>`, away: () => alone === 'price' ? PRICE.view() : alone ? hunt() : '', close() { alone = false; }, leave() { alone = false; clear(); PRICE.reset(); }, enter: clear,
   tick(now, on) { const e = on && $('#ht'); if (e && h.run) { const t = GG.mmss((now - h.run.t0) / 1000); if (e.textContent !== t) e.textContent = t; } },
   drawn() { for (const id of ['m0', 'm1']) { const e = $('#' + id); if (e) e.onkeydown = v => { if (v.key === 'Enter') $(`[data-a=${id === 'm0' ? 'start' : 'done'}]`).click(); }; } },
   vs: [
@@ -63,6 +63,7 @@ ME.game({
     { l: '시간당 메소', h: '이 폰에서 잰 사냥 기록 평균', win: p => ME.best(p.nm, '제일 잘 벌어요'), v: p => hs(p).h, t: v => man(Math.round(v / 100) * 100) }],
   foot: FROM, from: FROM,
   act: ({ cur }) => ({
+    ...PRICE.act, prices() { PRICE.reset(); alone = 'price'; GG.mark(); },
     alone() { clear(); alone = true; demo = null; key = h.run ? h.run.k : ''; GG.mark(); },
     start() { if (demo) { GG.toast('예시에서는 못 재요. 첫 화면의 "시간당 메소 재기"를 눌러요'); return false; } const v = num('m0'); if (v == null) { bad = '메소를 숫자로 적어요. 없으면 0'; return; } clear(); h.run = { k: key, st: v, t0: Date.now() }; keep(); },
     stop() { end = Math.max(1, Math.round((Date.now() - h.run.t0) / 60000)); bad = ''; },

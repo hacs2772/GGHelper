@@ -293,7 +293,17 @@ console.log('15) 메이플 월드');
   const src = (await import('node:fs')).readFileSync(new URL('../games/mworld.js', import.meta.url), 'utf8'), GO = new Function('return ' + src.match(/const GO = (\{[\s\S]*?\});\nconst PQ/)[1])(); for (const k of 'PL') { let was = 0; for (const [a, b, ids] of GO[k]) { ok(a < b && a >= was - 1, `길 순서 ${a}`); was = a; for (const i of ids) { const p = D.get('map', i), L = p ? p.mobs.map(([m]) => D.get('mob', m).lv) : []; ok(L.length && Math.min(...L) <= b + 10 && Math.max(...L) >= a - 16, `${k} ${a}~${b} ${i} ${p && p.name}: ${L}`); } } }
 }
 
-console.log('16) 파일 목록');
+console.log('16) 시세 적기');
+{
+  const M = require('../calc/price.js'), eq = (a, b) => ok(a === b, `${a} ≠ ${b}`);
+  for (const [t, v] of [['3억 5,000만', 35e7], ['3.5억', 35e7], ['350만', 35e5], ['1억 2천', 12e7], ['1억2천만', 12e7], ['3억 5000', 35e7], ['3억5천2백', 352e6], ['5천만', 5e7], ['2천3백만', 23e6], ['35,000,000 메소', 35e6], ['4500', 4500], ['12억', 12e8], ['0.5억', 5e7], ['3만 4500', 34500]]) ok(M.read(t) === v, `"${t}" → ${M.read(t)}`);
+  for (const t of ['', '억', '3만 2억', '가나다', '-5', '1e9', '3..5억', '0', '5만5만']) ok(M.read(t) === null, `"${t}"는 못 읽어야 해요: ${M.read(t)}`);
+  for (const v of [1, 4500, 34500, 1e4, 35e5, 1e8, 35e7, 123456e4, 98765e8]) eq(M.read(M.say(v)), v); eq(M.say(35e7), '3억 5,000만'); eq(M.say(0), '0'); eq(M.say(-5e4), '-5만');
+  eq(M.net(1e9, 5), 95e7); eq(M.net(1e9, 3), 97e7); for (const c of [1, 7, 333, 98e7, 123456789]) for (const f of [5, 3]) { const e = M.even(c, f); ok(M.net(e, f) >= c && M.net(e - 1, f) < c, `본전 ${c} ${f}% ${e}`); }
+  const L = [100, 80, 120, 90].map((v, t) => ({ t, v })), k = M.look(L); ok(k.now === 90 && k.avg === 97.5 && k.lo.v === 80 && k.hi.v === 120 && k.d === -25 && k.say === '평균보다 8% 싸요', JSON.stringify(k)); eq(M.look([]), null); eq(M.look(L.slice(0, 2)).say, ''); eq(M.look(L.slice(0, 3)).say, '적은 것 중에 제일 비싸요');
+}
+
+console.log('17) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
