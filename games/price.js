@@ -58,6 +58,6 @@ ${L.length ? `<div class="card"><h3>적어 둔 아이템</h3>${L.map(x => { cons
 .pxs{margin:6px 0 4px}.pxs h3{font-size:15px}.pxs a{display:block;min-height:56px;padding:8px 24px 8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;position:relative}.pxs a::after{content:"›";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--mute)}.pxs a b{display:block;font-size:16px;font-weight:600}.pxs a small{display:block;font-size:14px;color:var(--mute)}.pxs .b{margin-top:12px}
 #sh .res+.rd{margin-top:14px}#pxc{display:block;width:100%;height:auto;touch-action:pan-y;border-bottom:1px solid var(--line);cursor:pointer}#pxc path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}#pxc circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}#pxc .on{r:7px}.card>.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 0 8px}
 .sh .rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sh .rd span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}.kv small{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}`;
-  const api = { view, body, open, last, put, of, act, css, say, day, onfirst: null, reset() { bad = ''; at = null; } };
+  const api = { view, body, field, echo, open, last, put, of, act, css, say, day, onfirst: null, reset() { bad = ''; at = null; } };
   return api;
 })();

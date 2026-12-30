@@ -26,7 +26,7 @@ async function pull(force) {
     if (said) GG.toast(`${GG.J(said, '이', '가')} 주식을 쪼개거나 합쳐서 산 값을 맞췄어요`, 5000); keep(); redraw(); if (Date.now() - s.bell > 864e5) send();
   } catch (e) { err = 'net'; asked = 0; redraw(); }
 }
-async function pullRec() { clearTimeout(timer); if (ex || !live() || s.tab !== 'rec' || !here()) return; try { rec = await GG.ask('stock/rec'); s.day = rec.day || s.day; } catch (e) { rec = rec || { state: 'err', why: 'net' }; } redraw(); if (rec.state !== 'ok') timer = setTimeout(pullRec, rec.state === 'read' ? 3000 : 3e4); }
+async function pullRec() { clearTimeout(timer); if (ex || !live() || !/rec|mkt/.test(s.tab) || !here()) return; try { rec = await GG.ask('stock/rec'); s.day = rec.day || s.day; } catch (e) { rec = rec || { state: 'err', why: 'net' }; } redraw(); if (rec.state !== 'ok') timer = setTimeout(pullRec, rec.state === 'read' ? 3000 : 3e4); }
 
 /* ---------- 알람: 폰의 알람 주소와 걸어 둔 값만 서버로 보내요 ---------- */
 const can = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -144,9 +144,9 @@ function gone() {
 /* ---------- 화면 셋 ---------- */
 function my() {
   const A = L(), O = A.filter(own), cost = O.reduce((a, x) => a + x.b * x.n, 0), now = O.reduce((a, x) => a + x.p * x.n, 0), r = cost ? (now / cost - 1) * 100 : 0;
-  if (!A.length) return `<div class="phl" ${GG.pic('stock.jpg')}></div><div class="card stage"><h1>산 주식을 적어요</h1><p class="m">산 값과 몇 주인지 적으면 수익률이 나와요. 이 폰에만 저장돼요.</p><button class="go" data-a="add">산 주식 적기</button><button class="b" data-a="ex" style="margin-top:8px">예시 보기</button></div>${gone()}`;
+  if (!A.length) return `${SMORE.top()}<div class="phl" ${GG.pic('stock.jpg')}></div><div class="card stage"><h1>산 주식을 적어요</h1><p class="m">산 값과 몇 주인지 적으면 수익률이 나와요. 이 폰에만 저장돼요.</p><button class="go" data-a="add">산 주식 적기</button><button class="b" data-a="ex" style="margin-top:8px">예시 보기</button></div>${gone()}`;
   const row = x => { const v = rt(x), i = A.indexOf(x); return `<button class="rw st" data-a="see" data-v="${i}"><div><b>${esc(x.nm)}</b><p class="m">${own(x) ? n3(x.n) + '주, ' : ''}지금 ${n0(x.p)}원</p></div><span><b class="${cl(v)}">${sg(v)}</b><p class="m">${own(x) ? dw((x.p - x.b) * x.n) : '지켜본 뒤로'}</p></span></button>`; }, W = A.filter(x => !own(x));
-  return `${O.length ? `<div class="card hero"><h3>내 수익률</h3><div class="big ${cl(r)}"${sg(r).length > 7 ? ` style="font-size:${Math.floor(135 / sg(r).length)}vw"` : ''}>${sg(r).replace('%', '')}<small>%</small></div><div class="hr"><p class="m">${shy() ? '금액은 가렸어요' : `${won(now - cost)}<br>넣은 돈 ${n0(cost)}원`}</p><button class="nv" data-a="hide">${shy() ? '금액 보기' : '금액 가리기'}</button></div><p class="nt2">지금 다 팔면 실제로 ${kept(O)}</p></div><div class="card"><h3>산 주식</h3>${O.map(row).join('')}</div>` : ''}${W.length ? `<div class="card"><h3>보고만 있는 주식</h3>${W.map(row).join('')}</div>` : ''}${gone()}<button class="go" data-a="add">산 주식 적기</button>${O.length ? `<p class="foot">실제로 남는 돈은 팔 때 세금 ${STOCK.TAX}%(2026년 기준)와 사고팔 때 수수료 ${s.fee}%를 뺀 거예요. 해외 주식은 세금이 달라요.</p><button class="b" data-a="fee">수수료 고치기</button>` : ''}`;
+  return `${ex ? '' : SMORE.top()}${O.length ? `<div class="card hero"><h3>내 수익률</h3><div class="big ${cl(r)}"${sg(r).length > 7 ? ` style="font-size:${Math.floor(135 / sg(r).length)}vw"` : ''}>${sg(r).replace('%', '')}<small>%</small></div><div class="hr"><p class="m">${shy() ? '금액은 가렸어요' : `${won(now - cost)}<br>넣은 돈 ${n0(cost)}원`}</p><button class="nv" data-a="hide">${shy() ? '금액 보기' : '금액 가리기'}</button></div><p class="nt2">지금 다 팔면 실제로 ${kept(O)}</p></div><div class="card"><h3>산 주식</h3>${O.map(row).join('')}</div>` : ''}${W.length ? `<div class="card"><h3>보고만 있는 주식</h3>${W.map(row).join('')}</div>` : ''}${gone()}<button class="go" data-a="add">산 주식 적기</button>${O.length ? `<p class="foot">실제로 남는 돈은 팔 때 세금 ${STOCK.TAX}%(2026년 기준)와 사고팔 때 수수료 ${s.fee}%를 뺀 거예요. 해외 주식은 세금이 달라요.</p><button class="b" data-a="fee">수수료 고치기</button>` : ''}`;
 }
 function recs() {
   const D = ex ? ex.rec : rec; if (!ex && !live()) return off('추천은 준비 중이에요'); if (!D) return '<p class="m none">읽는 중</p>';
@@ -164,15 +164,17 @@ function bells() {
 const example = async () => { const E = await SAMPLE.stock(), z = E.co.find(x => !E.L.some(y => y.c === x.c)), b = Math.round(z.p * .92 / 100) * 100; ex = { ...E, L: E.L.map(x => ({ ...x })), one: E.one, news: E.news, money: E.money, sold: [{ c: z.c, nm: z.nm, n: 10, b, p: z.p, ...sale({ nm: z.nm, b }, z.p, 10), at: Date.now() - 6 * 864e5 }] }; };
 
 GG.add({
-  id: 'stock', name: '주식', man: [1, 1], cat: '도구', find: '주식 수익률 알람 추천 투자 증권 코스피 코스닥', keep, step: () => s.tab + !!ex,
+  id: 'stock', name: '주식', man: [1, 1], cat: 'PC', find: '주식 수익률 알람 추천 투자 증권 코스피 코스닥 물타기 평단 쉬는 날 휴장일', keep, step: () => s.tab + !!ex,
   enter() { ex = null; on = GG.load('on', null); GG.ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); sure = true; if (JSON.stringify(r) !== was) redraw(); pull(); pullRec(); check(); }, () => { if (live()) { err = 'net'; redraw(); } }); check(); },
-  wake() { pull(); pullRec(); }, leave() { clearTimeout(timer); ex = null; const e = $('#nt'); if (e) e.remove(); }, back() { if (!ex) return false; ex = null; GG.draw(1); return true; }, onclose() { nw = pk = null; fq++; },
-  view: () => `<div class="in">${GG.head('주식', ex ? '<button class="nv" data-a="exoff">예시 닫기</button>' : '')}${ex ? '<p class="ex">예시예요. 회사도 값도 지어낸 거예요.</p>' : ''}${GG.tabs('tab', s.tab, [['my', '내 주식'], ['rec', '추천'], ['bell', '알람']])}${!ex && err && L().length ? `<p class="ex">${WHY[err] || WHY.net}</p>` : ''}${{ my, rec: recs, bell: bells }[s.tab]()}${ex ? '' : live() ? `<p class="foot">${dayT(s.day || rec && rec.day) ? dayT(s.day || rec && rec.day) + '이에요. 하루 한 번 바뀌어요.<br>' : ''}${FROM}</p>` : ''}</div>`,
+  wake() { pull(); pullRec(); }, leave() { clearTimeout(timer); ex = null; SMORE.reset(); const e = $('#nt'); if (e) e.remove(); }, back() { if (!ex) return false; ex = null; SMORE.reset(); GG.draw(1); return true; }, onclose() { nw = pk = null; fq++; },
+  view: () => `<div class="in">${GG.head('주식', ex ? '<button class="nv" data-a="exoff">예시 닫기</button>' : '')}${ex ? '<p class="ex">예시예요. 회사도 값도 지어낸 거예요.</p>' : ''}${GG.tabs('tab', s.tab, [['my', '내 주식'], ['mkt', '시장'], ['rec', '추천'], ['calc', '계산'], ['bell', '알람']])}${!ex && err && L().length ? `<p class="ex">${WHY[err] || WHY.net}</p>` : ''}${{ my, mkt: () => SMORE.market({ rec: ex ? ex.rec : rec, live: !!ex || live(), day: ex ? '예시로 만든 하루' : dayT(rec && rec.day).replace(' 끝난 값', '') }), rec: recs, calc: () => SMORE.calc({ L: L(), fee: s.fee, ex: !!ex }), bell: bells }[s.tab]()}${ex ? '' : live() ? `<p class="foot">${dayT(s.day || rec && rec.day) ? dayT(s.day || rec && rec.day) + '이에요. 하루 한 번 바뀌어요.<br>' : ''}${FROM}</p>` : ''}</div>`,
+  note: () => SMORE.note(),
   act: {
-    tab(v) { s.tab = v; if (v === 'rec') pullRec(); if (v === 'bell') check(); }, rule(v) { s.rule = +v; }, hide() { const o = ex || s; o.hide = !o.hide; }, see(v) { pk = null; sel = +v; detail(); return false; }, seek() { nw = { at: -1, peek: 1 }; form(); return false; },
+    ...SMORE.act, bump(v, b) { SMORE.bump(v, b.dataset.k); }, mkone(v) { const x = SMORE.pick(+v); peek({ c: x.c, nm: x.nm, p: x.p, r: x.r }); return false; },
+    tab(v) { s.tab = v; if (/rec|mkt/.test(v)) pullRec(); if (v === 'bell') check(); }, rule(v) { s.rule = +v; }, hide() { const o = ex || s; o.hide = !o.hide; }, see(v) { pk = null; sel = +v; detail(); return false; }, seek() { nw = { at: -1, peek: 1 }; form(); return false; },
     peek(v) { const D = ex ? ex.rec : rec, x = D.rules.flatMap(r => r.now).find(y => y.c === v); peek({ c: x.c, nm: x.nm, p: x.p }); return false; }, paper() { GG.toast('예시라서 기사가 없어요. 진짜 주식에서는 기사가 열려요'); return false; },
     buy() { const x = pk; pk = null; nw = { at: -1, c: x.c, nm: x.nm, p: x.p, r: x.r }; form(); return false; },
-    ex() { example().then(() => { GG.mark(); GG.draw(1); }); return false; }, exoff() { ex = null; },
+    ex() { example().then(() => { GG.mark(); GG.draw(1); }); return false; }, exoff() { ex = null; SMORE.reset(); },
     al(v, b) { const x = L()[sel], k = b.dataset.k; x[k] = GG.lim(x[k] + v * (x[k] + +v > 20 ? 5 : 1), 0, k === 'd' ? 95 : 300); detail(); send(); },
     now() { const p = val('sp'); if (!(p > 0)) { GG.toast('지금 값을 숫자로 적어요'); return false; } L()[sel].p = p; GG.close(); },
     del() { const i = sel, x = L().splice(i, 1)[0]; GG.close(); GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L().splice(i, 0, x); send(); }); send(); },
@@ -200,7 +202,7 @@ GG.add({
     bellon() { turnOn(); return false; }, test() { send(true).then(subOf).then(u => GG.ask('stock/test', { sub: u.toJSON() })).then(r => GG.toast(r.ok ? '보냈어요. 곧 와요' : r.why === 'busy' ? '20초 뒤에 다시 눌러요' : '못 보냈어요. 알람을 하나 걸고 다시 눌러요'), () => GG.toast('지금은 서버에 닿지 않아요')); return false; },
     show() { const x = L().find(own) || L()[0], e = $('#nt') || document.body.appendChild(Object.assign(document.createElement('div'), { id: "nt", onclick() { this.className = ''; } })), u = x && x.u || 10; e.innerHTML = `<img src="icon-192.png" alt=""><div><b>${x ? esc(x.nm) : '가나전자'} +${u}%에 닿았어요</b><p>예시, ${n0(x ? ref(x) * (1 + u / 100) : 77000)}원</p></div>`; void e.offsetWidth; e.className = 'on'; GG.buzz([80, 60, 80]); clearTimeout(e.t); e.t = setTimeout(() => e.className = '', 4200); return false; },
   },
-  css: `
+  css: ME.ui + SMORE.css + `
 :root{--up:#cf2030;--dn:#1a5fd0}.dark{--up:#ff6f75;--dn:#74a7ff}.up{color:var(--up)}.dn{color:var(--dn)}
 .ex{margin:0 -16px;padding:10px 16px;background:var(--soft);font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
 .hero{padding:20px 0 14px}.hero .big{font-size:clamp(64px,21vw,96px);white-space:nowrap}.hero .big small{font-size:.4em;margin-left:.08em}.hr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hr p{font-size:15px;font-variant-numeric:tabular-nums}.hr .nv{height:44px}

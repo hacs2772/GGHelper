@@ -43,7 +43,7 @@
 |---|---|
 | `index.html`, `app.css`, `app.js` | 뼈대: 첫 화면, 뒤로 가기, 저장, 기록 옮기기, 창, 이름, 말하기 |
 | `games/` | 게임 하나 = 파일 하나 (`table.js`는 홀덤과 섯다, `me.js`는 메이플과 롤, `style.js`는 홀덤과 세븐포커가 같이 쓰는 뼈대) |
-| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `yut.js`, `blackjack.js`, `ladder.js`, `baseball.js`, `bingo.js`, 낱말 모음 `words.js`, `lol.js`, `maple.js`, `stock.js`, 지어낸 예시 `sample.js` |
+| `calc/` | 계산만 하는 파일 (브라우저 기능 안 씀): `engine.js` 홀덤, `starting.js` 처음 두 장 표, `sutda.js`, `gostop.js`, `yacht.js` + `yacht-table.js`, `seven.js`, `play.js` 포커 스타일, `yut.js`, `blackjack.js`, `ladder.js`, `baseball.js`, `bingo.js`, 낱말 모음 `words.js`, `lol.js`, `maple.js`, `stock.js`, `market.js` 장 여는 때, `maple-do.js` 메이플 할 일과 보스, `starforce.js`, `lolbook.js` + `lol-data.js` 롤 도감, `starunit.js` 스타 유닛, 지어낸 예시 `sample.js` |
 | `server/` | 메이플 · 롤 기록과 주식 값을 읽고 알람을 보내는 작은 서버. 검사 `node server/test.mjs` |
 | `photos/` | 사진. 만드는 법과 출처 [`scripts/photos/`](scripts/photos) |
 | `fonts/` | 줄인 글꼴 네 가지 (Pretendard, 나눔손글씨 펜, 나눔명조, 나눔고딕코딩. 모두 OFL). `sh scripts/build-font.sh` |

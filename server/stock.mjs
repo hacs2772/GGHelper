@@ -45,7 +45,7 @@ export function stock({ key, base, dir, onDay = async () => { }, perSec = 5, now
     const live = C.filter(x => x.e === N - 1), see = STOCK.today({ days: N, co: C }), next = new Map(live.map(x => [x.c, { c: x.c, nm: x.nm, p: x.raw[N - 1], r: x.e > x.s ? x.p[N - 1] / x.p[N - 2] - 1 : 0, m: x.m[N - 1], f: x.f[N - 1], see: see.get(x.c), h: Array.from(x.p.slice(Math.max(x.s, N - 60)), v => +v.toPrecision(6)), ev: Array.from(x.f, (v, i) => [D[i], +v.toFixed(6)]).filter(v => v[1] > 1.3 || v[1] < .77) }]));
     co = next; list = live.map(x => ({ c: x.c, nm: x.nm, k: x.nm.toLowerCase().replace(/\s/g, ''), n: x.c.toLowerCase(), m: x.m[N - 1] })).sort((a, b) => b.m - a.m); day = D[N - 1]; tail = D.slice(-60);
     // 추천은 보통주만 (끝자리 0), 다른 회사를 사려고 만든 빈 회사(스팩)는 빼요
-    if (N >= 220) { const r = await STOCK.scan({ days: N, co: C.filter(x => x.c.endsWith('0') && !/스팩/.test(x.nm)) }, rest); rec = { ...r, from: D[STOCK.NEED], to: D[N - 1 - STOCK.HOLD], day }; }
+    if (N >= 220) { const r = await STOCK.scan({ days: N, co: C.filter(x => x.c.endsWith('0') && !/스팩/.test(x.nm)) }, rest); rec = { ...r, mkt: STOCK.market({ days: N, co: C.filter(x => x.c.endsWith('0') && !/스팩/.test(x.nm)) }), from: D[STOCK.NEED], to: D[N - 1 - STOCK.HOLD], day }; }
   }
 
   let on = false, stop = false;

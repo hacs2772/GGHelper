@@ -2,7 +2,7 @@
    게임은 games/*.js 가 GG.add({...}) 로 하나씩 끼워 넣어요. 더하는 법은 docs/add-game.md */
 const GG = (() => {
   const $ = s => document.querySelector(s), app = $('#app'), root = document.documentElement;
-  const games = [], by = {}, CATS = ['카드', '화투', '주사위', '모임', '도구', 'PC'];
+  const games = [], by = {}, CATS = ['PC', '카드', '화투', '주사위', '모임', '도구'];
   let cur = null, spot = false;
 
   /* ---------- 게임 끼우기 ----------
@@ -185,7 +185,7 @@ const GG = (() => {
     let html = ''; if (!hurt) try { html = cur ? cur.view() : homeView(); } catch (e) { ouch(e); } // 첫 화면이 아니면 다시 살릴 수 있어요
     app.innerHTML = hurt && cur ? sick() : html;
     app.querySelectorAll(ROW).forEach(e => { const x = sx.get(rowId(e)); if (x != null) { if (x) e.scrollLeft = x; } else bring(e); });
-    glide(app, g); if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) setInstall();
+    glide(app, g); if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) { setInstall(); news(); }
     scrollTo(0, top ? 0 : y);
     if (d) { const e = [...app.querySelectorAll(`[data-a="${d.a}"]`)].find(e => e.dataset.v === d.v && e.dataset.k === d.k && e.dataset.i === d.i); if (e) e.focus({ preventScroll: true }); }
   }
@@ -204,6 +204,10 @@ const GG = (() => {
   const tile = (g, F, note) => `<div><button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${note ? `<em>${note}</em>` : ''}<b>${g.big || g.name}</b></button><button class="fv" data-a="fav" data-v="${g.id}" aria-pressed="${F.includes(g.id)}" aria-label="${g.name} 즐겨찾기">${STAR}</button></div>`;
   const wall = (L, F, c = '', last) => `<div class="pg${my().three ? ' tri' : ''}${c}">${L.map(g => tile(g, F, g.id === last ? '지난번에 했어요' : '')).join('')}</div>`;
   const more = () => { const n = hides().length; return n ? `<button class="b" data-a="mine" style="margin-top:16px">숨긴 게임 ${n}개 보기</button>` : ''; };
+  // 오늘: 써 본 컴퓨터 게임이 알려 줄 것이 있으면 맨 위에 한 줄씩 (게임의 note() 가 한 줄을 돌려줘요. 없으면 빈칸)
+  const today = X => { const L = games.filter(g => g.note && !X.includes(g.id)).map(g => { let t = ''; try { t = g.note(); } catch (e) { } return [g, t]; }).filter(x => x[1]); return L.length ? `<div class="sec"><h2>오늘</h2></div><div class="tdy">${L.map(([g, t]) => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}>${g.big ? g.name[0] : ''}</i><b>${g.name}</b><span>${t}</span></button>`).join('')}</div>` : ''; };
+  // 서버에 새 패치 같은 새 소식이 있는지 첫 화면에서 가끔 물어봐요
+  let asked = 0; const news = () => { if (Date.now() - asked < 36e5 || !recent().some(x => by[x] && by[x].note)) return; asked = Date.now(); ask('on').then(r => { save('on', r); if (!cur && !q && $('#gl')) $('#gl').innerHTML = grid(); }, () => { }); };
   function grid() {
     const F = favs().filter(x => by[x]), X = hides(), R = recent().filter(x => by[x]), w = flat(q);
     // 찾기 · 종류 · 몇 명으로 고를 때는 한 줄로 죽. 즐겨찾기가 맨 앞이에요. 숨긴 게임도 이름으로 찾으면 나와요
@@ -213,15 +217,15 @@ const GG = (() => {
       return L.length ? wall(L, F) + (w ? '' : more()) : `<div class="none"><p>${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : men ? `${men}명이 하는 게임은 여기에 없어요` : '여기 게임은 모두 숨겨 뒀어요'}</p><button class="b" data-a="all">게임 모두 보기</button></div>${w ? '' : more()}`;
     }
     const S = R.filter(x => !F.includes(x) && !X.includes(x)).slice(0, 4), rest = games.filter(g => !F.includes(g.id) && !X.includes(g.id));
-    return `<div class="sec"><h2>즐겨찾기</h2><button class="nv" data-a="mine">${F.length ? '순서 바꾸기' : '고르기'}</button></div>${F.length ? wall(F.map(x => by[x]), F, F.length % 2 ? ' odd' : '', R[0]) : `<button class="fh" data-a="mine">${STAR}<span>자주 하는 게임의 별을 눌러요<small>여기 맨 위에 모여요</small></span></button>`}
-${S.length ? `<div class="sec"><h2>요즘 한 게임</h2></div><div class="lately">${S.map(x => by[x]).map(g => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}></i>${g.name}</button>`).join('')}</div>` : ''}
+    return `${today(X)}<div class="sec"><h2>즐겨찾기</h2><button class="nv" data-a="mine">${F.length ? '순서 바꾸기' : '고르기'}</button></div>${F.length ? wall(F.map(x => by[x]), F, F.length % 2 ? ' odd' : '', R[0]) : `<button class="fh" data-a="mine">${STAR}<span>자주 하는 게임의 별을 눌러요<small>여기 맨 위에 모여요</small></span></button>`}
+${S.length ? `<div class="sec"><h2>요즘 한 게임</h2></div><div class="lately">${S.map(x => by[x]).map(g => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}>${g.big ? g.name[0] : ''}</i>${g.name}</button>`).join('')}</div>` : ''}
 ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게임'}</h2></div>${wall(rest, F)}` : ''}${more()}`;
   }
   const thumb = g => g.big ? `style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg');
   /* 내 화면 창: 크기 · 색, 즐겨찾기 순서, 숨기기. 누를 때마다 바로 저장해요 */
   const UP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   function mineHTML() {
-    const F = favs().filter(x => by[x]), X = hides(), m = my(), row = (g, i) => `<li${X.includes(g.id) ? ' class="off"' : ''}><i ${thumb(g)}></i><span>${g.name}</span>${i > 0 ? `<button data-a="up" data-v="${g.id}" aria-label="${g.name} 앞으로 옮기기">${UP}</button>` : ''}${i < 0 ? `<button class="w" data-a="hide" data-v="${g.id}" aria-pressed="${X.includes(g.id)}">${X.includes(g.id) ? '다시 보이기' : '숨기기'}</button>` : ''}<button class="st" data-a="fav" data-v="${g.id}" aria-pressed="${i >= 0}" aria-label="${g.name} 즐겨찾기">${STAR}</button></li>`;
+    const F = favs().filter(x => by[x]), X = hides(), m = my(), row = (g, i) => `<li${X.includes(g.id) ? ' class="off"' : ''}><i ${thumb(g)}>${g.big ? g.name[0] : ''}</i><span>${g.name}</span>${i > 0 ? `<button data-a="up" data-v="${g.id}" aria-label="${g.name} 앞으로 옮기기">${UP}</button>` : ''}${i < 0 ? `<button class="w" data-a="hide" data-v="${g.id}" aria-pressed="${X.includes(g.id)}">${X.includes(g.id) ? '다시 보이기' : '숨기기'}</button>` : ''}<button class="st" data-a="fav" data-v="${g.id}" aria-pressed="${i >= 0}" aria-label="${g.name} 즐겨찾기">${STAR}</button></li>`;
     return shead('내 화면', '쓰기 편한 대로 바꿔요', '다 됐어요') + `<div class="card" style="padding-top:0">${canBig() ? seg('글자', 'my', +!!m.big, [[0, '보통'], [1, '크게']], 'big') : ''}${seg('게임 그림', 'my', +!!m.three, [[0, '크게'], [1, '작게']], 'three')}${seg('어두운 화면', 'my', +!!m.dark, [[0, '게임마다'], [1, '늘']], 'dark')}</div>
 <div class="card"><h3>즐겨찾기</h3>${F.length ? `<ul class="gl">${F.map((x, i) => row(by[x], i)).join('')}</ul>${F.length > 1 ? '<p class="m" style="margin-top:10px">화살표를 누르면 한 칸 앞으로 가요</p>' : ''}` : '<p class="m">아직 없어요. 아래에서 별을 눌러요</p>'}</div>
 <div class="card"><h3>다른 게임</h3><ul class="gl">${games.filter(g => !F.includes(g.id)).map(g => row(g, -1)).join('')}</ul></div>`;
@@ -268,7 +272,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
     sheet(t + how([[SHARE, '<b>공유</b>를 눌러요', '이 모양이 안 보이면 주소창 옆 메뉴 버튼을 먼저 눌러요'], [PLUS, '<b>홈 화면에 추가</b>를 눌러요', '목록을 위로 올리면 있어요. 없으면 맨 아래 "동작 편집"에서 넣어요'], [DONE, '<b>추가</b>를 누르면 끝', '"웹 앱으로 열기"가 보이면 켜 둬요']]) + '<p class="foot">홈 화면 앱은 기록을 따로 저장해요. 여기에 적은 것이 있으면 먼저 첫 화면 맨 아래 "기록 옮기기"에서 복사해요</p>');
   }
   /* 기록 옮기기: 저장은 주소마다 · 홈 화면 앱마다 따로라서, 주소나 폰을 바꾸면 복사해서 가져가요 */
-  const SKIP = /^(last|undo|starrun|on|lock|pics|noad)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
+  const SKIP = /^(last|undo|starrun|on|lock|pics|noad|lold|mev)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
   const pack = o => 'GG1.' + b64(JSON.stringify(o));
   // 남이 준 글을 붙여 넣을 수도 있어서, 화면에 끼어들 수 있는 글자는 빼요
   const wash = x => typeof x === 'string' ? x.replace(/[<>"]/g, '') : Array.isArray(x) ? x.map(wash) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [wash(k), wash(v)])) : x;
@@ -346,7 +350,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
   // 쓰는 동안 화면이 꺼지지 않게 (지원하는 폰에서만)
   let wake = null;
   async function keepAwake() { try { if (!wake && 'wakeLock' in navigator && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
-  document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState !== 'visible') return; hearAgain(); if (cur && cur.wake) cur.wake(); });
+  document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState !== 'visible') return; hearAgain(); if (cur && cur.wake) cur.wake(); if (!cur && !q && $('#ov').hidden && $('#gl')) { $('#gl').innerHTML = grid(); news(); } });
   document.addEventListener('pointerdown', () => { keepAwake(); hearAgain(1); }, { passive: true });
 
   /* ---------- 켜기 ---------- */

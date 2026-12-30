@@ -4,7 +4,7 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-fund --no-audit && mkdir /data && chown node /data
 COPY server/*.mjs ./
-COPY calc/lol.js calc/maple.js calc/stock.js calc/play.js /app/calc/
+COPY calc/lol.js calc/lolbook.js calc/maple.js calc/stock.js calc/play.js /app/calc/
 USER node
 EXPOSE 8080
 CMD ["node", "index.mjs"]

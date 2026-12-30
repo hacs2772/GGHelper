@@ -53,6 +53,12 @@ console.log('4) 껐다 켜기 · 새 판만');
   const c = log.length; await get('lol', '졸린오리'); ok(log.length === c, '방금 읽은 사람은 다시 안 읽어요');
 }
 
+console.log('4-2) 롤 도감 (열쇠 없이)');
+{
+  let r; for (let i = 0; i < 60; i++) { r = await get('lolbook'); if (r.C) break; await wait(50); } ok(r.v === '15.1.1' && r.C.length === 2 && r.C[1].k === '아리', `새 패치 ${r.v}, 챔피언 ${r.C && r.C.length}`);
+  ok(JSON.stringify(r.N[0]) === JSON.stringify({ v: '15.1.1', c: [['Ahri', [['체력', 590, 610], ['Q 구슬 재사용', '7', '9 / 8 / 7 / 6 / 5'], ['Q 구슬 소모', '55', '50']]]], i: [['새 칼', [['값', '', 900]], 'new'], ['긴 칼', [['값', 350, 400]]], ['옛 칼', [], 'out']] }), '바뀐 것: ' + JSON.stringify(r.N[0]));
+  const u = await (await fetch(`http://127.0.0.1:${port}/api/lolbook?v=15.1.1`)).json(); ok(u.v === '15.1.1' && !u.C, '같은 패치면 짧게'); ok((await get('on')).lolv === '15.1.1', '첫 화면에 알려 줄 패치'); const n = hit('/cdn/'); await get('lolbook'); ok(hit('/cdn/') === n, '여섯 시간 안에는 또 안 받아요');
+}
 console.log('5) 메이플');
 {
   ok((await till('maple', '없는캐릭')).why === 'none', '없는 이름'); ok((await till('maple', '점검중')).why === 'busy', '점검 중');
@@ -61,6 +67,7 @@ console.log('5) 메이플');
   ok(d.gain[89].t === today - DAY, '마지막 날은 어제'); ok(d.weak.length === 3 && d.weak[0].s === '벨트', d.weak.map(g => g.s + g.st).join(' ')); ok(d.cp === 9120 && d.union === 8240, `${d.cp}만 ${d.union}`);
   ok(JSON.stringify(d.rk) === JSON.stringify([['전체', 121400], ['비숍', 6120]]), '좁혀지지 않은 월드 순위는 빼요: ' + JSON.stringify(d.rk)); ok(d.tr[0][1] === 100 && d.tr[5][0] === '손재주', '성향'); ok(over.nexon === 0, '속도 넘은 횟수 ' + over.nexon);
   const id = log.find(x => x.p.endsWith('v1/id')); ok(id.h['x-nxopen-api-key'] === 'NK', '열쇠는 머리말로');
+  const e = await get('mevent'); await get('mevent'); ok(JSON.stringify(e.L) === JSON.stringify([['눈꽃 이벤트', 20270120, 'https://maplestory.nexon.com/News/Event/1'], ['밤 이벤트', 20270217, '']]) && S.evs === 1, '이벤트 끝나는 날 (0시에 끝나면 앞날), 하루 한 번만: ' + JSON.stringify(e.L));
 }
 await stop();
 

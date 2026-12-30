@@ -51,5 +51,12 @@ export function nexon({ key, base = 'https://open.api.nexon.com', perSec = 5 }) 
     P.lv = Object.fromEntries(D.map((t, i) => [ymd(t), L[i]])); P.day0 = D[1]; await save();
   }
   const stat = P => P.lv && P.day0 ? MAPLE.stat(P.me, Array.from({ length: N }, (_, i) => P.lv[ymd(P.day0 + (i - 1) * DAY)]), P.day0) : null;
-  return { read, stat, say: MAPLE.say, title: MAPLE.title };
+  // 하는 중인 이벤트 [이름, 끝나는 날 20270113, 주소]. 하루에 한 번만 물어봐요. 끝이 0시면 그 전날까지예요
+  let ev = null, evAt = 0;
+  async function events() {
+    if (Date.now() - evAt < DAY) return ev; evAt = Date.now() - DAY + 6e5; const r = await get('notice-event', {}); // 안 되면 10분 뒤에 다시
+    const L = (r && r.event_notice || []).map(x => { const t = Date.parse(x.date_event_end || ''); return [String(x.title || '').trim().slice(0, 60), t ? +ymd(t - 1 + KST).replace(/-/g, '') : 0, /^https:\/\/maplestory\.nexon\.com\//.test(x.url || '') ? x.url : '']; }).filter(x => x[0] && x[1]);
+    if (L.length) { ev = L.slice(0, 60); evAt = Date.now(); } return ev;
+  }
+  return { read, events, stat, say: MAPLE.say, title: MAPLE.title };
 }

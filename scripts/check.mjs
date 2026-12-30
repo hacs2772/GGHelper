@@ -1,4 +1,5 @@
 // GGHelper 엔진 검사: node scripts/check.mjs
+import { readFileSync } from 'node:fs';
 // 1) 52장에서 나올 수 있는 5장 조합 2,598,960개를 모두 판정해서 족보별 개수가 정답과 같은지
 // 2) 족보 이름 · 비교(키커 포함)
 // 3) 잘 알려진 승률(AA 대 1명 약 85% 등)과 맞는지
@@ -228,7 +229,49 @@ console.log('13) 주식');
   function near(x, y, e) { return Math.abs(x - y) <= e; }
 }
 
-console.log('14) 윷놀이 · 블랙잭 · 사다리 · 낱말');
+console.log('14) 메이플 할 일 · 스타포스');
+{
+  const near = (a, b, e) => Math.abs(a - b) < e, M = require('../calc/maple-do.js'), F = require('../calc/starforce.js'), z = s => Date.parse(s + '+09:00'), p = (k, a, b) => M.at(k, z(a)) === M.at(k, z(b));
+  ok(!p('d', '2026-12-30T23:59', '2026-12-31T00:00') && p('d', '2026-12-30T00:00', '2026-12-30T23:59'), '하루는 밤 12시에'); ok(!p('w', '2026-12-30T23:59', '2026-12-31T00:00') && p('w', '2026-12-31T00:00', '2027-01-06T23:59') && !p('w', '2027-01-06T23:59', '2027-01-07T00:00'), '한 주는 목요일 0시에'); ok(!p('m', '2026-12-31T23:59', '2027-01-01T00:00') && M.start('m', M.at('m', z('2027-01-05T10:00'))) === z('2027-01-01T00:00'), '한 달은 1일 0시에');
+  const t = z('2026-12-31T10:00'), w = M.at('w', t), P = Object.fromEntries(M.B.filter(b => b.p === 'w').slice(0, 14).map(b => [b.id, { d: b.D[0], n: 1 }])), L = M.boss(P, {}, t), I = M.total([L]);
+  ok(L.filter(x => x.p === 'w' && !x.cut).length === 12 && L.filter(x => x.cut).length === 2 && L.filter(x => x.cut).every(x => L.filter(y => !y.cut).every(y => y.v >= x.v)), '한 캐릭터는 비싼 열두 마리까지'); ok(I.n === 12 && I.got === 0 && M.total(Array(9).fill(L)).n === 90 && M.total(Array(9).fill(L)).over === 18, '한 주에 90개까지');
+  const two = M.boss({ suu: { d: '하드', n: 2, at: w } }, {}, t)[0], own = M.boss({ limbo: { d: '익스트림', n: 1 } }, { 'limbo:익스트림': 5e5 }, t)[0]; ok(two.v === 4890e4 / 2 && two.ok && !M.boss({ suu: { d: '하드', n: 1, at: w - 1 } }, {}, t)[0].ok, '둘이 잡으면 반, 지난주에 잡은 것은 새로: ' + two.v); ok(own.v === 5e9, '공식 값을 모르면 직접 적은 값으로');
+  ok(M.B.every(b => b.D.length && Object.values(b.V).every(v => v >= 0)) && new Set(M.B.map(b => b.id)).size === M.B.length && M.EV.L.every(([n, e]) => n && /^20\d{6}$/.test(e)), '보스 · 이벤트 표'); ok(M.dday(20261231, z('2026-12-31T23:59')) === 0 && M.dday(20270101, z('2026-12-31T00:00')) === 1 && M.events([['가', 20261230]], t).length === 0, '끝난 이벤트는 빠져요');
+  const o = { lv: 200 }, all = [...Array(30).keys()].every(s => { const q = F.odds(s, o); return q.p > 0 && q.x >= 0 && q.p + q.x <= 1 + 1e-9 && q.c > 0; }); ok(all, '확률'); ok(near(F.odds(15, o).p, .315, 1e-9) && near(F.odds(17, o).x, .068 * (1 - .1575) / .85, 1e-9) && F.odds(16, { lv: 200, safe: 1 }).x === 0 && F.odds(18, { lv: 200, safe: 1 }).x > 0, '15성 성공 31.5%, 파괴 방지는 17성까지');
+  ok(F.cost(200, 10) === 100 * Math.round(10 + 8e6 * 11 ** 2.7 / 4e4) && F.odds(16, { lv: 200, safe: 1 }).c === 3 * F.cost(200, 16) && F.odds(16, { lv: 200, sale: 1 }).c === Math.round(.7 * F.cost(200, 16)), '한 번에 드는 메소');
+  const one = F.mean(5, 6, o); ok(near(one.tries, 1 / F.odds(5, o).p, 1e-9), '한 별만 올리면 확률의 거꾸로'); for (const [a, b, q] of [[12, 17, { lv: 160 }], [15, 20, { lv: 200, low: 1 }], [17, 21, { lv: 200 }]]) { const m = F.mean(a, b, q).meso, g = F.luck(a, b, q, 0, 40000, 11); ok(near(m / g.avg, 1, .03) && g.half < g.bad, `${a}성에서 ${b}성: 셈 ${(m / 1e8).toFixed(1)}억, 4만 번 해 보면 ${(g.avg / 1e8).toFixed(1)}억`); }
+}
+
+console.log('15) 롤 도감');
+{
+  const near = (a, b, e) => Math.abs(a - b) < e, B = require('../calc/lolbook.js'), D = JSON.parse(readFileSync(new URL('../calc/lol-data.js', import.meta.url), 'utf8').replace(/^[\s\S]*?LOLDATA ?= ?/, '').replace(/;\s*$/, '')), f = q => B.find(D.C, q, c => [c.k, c.id])[0]; ok(D.C.length > 165 && D.I.length > 150 && D.N.length === 3 && D.v === D.N[0].v, `${D.v} 챔피언 ${D.C.length} 아이템 ${D.I.length}`);
+  ok(D.C.every(c => c.q.length === 4 && c.q.every(q => q[0] && q[1].length) && c.s.every(Number.isFinite) && c.g.length) && !/<|\{\{|undefined|NaN/.test(JSON.stringify(D)), '빈 칸이나 남은 표시가 없어요'); ok(D.N.every(n => n.c.every(([id, L]) => L.length && D.C.some(c => c.id === id))), '바뀐 챔피언이 목록에 있어요');
+  for (const [q, k] of [['아리', '아리'], ['ㅇㄹ', '아리'], ['ahri', '아리'], ['리신', '리 신'], ['트페', '트위스티드 페이트'], ['카이사', '카이사'], ['잭', '잭스']]) ok(f(q) && f(q).k === k, `"${q}" → ${f(q) && f(q).k}`); ok(!B.find(D.C, '없는이름', c => [c.k]).length && !B.find(D.C, ' ', c => [c.k]).length, '없는 이름');
+  ok(near(B.haste(100, 100), 50, 1e-9) && near(B.haste(9, 20), 7.5, 1e-9), '스킬 가속 100이면 반'); const a = D.C.find(c => c.id === 'Garen'), h = n => +B.at(a, n)[0][1]; ok(h(1) === a.s[0] && Math.abs(h(18) - (a.s[0] + 17 * a.s[1])) < 1, `가렌 체력 1레벨 ${h(1)}, 18레벨 ${h(18)}`);
+  ok(B.good(['Q 재사용', '9', '7']) === 1 && B.good(['체력', 600, 580]) === -1 && B.good(['값', 300, 400]) === -1 && B.good(['효과', '', '바뀜']) === 0 && B.mood([['체력', 1, 2], ['값', 1, 2]]) === 0, '좋아졌는지 나빠졌는지'); ok(JSON.stringify(B.vers(['16.2.2', '16.2.1', '16.1.1', 'lolpatch_7.20', '15.24.1'], 3)) === '["16.2.2","16.1.1","15.24.1"]', '패치 번호');
+  const u = [{ id: 'A', q: [], v: ['', ''], s: Array(18).fill(1) }]; ok(!B.diff(u, u, [], []).c.length, '같으면 바뀐 것이 없어요');
+}
+
+console.log('16) 스타 유닛');
+{
+  const S = require('../calc/starunit.js'), b = S.by, h = (a, d, u) => { const r = S.hits(b[a], b[d], u); return r && r.n; }; ok(S.U.length === 45 && new Set(S.U.map(u => u.k)).size === 45, '유닛 45개');
+  for (const [a, d, u, n] of [['질럿', '저글링', {}, 3], ['질럿', '저글링', { a: 1 }, 2], ['질럿', '저글링', { a: 1, d: 1 }, 3], ['마린', '저글링', {}, 6], ['시즈 탱크 (시즈)', '히드라리스크', {}, 2], ['벌처', '질럿', {}, 9], ['드라군', '벌처', {}, 6], ['다크 템플러', '마린', {}, 1], ['뮤탈리스크', '드론', {}, 5], ['스커지', '레이스', {}, 2]]) ok(h(a, d, u) === n, `${a} → ${d} ${JSON.stringify(u)} ${h(a, d, u)}방`);
+  ok(h('질럿', '뮤탈리스크') === null && h('메딕', '마린') === null && h('파이어뱃', '질럿') === null, '못 때리는 것'); ok(S.U.every(a => S.U.every(d => { const n = h(a.k, d.k); return n === null || n > 0 && n < 2000 && h(a.k, d.k, { a: 3 }) <= n && h(a.k, d.k, { d: 3, s: 3 }) >= n; })), '공격 업은 덜 때리게, 방어 업은 더 때리게');
+  const r = S.record([{ me: '테란', op: '저그', w: 1, b: '가' }, { me: '테란', op: '저그', w: 0 }, { me: '저그', op: '테란', w: 1 }], '테란'); ok(r.all.n === 2 && r.all.w === 1 && r.op.length === 1 && r.b[0][1].n === 1, '전적');
+}
+
+console.log('17) 주식 장 · 계산기');
+{
+  const near = (a, b, e) => Math.abs(a - b) < e, M = require('../calc/market.js'), K = require('../calc/stock.js'), z = s => Date.parse(s + '+09:00'), at = (k, s) => { const r = M.state(k, z(s)); return r && (r.open ? '엶 ' : '닫음 ') + new Date(r.at + 324e5).toISOString().slice(0, 16); };
+  for (const [k, s, x] of [['kr', '2026-12-30T10:00', '엶 2026-12-30T15:30'], ['kr', '2026-12-30T15:30', '닫음 2027-01-04T10:00'], ['kr', '2027-01-04T10:00', '엶 2027-01-04T15:30'], ['kr', '2027-02-05T16:00', '닫음 2027-02-10T09:00'], ['kr', '2027-09-13T16:00', '닫음 2027-09-17T09:00'], ['us', '2026-12-31T23:30', '엶 2027-01-01T06:00'], ['us', '2027-03-15T22:30', '엶 2027-03-16T05:00'], ['us', '2027-03-12T22:30', '닫음 2027-03-12T23:30'], ['us', '2027-11-26T23:30', '엶 2027-11-27T03:00'], ['us', '2027-07-05T23:00', '닫음 2027-07-06T22:30']]) ok(at(k, s) === x, `${k} ${s} → ${at(k, s)}`);
+  ok(M.state('kr', z('2028-02-01T10:00')) === null && M.say('us', z('2028-02-01T10:00')) === null, '모르는 해는 말하지 않아요'); ok(Object.keys({ ...M.KR, ...M.US }).every(d => ![0, 6].includes(new Date(d.replace(/(....)(..)(..)/, '$1-$2-$3')).getUTCDay())), '쉬는 날 목록에 주말이 없어요');
+  if (Date.now() > Date.parse('2027-12-01')) ok(M.LAST > 20280000, '새 해 쉬는 날을 calc/market.js 에 넣어요');
+  for (const [b, g] of [[64800, 10], [1234, 0], [350000, 30], [9990, -10]]) { const p = K.goal(b, g, .015, '가'), r = q => { const x = K.net({ nm: '가', b, n: 1, p: q }, .015); return x.won / x.cost * 100; }; ok(r(p) >= g - 1e-6 && r(p - K.tick(p) * 1.01) < g, `${b}원을 ${p}원에 팔면 ${r(p).toFixed(2)}%`); }
+  const x = { b: 100, n: 10 }, k = K.need(x, 60, 66); ok(K.more(x, 60, k).b <= 66 && K.more(x, 60, k - 1).b > 66 && K.need(x, 60, 60) === null && K.need(x, 60, 120) === null, `물타기 ${k}주`); ok(near(K.back(100, 80), 25, 1e-9), '20% 내리면 25% 올라야 본전');
+  const c = (nm, a, b, w = 5000, m = 5000) => ({ c: nm, nm, s: 0, e: 1, p: [a, b], w: [w, w], m: [m, m] }), R = K.market({ days: 2, co: [c('가', 100, 110), c('나', 100, 90), c('다', 100, 100, 9000), c('라', 100, 130, 5), c('마', 100, 120, 0)] }); ok(R.up === 2 && R.dn === 1 && R.eq === 1 && R.hi.map(v => v.nm).join() === '가' && R.lo[0].nm === '나' && R.won[0].nm === '다', '오늘 시장: ' + JSON.stringify(R.hi));
+}
+
+console.log('18) 윷놀이 · 블랙잭 · 사다리 · 낱말');
 {
   const Y = require('../calc/yut.js'), at = (p, k, h = []) => Y.move({ p, h }, k), sum = a => a.reduce((x, y) => x + y, 0), near = (a, b, e) => Math.abs(a - b) <= e;
   for (const b of [true, false]) ok(near(sum(Object.values(Y.prob(b))), 1, 1e-9), '윷 확률 합이 1');
@@ -270,7 +313,7 @@ console.log('오목');
   let sd = 5, win = 0; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647; for (let g = 0; g < 6; g++) { const B = Array(N * N).fill(0); let c = 1; for (let n = 0; n < 200; n++) { const lv = (c === 1) === (g % 2 === 0) ? 1 : 0, m = O.best(B, c, true, lv, rnd); if (B[m.i] || O.double3(B, m.i, c)) { ok(false, '둘 수 없는 자리'); break; } B[m.i] = c; if (O.five(B, m.i)) { win += lv; break; } c = 3 - c; } } ok(win >= 5, `보통이 쉬움을 ${win}/6 이겨요`);
 }
 
-console.log('15) 메이플 월드');
+console.log('19) 메이플 월드');
 {
   const W = require('../calc/mworld.js'), d = require('../calc/mworld-data.js'), D = W.open(d), near = (a, b, e) => Math.abs(a - b) <= e, sum = L => L.reduce((a, b) => a + b, 0);
   ok(sum([...Array(9)].map((_, i) => W.exp(i + 1))) === 3347 && W.exp(1) === 15 && W.exp(51) === Math.floor(W.exp(50) * 1.0548) && [...Array(198)].every((_, i) => W.exp(i + 2) > W.exp(i + 1)) && W.exp(200) === 0, '경험치 표: 1~9 합 ' + sum([...Array(9)].map((_, i) => W.exp(i + 1))));
@@ -293,7 +336,7 @@ console.log('15) 메이플 월드');
   const src = (await import('node:fs')).readFileSync(new URL('../games/mworld.js', import.meta.url), 'utf8'), GO = new Function('return ' + src.match(/const GO = (\{[\s\S]*?\});\nconst PQ/)[1])(); for (const k of 'PL') { let was = 0; for (const [a, b, ids] of GO[k]) { ok(a < b && a >= was - 1, `길 순서 ${a}`); was = a; for (const i of ids) { const p = D.get('map', i), L = p ? p.mobs.map(([m]) => D.get('mob', m).lv) : []; ok(L.length && Math.min(...L) <= b + 10 && Math.max(...L) >= a - 16, `${k} ${a}~${b} ${i} ${p && p.name}: ${L}`); } } }
 }
 
-console.log('16) 시세 적기');
+console.log('20) 시세 적기');
 {
   const M = require('../calc/price.js'), eq = (a, b) => ok(a === b, `${a} ≠ ${b}`);
   for (const [t, v] of [['3억 5,000만', 35e7], ['3.5억', 35e7], ['350만', 35e5], ['1억 2천', 12e7], ['1억2천만', 12e7], ['3억 5000', 35e7], ['3억5천2백', 352e6], ['5천만', 5e7], ['2천3백만', 23e6], ['35,000,000 메소', 35e6], ['4500', 4500], ['12억', 12e8], ['0.5억', 5e7], ['3만 4500', 34500]]) ok(M.read(t) === v, `"${t}" → ${M.read(t)}`);
@@ -303,7 +346,7 @@ console.log('16) 시세 적기');
   const L = [100, 80, 120, 90].map((v, t) => ({ t, v })), k = M.look(L); ok(k.now === 90 && k.avg === 97.5 && k.lo.v === 80 && k.hi.v === 120 && k.d === -25 && k.say === '평균보다 8% 싸요', JSON.stringify(k)); eq(M.look([]), null); eq(M.look(L.slice(0, 2)).say, ''); eq(M.look(L.slice(0, 3)).say, '적은 것 중에 제일 비싸요');
 }
 
-console.log('17) 파일 목록');
+console.log('21) 파일 목록');
 {
   const fs = require('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), has = f => fs.existsSync(new URL('../' + f, import.meta.url));
   const { build } = await import('./build-sw.mjs');
@@ -317,7 +360,7 @@ console.log('17) 파일 목록');
   for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
   for (const n of ['yut0', 'yut1', 'yut2', 'stone0', 'stone1', ...[1, 2, 3, 4, 5, 6].map(i => 'die' + i)]) files.add(`photos/${n}.png`);
   // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
-  const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'/g)].map(m => m[1]);
+  const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'(?! \+)/g)].map(m => m[1]);
   ok(ids.length >= 8 && new Set(ids).size === ids.length, '게임 이름표: ' + ids.join(' ')); const big = [...code.matchAll(/\bid: '([a-z]+)', name: '[^']+', big: '/g)].map(m => m[1]); for (const id of ids) if (!big.includes(id)) files.add(`photos/${id}.jpg`);
   // 끝말잇기 첫 낱말이 넉넉하고 겹치지 않는지, 화면 높이를 다 쓰는 곳은 아이폰 카메라 자리(--st)를 뺐는지
   const fw = rd('games/bomb.js').match(/const FIRST = '([^']*)'/)[1].split(' '); ok(fw.length >= 80 && new Set(fw).size === fw.length && fw.every(w => /^[가-힣]{2,4}$/.test(w)), '끝말잇기 첫 낱말');
@@ -329,7 +372,7 @@ console.log('17) 파일 목록');
   { const names = s => [...s.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap(m => m[1].split(',').map(x => (x.trim().match(/^\.([a-z][\w-]*)$/) || [])[1])).filter(Boolean), base = new Set(names(rd('app.css'))), own = 'dark er ip find none sh'.split(' ');
     for (const g of games) for (const c of rd('games/' + g).matchAll(/css\s*[:=]\s*`([\s\S]*?)`/g)) for (const n of names(c[1])) ok(!base.has(n) || own.includes(n), `games/${g}의 .${n} 이름이 app.css와 겹쳐요`); }
   // 게임이 쓰는 글자 모양 이름(class)이 그 게임을 열었을 때 정말 있는지. 다른 게임에만 있으면 중요한 안내가 작게 나와요
-  { const lib = { seven: ['table'], lol: ['me'], maple: ['me', 'price'], mworld: ['price'], price: ['me'] }, mark = 'ch m0 gb info'.split(' '), base = rd('app.css') + rd('app.js') + html;
+  { const lib = { seven: ['table'], lol: ['me', 'lol-book'], 'lol-book': ['me'], maple: ['me', 'price', 'maple-do', 'maple-star'], 'maple-do': ['me', 'price'], 'maple-star': ['me', 'price'], mworld: ['price'], price: ['me'], star: ['me', 'star-unit'], 'star-unit': ['me', 'star'], stock: ['me', 'stock-more'], 'stock-more': ['me', 'stock'] }, mark = 'ch m0 gb info'.split(' '), base = rd('app.css') + rd('app.js') + html;
     for (const g of games) { const me = g.replace('.js', ''), t = rd('games/' + g), all = [base, t, ...(lib[me] || []).map(x => rd(`games/${x}.js`))].join('\n'), used = new Set([...t.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/)).filter(c => /^[a-z][\w-]*$/.test(c)));
       for (const c of used) ok(mark.includes(c) || new RegExp(`\\.${c}(?![\\w-])`).test(all), `games/${g}가 쓰는 .${c} 모양이 없어요`); } }
   // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
@@ -342,7 +385,7 @@ console.log('17) 파일 목록');
   }
   // 열쇠 넣기 파일: 한글이 안 깨지게 BOM, 열쇠 이름은 .env.example · docker-compose.yml 과 같게
   { const ps = rd('scripts/keys.ps1'), K = [...ps.matchAll(/; k = @\(([^)]*)\)/g)].flatMap(m => m[1].match(/[A-Z_]+/g)), env = rd('.env.example'), dc = rd('docker-compose.yml'); ok(ps.charCodeAt(0) === 0xFEFF, 'scripts/keys.ps1 앞에 BOM이 없어요 (윈도우에서 한글이 깨져요)'); ok(K.length === 8 && K.every(k => new RegExp(`^${k}=`, 'm').test(env) && dc.includes('${' + k)), '열쇠 이름이 서로 달라요: ' + K); }
-  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell', 'money', 'news', 'open', 'lock'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
+  const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell', 'money', 'news', 'open', 'lock', 'lolbook'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
   ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
   for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }

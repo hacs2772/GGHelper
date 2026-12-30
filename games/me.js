@@ -5,6 +5,14 @@ const ME = (() => {
   const kst = t => new Date(t + KST), ymd = t => { const d = kst(t); return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`; }, md = t => { const d = new Date(t); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
   const hrs = h => h < 10 ? h.toFixed(1) : n0(h), WD = '일월화수목금토';
 
+  // 컴퓨터 게임들이 같이 쓰는 모양: 고르는 칸(mcs) · 누르는 줄(tdo) · 큰 숫자(msum) · 이름과 값(kv)
+  const ui = `
+.kv{display:flex;gap:14px;justify-content:space-between;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}.kv b{text-align:right;font-weight:600;margin-left:auto}.kv .x{border:0;background:none;color:var(--mute);height:44px;min-width:44px;padding:0;font-size:14px;margin:-6px 0}
+.rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:26px}.rd span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.mcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:12px 16px 0}.mcs::-webkit-scrollbar{display:none}.mcs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:var(--rs);background:var(--fill);font-size:16px;font-weight:600;white-space:nowrap}.mcs small{font-weight:400;opacity:.7}.mcs .on{background:var(--btn);color:var(--btni)}
+.tdo{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.card .tdo:last-of-type{border-color:#0000}.tdo i{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fill2)}
+.tdo span{min-width:0;margin-right:auto}.tdo b{display:block;font-size:17px;font-weight:600;line-height:1.35}.tdo small{display:block;font-size:14px;color:var(--mute)}.tdo em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;font-size:16px}
+.msum{font-size:clamp(34px,11vw,46px);font-weight:700;letter-spacing:-.045em;line-height:1.25;margin:2px 0 10px}`;
   const css = `
 :root{--ac:#a8480f}.dark{--ac:#e0702e}:root[data-g=lol]{--ac:#17748c}.dark[data-g=lol]{--ac:#38a5c2}
 .ent{padding:22px 0 16px}.ent h1{font-size:28px;margin-bottom:14px}.ent label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}.ent .b{margin-top:8px}
@@ -30,7 +38,6 @@ const ME = (() => {
 .cols{touch-action:pan-y;display:flex;align-items:stretch;height:120px;border-bottom:1px solid var(--line);margin-top:6px}
 .cols button{flex:1;display:flex;align-items:flex-end;justify-content:center;border:0;background:none;padding:0 1px}.cols i{width:100%;max-width:22px;background:var(--ac);border-radius:2px 2px 0 0;min-height:1px}.cols .on i{background:var(--ink)}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:5px}
-.rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:26px}.rd span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .br{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:36px;width:100%;border:0;background:none;padding:0;text-align:left;font-size:15px}.br>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .br i{height:10px;background:linear-gradient(var(--ac),var(--ac)) left/var(--w) 100% no-repeat;border-radius:0 2px 2px 0}.br b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;min-width:3.4em}.br b small{font-weight:400;color:var(--mute);font-size:13px}
 button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weight:700}
@@ -38,9 +45,8 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
 .cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:6px}.cal button{aspect-ratio:1;border:0;padding:0;background:var(--soft)}.cal .on{outline:2px solid var(--ink);outline-offset:0}
 .sayl{padding:13px 0;border-bottom:1px solid var(--line)}.sayl:last-child{border:0}.sayl p{font-size:16px}.sayl .m{margin-top:2px;font-size:14px}
 .card h2{font-size:24px;margin-bottom:4px}.res{font-size:26px;font-weight:700;letter-spacing:-.03em}
-.kv{display:flex;gap:14px;justify-content:space-between;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}.kv b{text-align:right;font-weight:600;margin-left:auto}.kv .x{border:0;background:none;color:var(--mute);height:44px;min-width:44px;padding:0;font-size:14px;margin:-6px 0}
 .shot{display:block;width:auto;max-width:100%;max-height:min(56vh,560px);margin:4px auto 14px}
-.hunt .big{font-size:clamp(60px,19vw,84px)}`;
+.hunt .big{font-size:clamp(60px,19vw,84px)}${ui}`;
 
   /* ---------- 그림 조각 ---------- */
   const bars = L => { const m = Math.max(...L.map(x => x.v)) || 1; return L.map(x => `<div class="br"><span>${x.l}</span><i style="--w:${Math.max(1, x.v / m * 100)}%"></i><b>${x.t}${x.s ? ` <small>${x.s}</small>` : ''}</b></div>`).join(''); };
@@ -96,8 +102,9 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
   const WHY = { none: '그 이름을 못 찾았어요. 한 글자씩 다시 봐 주세요', empty: '최근 2년 동안 한 판이 없어요', key: '기록을 읽는 열쇠가 끝났어요. 앱 주인에게 알려 주세요', busy: '게임 회사가 점검 중이거나 바빠요. 조금 있다 다시 해요', full: '지금은 찾는 사람이 너무 많아요. 내일 다시 해요', off: '아직 이름으로 못 찾아요', net: '인터넷이 안 돼요' };
 
   /* o { id, name, find, ask 물어보는 말, label, hint, clean(적은 이름), sub(p), receipt(p, 사람들), nums(p, 사람들), steps(ai), vs: [{ l, h, win, v, t }], foot, need, tabs, view(탭, p), act, home(), enter, tick } */
+  /* o.rooms = 사람을 안 찾아도 되는 화면들 [[이름표, 탭 글자, 그리기]]. 첫 화면의 탭이 되고, 그 사이에 이름으로 찾기(o.seek, o.nth 번째 자리)예요 */
   function game(o) {
-    let who = null, ex = null, tab = 'me', by = 0, job = null, wrong = '', cut = false, L = GG.load(o.id, []); if (!Array.isArray(L)) L = [];
+    let room = '', who = null, ex = null, tab = 'me', by = 0, job = null, wrong = '', cut = false, L = GG.load(o.id, []); if (!Array.isArray(L)) L = [];
     const FRESH = 30 * DAY; L = L.filter(p => p && p.nm && Date.now() - (p.got || 0) < FRESH); // 넥슨: 30일 지난 기록은 새로 받거나 지우기
     const keep = () => GG.save(o.id, L), all = () => ex || L, same = s => s.toLowerCase().replace(/\s/g, ''), idx = nm => L.findIndex(p => same(p.nm) === same(nm)), cur = () => who == null ? null : all()[who], open = () => GG.now() && GG.now().id === o.id;
     const lines = p => { const R = o.receipt(p, all()); return ex ? [R[0], ['c', '예시 (지어낸 기록)'], ...R.slice(1)] : R; };
@@ -122,12 +129,13 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       }
     }
     const left = () => { const j = job, v = j.got - j.g0 > 9 ? (Date.now() - j.t) / (j.got - j.g0) : 1250, m = Math.ceil((j.of - j.got) * v / 6e4); return m > 1 ? `${m}분쯤 남았어요` : '거의 다 됐어요'; };
-    const back = () => { if (who != null && tab !== 'me') { tab = 'me'; fresh = false; paint(); GG.draw(true); GG.mark(); return true; } if (who == null && o.away && o.away()) { o.close(); GG.draw(true); return true; } if (who == null && !(job && !job.shown)) return false; if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; paint(); GG.draw(true); return true; };
+    const back = () => { if (who != null && tab !== 'me') { tab = 'me'; fresh = false; paint(); GG.draw(true); GG.mark(); return true; } if (who == null && !(job && !job.shown)) return false; if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; paint(); GG.draw(true); return true; };
 
-    const entry = () => `<div class="in">${GG.head(o.name)}<div class="ent">${on && !on[o.id]
+    const entry = () => `<div class="ent">${on && !on[o.id]
       ? `<h1>이름으로 찾기는 준비 중이에요</h1><p class="m" style="margin-bottom:14px">${o.need}</p><button class="go" data-a="sample">예시로 보기</button>`
-      : `<h1>${o.ask}</h1><label for="nick">${o.label}</label><input class="ip" id="nick" value="${esc(wrong && job === null && last || '')}" placeholder="${o.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">${wrong ? `<p class="er" role="alert">${wrong}</p>` : ''}<button class="go" data-a="find">보기</button><button class="b" data-a="sample">예시 먼저 보기</button>`}${o.home ? o.home() : ''}</div>
-      ${L.length ? `<div class="card"><div class="rh"><h3>본 사람</h3><button class="nv" data-a="cut">${cut ? '그만 지우기' : '지우기'}</button></div>${L.map((p, i) => `<button class="rw" data-a="${cut ? 'drop' : 'who'}" data-v="${i}"><b>${esc(p.nm)}</b><span class="${cut ? 'x' : 'm'}">${cut ? '지우기' : o.sub(p)}</span></button>`).join('')}</div>` : ''}<p class="foot">${o.foot}</p></div>`;
+      : `<h1>${o.ask}</h1><label for="nick">${o.label}</label><input class="ip" id="nick" value="${esc(wrong && job === null && last || '')}" placeholder="${o.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">${wrong ? `<p class="er" role="alert">${wrong}</p>` : ''}<button class="go" data-a="find">보기</button><button class="b" data-a="sample">예시 먼저 보기</button>`}</div>
+      ${L.length ? `<div class="card"><div class="rh"><h3>본 사람</h3><button class="nv" data-a="cut">${cut ? '그만 지우기' : '지우기'}</button></div>${L.map((p, i) => `<button class="rw" data-a="${cut ? 'drop' : 'who'}" data-v="${i}"><b>${esc(p.nm)}</b><span class="${cut ? 'x' : 'm'}">${cut ? '지우기' : o.sub(p)}</span></button>`).join('')}</div>` : ''}<p class="foot">${o.foot}</p>`;
+    const here = () => o.rooms.find(x => x[0] === room), first = () => { room = o.first && o.first() || o.rooms[0][0]; };
     let last = '';
     function vs() {
       const A = all(), M = o.vs, m = M[by], R = A.map((p, i) => ({ i, p, v: m.v(p) })).filter(x => x.v != null && x.v > 0).sort((a, b) => b.v - a.v), mx = R.length ? R[0].v : 1;
@@ -136,13 +144,13 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
     }
     GG.add({
       data: o.data,
-      id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', man: [1, 1], find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown), !!(o.away && o.away())].join(),
-      enter() { paint(); on = on || GG.load('on', null); ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was && open() && who == null) GG.draw(); }, () => { const had = on && on[o.id]; if (navigator.onLine !== false && !had) { on = { [o.id]: false }; if (open() && who == null) GG.draw(); } }); if (o.enter) o.enter(); },
+      id: o.id, name: o.name, big: o.big, hue: o.hue, cat: 'PC', man: [1, 1], find: o.find, css: css + (o.css || ''), dark: false, step: () => [who, tab, !!(job && !job.shown)].join(), note: o.note,
+      enter() { first(); paint(); on = on || GG.load('on', null); ask('on').then(r => { const was = JSON.stringify(on); on = r; GG.save('on', r); if (JSON.stringify(r) !== was && open() && who == null) GG.draw(); }, () => { const had = on && on[o.id]; if (navigator.onLine !== false && !had) { on = { [o.id]: false }; if (open() && who == null) GG.draw(); } }); if (o.enter) o.enter(); },
       leave() { if (job && !job.shown) job = null; who = null; ex = null; tab = 'me'; cut = false; wrong = ''; if (o.leave) o.leave(); }, back,
       view() {
         const p = cur(), hd = (t, x = '') => GG.head(t, x);
         if (job && !job.shown) { const S = o.steps(on && on.ai), k = Math.min(job.step, S.length - 1); return `<div class="in">${hd(esc(job.q.split('#')[0]))}<div class="ld"><h1>기록을 읽고 있어요</h1>${S.map((l, i) => `<div class="rw${i > k ? ' w' : ''}"><b>${l}</b><span class="m">${i < k ? '다 됐어요' : i === k && job.of ? `${n0(job.got)} / ${n0(job.of)}` : i === k ? '찾는 중' : ''}</span></div>`).join('')}<p class="foot">${o.wait}</p></div></div>`; }
-        if (!p) return o.away && o.away() ? `<div class="in">${hd(o.name)}${o.away()}</div>` : entry();
+        if (!p) return `<div class="in">${hd(o.name)}${GG.tabs('room', room, [...o.rooms.slice(0, o.nth), ['find', o.seek], ...o.rooms.slice(o.nth)])}${here() ? here()[2]() : entry()}</div>`;
         const A = all(), more = !ex && job && job.shown && same(job.q) !== '' && idx(job.q) === who && job.of > 20;
         const strip = ex ? '예시예요. 사람도 숫자도 지어낸 거예요' : more ? `${n0(job.got)} / ${n0(job.of)}판 읽었어요. ${left()}` : p.all === false && !job ? `최근 ${n0(p.n)}판까지만 읽었어요` : '';
         const under = `${o.under ? o.under(p) : ''}<button class="go" data-a="tab" data-v="num">숫자로 자세히 보기</button><button class="b" data-a="pic">사진으로 보내기</button>${p.all === false && !job && !ex ? '<button class="b" data-a="again">나머지 이어서 읽기</button>' : ''}`;
@@ -159,6 +167,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       },
       tick: o.tick,
       act: {
+        room(v) { room = v; wrong = ''; if (o.onroom) o.onroom(v); },
         find() { const v = o.clean($('#nick').value); if (!v) { GG.toast('이름을 적어요'); $('#nick').focus(); return false; } last = $('#nick').value.trim(); wrong = ''; const i = idx(v); if (i >= 0) { show(i); read(L[i].by || v, true); } else { GG.mark(); read(v); } },
         sample() { ex = SAMPLE[o.id](); show(0); }, who(v) { const p = all()[v]; if (who == null) { show(+v); if (!(on && !on[o.id]) && Date.now() - p.got > 36e5) read(p.by || p.nm, true); } else { who = +v; tab = 'me'; fresh = true; paint(); } },
         cut() { cut = !cut; if (!L.length) cut = false; }, drop(v) { const x = L.splice(+v, 1)[0]; keep(); if (!L.length) cut = false; GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L.splice(+v, 0, x); keep(); }); }, again() { read(cur().by || cur().nm, true); job.quiet = false; },
@@ -168,5 +177,5 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
   }
   const best = (nm, t) => `${GG.J(nm, '이', '가')} ${t}`;
   const age = p => `<label class="agei"><span>${p.age ? '나이' : '나이를 넣으면 인생에서 얼마인지 나와요'}</span><input id="age" inputmode="numeric" maxlength="2" value="${p.age || ''}" aria-label="나이" autocomplete="off"></label>`;
-  return { game, bars, cols, says, receipt, best, age, n0, pc, hrs, ymd, md, kst, WD, DAY };
+  return { game, ui, bars, cols, says, receipt, best, age, n0, pc, hrs, ymd, md, kst, WD, DAY };
 })();

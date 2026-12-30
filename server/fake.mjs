@@ -22,7 +22,13 @@ const stockDay = d => { const a = ago(d); if (a < 0 || a < S.cut) return []; con
 export const fake = http.createServer(async (q, s) => {
   const u = new URL(q.url, 'http://x'), p = u.pathname, out = (c, v, h = {}) => { s.writeHead(c, { 'content-type': 'application/json', ...h }); s.end(JSON.stringify(v)); }; let body = ''; for await (const c of q) body += c;
   if (S.slow && !p.startsWith('/1160100')) await wait(p.startsWith('/1160100') ? 0 : S.slow); log.push({ p, q: u.searchParams, h: q.headers, body });
-  if (p === '/api/versions.json') return out(200, ['1.1.1']);
+  if (p === '/api/versions.json') return out(200, ['15.1.1', '14.24.1', 'lolpatch_7.20']);
+  // 롤 도감 자료: 앞 패치와 새 패치가 조금 달라요 (숫자는 지어낸 것)
+  if (/^\/cdn\/.*(championFull|item|summoner)\.json$/.test(p)) {
+    const N = p.includes('15.1.1'), sp = (name, cooldown, cost) => ({ name, description: `${name}<br>설명 {{ x }}`, cooldown, cost, costType: ' {{ cost }}', maxammo: '-1' }), ch = (id, name, hp, q) => ({ id, name, title: '별명', tags: ['Mage'], partype: '마나', stats: { hp, hpperlevel: 100, mp: 400, mpperlevel: 20, attackdamage: 50, attackdamageperlevel: 3, armor: 20, armorperlevel: 4, spellblock: 30, spellblockperlevel: 1, attackspeed: .6, attackspeedperlevel: 2, movespeed: 330, attackrange: 550, hpregen: 3, hpregenperlevel: .5 }, spells: [q, sp('둘', [9], [30]), sp('셋', [12], [60]), sp('넷', [100, 90, 80], [100])], passive: { name: '기본', description: '늘 켜져 있어요' } });
+    const it = (name, total, ad, o = {}) => ({ name, description: `<mainText><stats>공격력 <attention>${ad}</attention></stats><br><br></mainText>`, colloq: ';칼;', from: [], gold: { base: total, total, sell: total / 2, purchasable: true }, maps: { 11: true }, ...o });
+    return out(200, { data: p.includes('championFull') ? { Ahri: ch('Ahri', '아리', N ? 610 : 590, N ? sp('구슬', [9, 8, 7, 6, 5], [50, 50, 50, 50, 50]) : sp('구슬', [7, 7, 7, 7, 7], [55, 55, 55, 55, 55])), LeeSin: ch('LeeSin', '리 신', 600, sp('하나', [10], [50])) } : p.includes('item') ? { 1036: it('긴 칼', N ? 400 : 350, 10), [N ? 1040 : 1039]: it(N ? '새 칼' : '옛 칼', 900, 25), 7000: it('못 사는 칼', 100, 1, { gold: { total: 100, sell: 1, purchasable: false } }) } : { SummonerFlash: { name: '점멸', cooldown: [300], description: '순간이동', modes: ['CLASSIC'] } } });
+  }
   if (p.endsWith('/champion.json')) return out(200, { data: { Ahri: { key: '103', name: '아리' }, LeeSin: { key: '64', name: '리 신' } } });
   if (p.startsWith('/riot') || p.startsWith('/lol')) {
     if (S.keyBad || q.headers['x-riot-token'] !== 'RK') return out(403, {}); if (!/league|mastery/.test(p) && fast('riot', 40, 1000)) return out(429, {}, { 'retry-after': '1' });
@@ -37,6 +43,7 @@ export const fake = http.createServer(async (q, s) => {
   if (p.startsWith('/maplestory')) {
     if (q.headers['x-nxopen-api-key'] !== 'NK') return out(400, { error: { name: 'OPENAPI00005' } }); if (fast('nexon', 50, 1000)) return out(429, { error: { name: 'OPENAPI00007' } });
     const k = p.replace('/maplestory/v1/', ''), Q = u.searchParams;
+    if (k === 'notice-event') { S.evs = (S.evs || 0) + 1; return out(200, { event_notice: [{ title: '눈꽃 이벤트', url: 'https://maplestory.nexon.com/News/Event/1', date_event_start: '2026-12-01T10:00+09:00', date_event_end: '2027-01-21T00:00+09:00' }, { title: '밤 이벤트', url: 'https://나쁜.example/', date_event_end: '2027-02-17T23:59+09:00' }, { title: '늘 하는 것', url: '', date_event_end: null }] }); }
     if (k === 'id') return Q.get('character_name') === '감자튀김' ? out(200, { ocid: 'OC' }) : Q.get('character_name') === '점검중' ? out(400, { error: { name: 'OPENAPI00011' } }) : out(400, { error: { name: 'OPENAPI00004' } });
     if (k === 'character/basic') { const d = Q.get('date'), v = lvl(d ? Date.parse(d) : T); return out(200, { character_name: '감자튀김', world_name: '스카니아', character_class: '비숍', character_level: Math.floor(v), character_exp_rate: ((v % 1) * 100).toFixed(3), character_guild_name: '국밥단', character_date_create: '2020-12-24T00:00+09:00' }); }
     if (k === 'character/item-equipment') return out(200, { item_equipment: [{ item_equipment_slot: '무기', item_name: '아케인셰이드 스태프', starforce: '17', potential_option_grade: '유니크' }, { item_equipment_slot: '모자', item_name: '앱솔랩스', starforce: '15', potential_option_grade: '에픽' }, { item_equipment_slot: '벨트', item_name: '타일런트', starforce: '10', potential_option_grade: null }, { item_equipment_slot: '훈장', item_name: '훈장', starforce: '0', potential_option_grade: null }, { item_equipment_slot: '반지4', item_name: '특수 반지', starforce: '0', potential_option_grade: null }] });

@@ -99,7 +99,16 @@
   const tax = nm => ETF.test(nm || '') ? 0 : TAX, net = (x, fee) => { const cost = x.b * x.n * (1 + fee / 100), get = x.p * x.n * (1 - (fee + tax(x.nm)) / 100); return { cost, get, won: get - cost }; };
   // 같은 주식을 더 샀을 때: 평균 산 값과 모두 몇 주인지
   const more = (x, b, n) => { const m = Math.round((x.n + n) * 1000) / 1000; return { b: (x.b * x.n + b * n) / m, n: m }; };
+  /* 계산기 셋. 셈만 해요
+     goal: 세금 · 수수료를 빼고도 g% 남으려면 얼마에 팔아야 하나 (0이면 본전). need: 평균을 want 로 만들려면 p 에 몇 주를 사야 하나 (안 되면 null) · back: 본전까지 몇 % 올라야 하나 */
+  const tick = p => p < 2000 ? 1 : p < 5000 ? 5 : p < 2e4 ? 10 : p < 5e4 ? 50 : p < 2e5 ? 100 : p < 5e5 ? 500 : 1000, up = p => { const t = tick(p); return Math.ceil(p / t - 1e-9) * t; };
+  const goal = (b, g, fee, nm) => up(b * (1 + fee / 100) * (1 + g / 100) / (1 - (fee + tax(nm)) / 100)), need = (x, p, want) => p < want && want < x.b ? Math.ceil(x.n * (x.b - want) / (want - p) - 1e-9) : null, back = (b, p) => (b / p - 1) * 100;
+  /* 오늘 시장: 어제보다 오른 회사 · 내린 회사가 몇 개인지, 많이 움직인 회사, 돈이 많이 몰린 회사. 너무 작은 회사는 빼고 골라요 */
+  function market(T) {
+    const i = T.days - 1, A = T.co.filter(c => c.e === i && c.s < i && c.w[i] > 0).map(c => ({ c: c.c, nm: c.nm, p: (c.raw || c.p)[i], r: c.p[i] / c.p[i - 1] - 1, w: Math.round(c.w[i]), m: c.m[i] })), B = A.filter(x => x.m >= 1000 && x.w >= 1000), cut = L => L.slice(0, 7).map(({ m, ...x }) => ({ ...x, r: +x.r.toFixed(4) }));
+    return { up: A.filter(x => x.r > 0).length, dn: A.filter(x => x.r < 0).length, eq: A.filter(x => x.r === 0).length, hi: cut(B.filter(x => x.r > 0).sort((a, b) => b.r - a.r)), lo: cut(B.filter(x => x.r < 0).sort((a, b) => a.r - b.r)), won: cut([...B].sort((a, b) => b.w - a.w)) };
+  }
   // 알람 값에 닿았는지: hi 이상 · lo 이하 (0은 안 건 것)
   const ring = (x, p) => x.hi > 0 && p >= x.hi ? 'u' : x.lo > 0 && p <= x.lo ? 'd' : '';
-  return { scan, today, earn, cash, verdict, outlook, FLOW, pct, ring, tax, net, more, TAX, f0, RULE, NEED, HOLD, TOP };
+  return { scan, today, market, goal, need, back, tick, earn, cash, verdict, outlook, FLOW, pct, ring, tax, net, more, TAX, f0, RULE, NEED, HOLD, TOP };
 });

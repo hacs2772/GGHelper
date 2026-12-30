@@ -7,7 +7,7 @@ const born = p => { const d = new Date(p.made); return `${d.getUTCFullYear()}.${
 const place = (p, A) => { const L = A.filter(x => x.cp).sort((a, b) => b.cp - a.cp); return p.cp && L.length > 1 ? `${L.length}명 중 ${L.indexOf(p) + 1}등` : ''; };
 
 /* 사냥 기록: { log: {캐릭터: [{ t, m 분, v 만 메소 }]}, run: { k, st, t0 } } 이름 없이 잰 것은 '' 칸에 */
-let h = Object.assign({ log: {}, run: null }, GG.load('hunt', {})), alone = false, end = null, last = null, bad = '';
+let h = Object.assign({ log: {}, run: null }, GG.load('hunt', {})), end = null, last = null, bad = '';
 const keep = () => GG.save('hunt', h), sum = H => { const m = H.reduce((a, x) => a + x.m, 0), v = H.reduce((a, x) => a + x.v, 0); return { n: H.length, m, v, h: m ? v / m * 60 : 0 }; }, hm = m => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : m + '분';
 const hs = p => sum(p.hunts || h.log[p.nm] || []);
 
@@ -48,12 +48,13 @@ function hunt() {
 const clear = () => { end = null; last = null; bad = ''; };
 
 ME.game({
-  data: ['hunt', 'price'],
-  id: 'maple', name: '메이플스토리', big: '메이플<br>스토리', hue: '#b4441c', find: '메이플 maple 메소 넥슨 시간당 시세 경매장 옥션 템값 수수료', ask: '캐릭터 이름을 넣어요', label: '캐릭터 이름', hint: '캐릭터 이름',
-  need: '서버에 넥슨 열쇠를 넣으면 켜져요. 그동안 예시를 보거나, 시간당 메소는 지금 바로 잴 수 있어요.', wait: '처음에는 30초쯤 걸려요. 다음부터는 바로 나와요.',
+  data: ['hunt', 'price', 'mdo', 'sforce', 'mev'],
+  id: 'maple', name: '메이플스토리', big: '메이플<br>스토리', hue: '#b4441c', find: '메이플 maple 메소 넥슨 시간당 시세 경매장 옥션 템값 수수료 할일 일퀘 주간 보스 결정석 스타포스 강화 이벤트', ask: '캐릭터 이름을 넣어요', label: '캐릭터 이름', hint: '캐릭터 이름',
+  need: '서버에 넥슨 열쇠를 넣으면 켜져요. 할 일, 보스, 스타포스는 지금 바로 쓸 수 있어요.', wait: '처음에는 30초쯤 걸려요. 다음부터는 바로 나와요.',
   clean: s => s.replace(/\s/g, ''), short: p => p.nm, sub: p => `${p.cls} ${p.lv}`, steps: ai => ['캐릭터 찾기', '장비 · 성향 · 랭킹', '90일 경험치', ...(ai ? ['AI가 읽는 중'] : [])],
-  receipt, nums, tabs: [['hunt', '사냥 기록'], ['price', '시세']], css: PRICE.css, view: (t, p, ex) => { if (t === 'price') return PRICE.view(); const d = ex ? p.hunts : null; if (key !== p.nm || demo !== d) { clear(); key = p.nm; demo = d; } return hunt(); },
-  home: () => `<button class="b" data-a="alone">${h.run ? '사냥하는 중, 이어서 보기' : '시간당 메소 재기'}</button><button class="b" data-a="prices">아이템 시세 적기</button>`, away: () => alone === 'price' ? PRICE.view() : alone ? hunt() : '', close() { alone = false; }, leave() { alone = false; clear(); PRICE.reset(); }, enter: clear,
+  receipt, nums, tabs: [['hunt', '사냥 기록']], css: PRICE.css + MAPDO.css + MSTAR.css, view: (t, p, ex) => { const d = ex ? p.hunts : null; if (key !== p.nm || demo !== d) { clear(); key = p.nm; demo = d; } return hunt(); },
+  seek: '캐릭터 찾기', nth: 3, note: MAPDO.note, first: () => h.run ? 'hunt' : 'todo', rooms: [['todo', '할 일', MAPDO.todo], ['boss', '보스', MAPDO.bosses], ['star', '스타포스', MSTAR.view], ['hunt', '사냥', () => { const k = h.run ? h.run.k : ''; if (demo || key !== k) { clear(); demo = null; key = k; } return hunt(); }], ['price', '시세', PRICE.view], ['event', '이벤트', MAPDO.event]],
+  onroom() { clear(); PRICE.reset(); }, leave() { clear(); PRICE.reset(); }, enter() { clear(); MAPDO.renew(); },
   tick(now, on) { const e = on && $('#ht'); if (e && h.run) { const t = GG.mmss((now - h.run.t0) / 1000); if (e.textContent !== t) e.textContent = t; } },
   drawn() { for (const id of ['m0', 'm1']) { const e = $('#' + id); if (e) e.onkeydown = v => { if (v.key === 'Enter') $(`[data-a=${id === 'm0' ? 'start' : 'done'}]`).click(); }; } },
   vs: [
@@ -63,11 +64,10 @@ ME.game({
     { l: '시간당 메소', h: '이 폰에서 잰 사냥 기록 평균', win: p => ME.best(p.nm, '제일 잘 벌어요'), v: p => hs(p).h, t: v => man(Math.round(v / 100) * 100) }],
   foot: FROM, from: FROM,
   act: ({ cur }) => ({
-    ...PRICE.act, prices() { PRICE.reset(); alone = 'price'; GG.mark(); },
-    alone() { clear(); alone = true; demo = null; key = h.run ? h.run.k : ''; GG.mark(); },
-    start() { if (demo) { GG.toast('예시에서는 못 재요. 첫 화면의 "시간당 메소 재기"를 눌러요'); return false; } const v = num('m0'); if (v == null) { bad = '메소를 숫자로 적어요. 없으면 0'; return; } clear(); h.run = { k: key, st: v, t0: Date.now() }; keep(); },
+    ...PRICE.act, ...MAPDO.act, ...MSTAR.act,
+    start() { if (demo) { GG.toast('예시에서는 못 재요. 첫 화면의 사냥 기록에서 재요'); return false; } const v = num('m0'); if (v == null) { bad = '메소를 숫자로 적어요. 없으면 0'; return; } clear(); h.run = { k: key, st: v, t0: Date.now() }; keep(); },
     stop() { end = Math.max(1, Math.round((Date.now() - h.run.t0) / 60000)); bad = ''; },
-    bump(v) { const e = $('#m1'), was = e && e.value; end = GG.lim(end + +v, 1, 1440); setTimeout(() => { const n = $('#m1'); if (n && was) n.value = was; }); },
+    bump(v, b) { const k = b.dataset.k; if (k !== 'mins') return k.startsWith('sf') ? MSTAR.bump(v, k) : MAPDO.bump(v, k); const e = $('#m1'), was = e && e.value; end = GG.lim(end + +v, 1, 1440); setTimeout(() => { const n = $('#m1'); if (n && was) n.value = was; }); },
     done() { const e = num('m1'), v = e == null ? null : e - h.run.st; if (v == null || v <= 0) { bad = v == null ? '메소를 숫자로 적어요' : `시작할 때(${man(h.run.st)})보다 적어요. 다시 봐 주세요`; return; } const x = { t: Date.now() + 9 * 36e5, m: end, v }; (h.log[key] = h.log[key] || []).push(x); if (h.log[key].length > 200) h.log[key].shift(); h.run = null; clear(); last = x; keep(); },
     nope() { const r = h.run; h.run = null; clear(); keep(); GG.toast('재던 것을 지웠어요', 0, () => { h.run = r; keep(); }); }, more: clear, del(v) { const k = key, x = h.log[k].splice(+v, 1)[0]; if (!h.log[k].length) delete h.log[k]; keep(); GG.toast('기록을 지웠어요', 0, () => { (h.log[k] = h.log[k] || []).splice(+v, 0, x); keep(); }); }, mine() { const k = key, a = h.log[k], b = h.log['']; h.log[k] = [...(a || []), ...b].sort((x, y) => x.t - y.t); delete h.log['']; keep(); GG.toast(`${b.length}번을 옮겼어요`, 0, () => { h.log[''] = b; if (a) h.log[k] = a; else delete h.log[k]; keep(); }); },
     gear() { const p = cur(); GG.sheet(GG.shead(`장비 ${p.weak.length}개`, '약한 것부터. 빨간 줄은 잠재가 에픽이거나 더 낮아요') + `<table class="tb2" style="margin-bottom:14px">${gearHead}${p.weak.map(gearRow).join('')}</table>`); return false; },

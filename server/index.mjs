@@ -3,6 +3,8 @@
    /api/stock/...           주식 (stock.mjs) · 알람 (bell.mjs) · 기사 (news.mjs) · 실적 (money.mjs)   POST /api/poker  내 포커 숫자를 AI가 읽어요
    POST /api/login { pw }   친구 비밀번호 (lock.mjs)
    GET /api/maple?q=이름    GET /api/lol?q=이름%23태그
+   GET /api/lolbook?v=패치  새 패치가 있으면 롤 도감 전체 (lolbook.mjs). 열쇠 없이도 돼요
+   GET /api/mevent          메이플 이벤트 { L: [[이름, 끝나는 날, 주소]] }
      { state: read 읽는 중 · ok · err, why, step, got, of, at, data }  data 는 읽는 중에도 먼저 나온 만큼 있어요 */
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -12,6 +14,7 @@ import { riot } from './riot.mjs';
 import { nexon } from './nexon.mjs';
 import { FACTS } from './facts.mjs';
 import { lock } from './lock.mjs';
+import { lolbook } from './lolbook.mjs';
 import PLAY from '../calc/play.js';
 
 const E = process.env, DIR = E.DATA_DIR || '/data', HOUR = 36e5, DAY = 24 * HOUR, FRESH = 6 * HOUR, KEEP = 30 * DAY;
@@ -23,6 +26,7 @@ const LK = await lock({ pw: E.APP_PASSWORD, rd, wr }); // 비밀번호가 없으
 const SRC = {};
 if (E.NEXON_KEY) SRC.maple = nexon({ key: E.NEXON_KEY, base: E.NEXON_URL || undefined, perSec: +E.NEXON_PER_SEC || 5 });
 if (E.RIOT_KEY) SRC.lol = riot({ key: E.RIOT_KEY, base: E.RIOT_URL || undefined, ddragon: E.DDRAGON_URL || undefined, names: await rd('champ'), keepNames: v => wr('champ', v).catch(() => { }) });
+const LB = lolbook({ base: E.DDRAGON_URL || undefined, rd, wr }); LB.start(); setInterval(LB.start, 36e5).unref();
 let ST = null, BL = null, NW = null, MN = null; if (E.STOCK_KEY) { const [{ stock }, { bell }] = await Promise.all([import('./stock.mjs'), import('./bell.mjs')]); BL = bell({ rd, wr }); await BL.start(); MN = (await import('./money.mjs')).money({ key: E.STOCK_KEY, base: E.STOCK_URL || undefined, rd, wr, perSec: Math.min(20, +E.STOCK_PER_SEC || 5) }); ST = stock({ key: E.STOCK_KEY, base: E.STOCK_URL || undefined, dir: DIR, perSec: +E.STOCK_PER_SEC || 5, onDay: (co, d) => BL.day(co, d) }); if (E.NEWS_ID && E.NEWS_SECRET) { const { news } = await import('./news.mjs'); NW = news({ id: E.NEWS_ID, secret: E.NEWS_SECRET, base: E.NEWS_URL || undefined }); } ST.start().catch(e => console.log('주식을 못 켰어요', e.message)); }
 let talk = null; if (E.ANTHROPIC_API_KEY) try { talk = (await import('./ai.mjs')).ai({ key: E.ANTHROPIC_API_KEY, model: E.AI_MODEL || '' }); } catch (e) { console.log('AI를 못 켰어요', e.message); }
 const NAME = { maple: '메이플스토리', lol: '리그 오브 레전드', poker: '친구끼리 치는 포커' }, CAP = E.AI_DAILY === undefined || E.AI_DAILY === '' ? 50 : +E.AI_DAILY || 0;
@@ -73,10 +77,12 @@ function view(S) {
 const news = new Map(); // 한 곳에서 하루에 새 이름 40개까지
 const many = (ip, max = 40) => { const d = Math.floor(Date.now() / DAY), x = news.get(ip); if (!x || x.d !== d) { if (news.size > 5000) news.clear(); news.set(ip, { d, n: 1 }); return false; } return ++x.n > max; };
 async function api(url, ip) {
-  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', news: !!NW, pw: !!LK, ai: !!talk };
+  if (url.pathname === '/api/on') return { maple: !!SRC.maple, lol: !!SRC.lol, stock: !!ST, push: BL ? BL.key : '', news: !!NW, pw: !!LK, ai: !!talk, lolv: LB.v() };
   if (url.pathname === '/api/stock/news') { const nm = NW && ST.name((url.searchParams.get('c') || '').slice(0, 12)); return !NW ? { state: 'err', why: 'off' } : !nm ? { state: 'err', why: 'none' } : many('n' + ip, 400) ? { state: 'err', why: 'busy' } : NW(nm); }
   if (url.pathname === '/api/stock/money') { const c = MN && ST.base((url.searchParams.get('c') || '').slice(0, 12)); return !MN ? { state: 'err', why: 'off' } : !c ? { state: 'err', why: 'none' } : many('m' + ip, 400) ? { state: 'err', why: 'busy' } : MN(c); }
   const sk = /^\/api\/stock\/(find|my|one|rec)$/.exec(url.pathname); if (sk) return ST ? ST.api[sk[1]]((url.searchParams.get(/my|one/.test(sk[1]) ? 'c' : 'q') || '').normalize('NFC').slice(0, 300)) : { state: 'err', why: 'off' };
+  if (url.pathname === '/api/lolbook') return LB.api((url.searchParams.get('v') || '').slice(0, 20));
+  if (url.pathname === '/api/mevent') { const L = SRC.maple && await SRC.maple.events().catch(() => null); return { L: L || [] }; }
   const game = url.pathname.slice(5); if (game !== 'maple' && game !== 'lol') return null;
   if (!SRC[game]) return { state: 'err', why: 'off' };
   let q = (url.searchParams.get('q') || '').normalize('NFC').trim();
