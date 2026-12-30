@@ -175,13 +175,16 @@ const GG = (() => {
   let hurt = false; const ouch = e => { hurt = true; setTimeout(() => { throw e; }); };
   const sick = () => `<div class="in">${head(cur.name)}<div class="card stage"><h1>이 게임이 안 열려요</h1><p class="m">저장해 둔 것이 망가졌어요. 지우고 새로 시작하면 다시 열려요. 다른 게임은 그대로예요</p></div><div class="dock"><button class="go" data-a="mend">새로 시작</button></div></div>`;
   function mend() { for (const k of [cur.id, ...cur.data || []]) { const v = load(k, null); if (v != null) save(k + '~', v); drop(k); } location.reload(); }
+  // 옆으로 미는 줄: 다시 그려도 민 자리 그대로, 새로 나온 줄은 고른 것이 보이게
+  const ROW = '.tabs,.cp,.sn', rowId = e => { const b = e.querySelector('button'), d = b ? b.dataset : {}; return [e.className, d.a, d.k, b && b.textContent].join('|'); };
+  function bring(e) { const o = e.scrollWidth > e.clientWidth && e.querySelector('.on'); if (!o) return; const r = e.getBoundingClientRect(), q = o.getBoundingClientRect(); if (q.right > r.right - 16 || q.left < r.left) e.scrollLeft += q.left - r.left - (r.width - q.width) / 2; }
   function draw(top) {
     // 다시 그려도 누르던 버튼에 그대로 있게 (자판 · 화면 읽기로 쓰는 사람)
     const f = document.activeElement, d = f && app.contains(f) && f.dataset.a ? f.dataset : null, y = scrollY;
-    const sx = [...app.querySelectorAll('.tabs')].map(e => e.scrollLeft), g = top ? null : seen(app);
+    const sx = new Map(top ? [] : [...app.querySelectorAll(ROW)].map(e => [rowId(e), e.scrollLeft])), g = top ? null : seen(app);
     let html = ''; if (!hurt) try { html = cur ? cur.view() : homeView(); } catch (e) { ouch(e); } // 첫 화면이 아니면 다시 살릴 수 있어요
     app.innerHTML = hurt && cur ? sick() : html;
-    app.querySelectorAll('.tabs').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
+    app.querySelectorAll(ROW).forEach(e => { const x = sx.get(rowId(e)); if (x != null) { if (x) e.scrollLeft = x; } else bring(e); });
     glide(app, g); if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) setInstall();
     scrollTo(0, top ? 0 : y);
     if (d) { const e = [...app.querySelectorAll(`[data-a="${d.a}"]`)].find(e => e.dataset.v === d.v && e.dataset.k === d.k && e.dataset.i === d.i); if (e) e.focus({ preventScroll: true }); }
@@ -235,7 +238,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
   const tone = () => root.classList.toggle('dark', !cur || !!cur.dark || dusk());
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
   // 몇 명인지 고르면 할 수 있는 게임만. 못 정하겠으면 하나 골라 줘요
-  const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">아무거나 골라 줘요</button></div>`);
+  const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">하나 골라 줘요</button></div>`);
   const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="mine">내 화면</button><button class="nv" data-a="invite">친구 초대</button></div><div class="ad" id="ad" hidden></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 넣기</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
 
   /* 홈 화면에 앱으로 넣기 (첫 화면 위쪽 안내 #ad, 맨 아래 버튼 #inst): 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */

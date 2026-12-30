@@ -65,7 +65,7 @@ const stp = (l, v, k, m) => GG.step(l, v ? m + v : '끔', k, v ? '%' : '').repla
 const dates = (x, n) => { if (!ex) { const o = (info.get(x.c) || {}).one, D = o && o.days || []; return D.length === n ? D.map(d => `${+d.slice(4, 6)}월 ${+d.slice(6)}일`) : null; } const D = [], t = new Date(); while (D.length < n) { t.setDate(t.getDate() - 1); if (t.getDay() % 6) D.unshift(`${t.getMonth() + 1}월 ${t.getDate()}일`); } return D; };
 const info = new Map(), at = () => pk || L()[sel], codeOk = c => /^\d[0-9A-Z]{5}$/.test(c || '');
 async function learn(c) {
-  if (ex || !live() || !c) return; let I = info.get(c); if (I && Date.now() - I.at < 6e5) return; info.set(c, I = { at: Date.now() }); const show = () => { const x = at(); if (x && x.c === c && $('#ol')) fill(x); };
+  if (ex || !live() || !c) return; let I = info.get(c); if (I && Date.now() - I.at < 6e5) return; info.set(c, I = { at: Date.now() }); const show = () => { const x = at(); if (!ex && x && x.c === c && $('#ol') && !$('#ov').hidden) fill(x); }; // 창을 닫았거나 예시로 바꾼 뒤에 온 답은 적어만 둬요
   GG.ask('stock/one?c=' + c).then(r => { I.one = r; if (r.state !== 'ok') I.at = 0; show(); }, () => { I.one = { state: 'err', why: 'net' }; I.at = 0; show(); });
   GG.ask('stock/money?c=' + c).then(r => { I.money = r; if (r.state !== 'ok') I.at = 0; show(); }, () => { I.money = { state: 'err', why: 'net' }; I.at = 0; show(); });
   if (on.news) GG.ask('stock/news?c=' + c).then(r => { I.news = r; if (r.state !== 'ok') I.at = 0; show(); }, () => { I.news = { state: 'err' }; I.at = 0; show(); });

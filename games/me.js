@@ -23,7 +23,7 @@ const ME = (() => {
 .rc h3{font:inherit;font-weight:700;margin:0 0 4px}.rl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px}.rl span{text-align:right}.rl span:last-child{min-width:4.6em}.rl.t{color:#66666a}.rl b{font-weight:700}
 .rl.kv2{grid-template-columns:auto minmax(0,1fr)}.rl.kv2 span{text-align:left;min-width:0}.rl.kv2 b{text-align:right}
 .sum{display:flex;align-items:baseline;justify-content:space-between;font-weight:700;font-size:19px;gap:10px}.sum b{font-size:33px;letter-spacing:-.03em;text-align:right;line-height:1.3}
-.rc p{margin:0 0 8px}.rc .say{font-size:16px;font-weight:700}.bc{display:block;width:100%;height:52px;margin:16px 0 4px}
+.rc p{margin:0 0 8px}.rc .say{font-size:16px;font-weight:700;letter-spacing:inherit;line-height:inherit;margin:0}.bc{display:block;width:100%;height:52px;margin:16px 0 4px}
 .und{max-width:370px;margin:0 auto;color:#f1f1ef;display:grid;gap:8px}.und .go{background:#f1f1ef;color:#111;border-color:#f1f1ef}.und .b{background:#ffffff38}
 .agei{display:flex;align-items:center;gap:12px;min-height:54px;font-size:15px}.agei span{margin-right:auto}.agei input{width:64px;height:44px;flex:none;border:1px solid currentColor;background:#0006;text-align:center;font-size:18px;font-weight:600;border-radius:var(--rs);-webkit-appearance:none;appearance:none}
 .hero{padding:22px 0 18px}.hero .big{font-size:clamp(64px,21vw,92px)}.hero .big small{font-size:.32em;letter-spacing:-.02em;margin-left:.12em;color:var(--mute)}

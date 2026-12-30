@@ -423,7 +423,7 @@ const css=`
 .rr2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .rr2 h3{font-size:17px}.rr2 p{font-size:14px;color:var(--mute);grid-column:1}.rr2 .chips{grid-column:1/-1}.rr2 .pc{grid-row:1;grid-column:2;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;margin:6px 0 10px}
-.sg button{aspect-ratio:1;border:0;padding:0;font-size:13px;font-weight:700;letter-spacing:-.06em;color:#fff}.sg .dk{color:#111}.sg .me{outline:3px solid #ff7a70;outline-offset:-1px;z-index:1}
+.sg button{aspect-ratio:1;border:0;padding:0;font-size:13px;font-weight:700;letter-spacing:-.06em;color:#fff}.sg .dk{color:#000}.sg .me{outline:3px solid #ff7a70;outline-offset:-1px;z-index:1}
 .sinfo{min-height:1.6em;font-size:16px;margin-top:10px}
 .gd{margin:0;display:grid;gap:12px}.gd dt{font-weight:700}.gd dd{margin:0;color:var(--mute);font-size:15px}
 `;

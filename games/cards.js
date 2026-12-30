@@ -41,7 +41,7 @@ GG.add({
     hk(v) { s.sum = [...s.sum, +v]; }, unhk() { s.sum = s.sum.slice(0, -1); }, hk0() { const o = s.sum; s.sum = []; GG.toast('비웠어요', 0, () => { s.sum = o; }); },
   },
   css: `
-.card>.say{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+
 .at{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 10px}.at button{height:86px;border:1px solid #c9c7be;border-radius:5px;background:#fdfdfb;color:#16161a;padding:0 2px;box-shadow:0 1px 2px #0003}.at .r{color:#c4231e}.at b{display:block;font:700 28px/1.2 "GG Sans",sans-serif;letter-spacing:-.05em;white-space:nowrap}.at .j{font-size:19px;line-height:34px}.at small{font-size:13px;color:#55554f;white-space:nowrap}
 .cf{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:34px;height:46px;padding:0 5px;border:1px solid #c9c7be;border-radius:4px;background:#fdfdfb;color:#16161a;font:700 18px/1 "GG Sans",sans-serif;letter-spacing:-.04em}.cf.r{color:#c4231e}
 .cw{list-style:none;margin:0;padding:0}.cw li{display:flex;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}.cw li:last-child{border:0}

@@ -328,6 +328,10 @@ console.log('17) 파일 목록');
   // app.css 와 게임이 같은 이름(.rc 같은)을 따로 쓰면 게임 화면이 깨져요. 일부러 고쳐 쓰는 것만 빼고
   { const names = s => [...s.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap(m => m[1].split(',').map(x => (x.trim().match(/^\.([a-z][\w-]*)$/) || [])[1])).filter(Boolean), base = new Set(names(rd('app.css'))), own = 'dark er ip find none sh'.split(' ');
     for (const g of games) for (const c of rd('games/' + g).matchAll(/css\s*[:=]\s*`([\s\S]*?)`/g)) for (const n of names(c[1])) ok(!base.has(n) || own.includes(n), `games/${g}의 .${n} 이름이 app.css와 겹쳐요`); }
+  // 게임이 쓰는 글자 모양 이름(class)이 그 게임을 열었을 때 정말 있는지. 다른 게임에만 있으면 중요한 안내가 작게 나와요
+  { const lib = { seven: ['table'], lol: ['me'], maple: ['me', 'price'], mworld: ['price'], price: ['me'] }, mark = 'ch m0 gb info'.split(' '), base = rd('app.css') + rd('app.js') + html;
+    for (const g of games) { const me = g.replace('.js', ''), t = rd('games/' + g), all = [base, t, ...(lib[me] || []).map(x => rd(`games/${x}.js`))].join('\n'), used = new Set([...t.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/)).filter(c => /^[a-z][\w-]*$/.test(c)));
+      for (const c of used) ok(mark.includes(c) || new RegExp(`\\.${c}(?![\\w-])`).test(all), `games/${g}가 쓰는 .${c} 모양이 없어요`); } }
   // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
   for (const g of games) { const t = rd('games/' + g), i = t.indexOf('  act: {'); if (i < 0) continue; let d = 0, top = ''; for (let j = i + 7; j < t.length; j++) { if ('{(['.includes(t[j])) { d++; if (d > 1) continue; } else if ('})]'.includes(t[j])) { if (!--d) break; if (d === 1) top += '|'; continue; } if (d === 1) top += t[j]; } const n = [...top.matchAll(/([a-z0-9]+)\|/g)].map(m => m[1]); ok(new Set(n).size === n.length, `games/${g} act 이름이 겹쳐요: ` + n.filter((x, k) => n.indexOf(x) !== k).join(' ')); }
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);

@@ -36,7 +36,7 @@ GG.add({
     del(v) { const o = s; s = { ...s, log: s.log.filter((_, i) => i !== +v) }; GG.toast('한 줄 지웠어요', 0, () => { s = o; }); },
   },
   css: `
-.dg{display:flex;gap:8px;margin:12px 0}.dg b{flex:1;max-width:84px;height:92px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:#f8f6ef;color:#1f2844;font:72px/1 "GG Pen",cursive}.dg .e{border-color:var(--edge);background:none}.dg.ok b{color:var(--red)}.stage .dg{justify-content:center}
+.dg{display:flex;gap:8px;margin:12px 0}.dg b{--red:#c4161c;flex:1;max-width:84px;height:92px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:#f8f6ef;color:#1f2844;font:72px/1 "GG Pen",cursive}.dg .e{border-color:var(--edge);background:none}.dg.ok b{color:var(--red)}.stage .dg{justify-content:center}
 .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.kp button{min-height:50px;border:0;border-radius:var(--rs);background:var(--fill);font-size:20px;font-weight:600}.dg .b{width:auto;flex:none;margin-left:auto;padding:0 10px;min-width:52px;align-self:center;font-size:15px;font-weight:400}.kp button:disabled{opacity:.3}
 .sgr button{min-width:46px}
 .bl{list-style:none;margin:0;padding:0}.bl li{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}.bl li:last-child{border:0}.bl span{width:18px;color:var(--mute);font-size:14px}.bl b{font:34px/1 "GG Pen",cursive;letter-spacing:.12em;min-width:86px}.bl em{font-style:normal;margin-right:auto;font-weight:600}.bl .o{color:var(--mute)}`,

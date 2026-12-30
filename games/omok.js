@@ -47,7 +47,7 @@ GG.add({
   },
   css: `
 .os{display:flex;align-items:center;gap:12px;min-height:80px;padding:10px 0}.os img{width:44px;height:44px;flex:none;filter:drop-shadow(1px 2px 2px #0006)}
-.os .say{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+
 .gob{display:block;width:calc(100% + 32px);margin:0 -16px;aspect-ratio:1;background:#cda36a url(photos/kaya.jpg) center/cover;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}`,
 });
 }

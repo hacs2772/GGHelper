@@ -56,12 +56,11 @@ ${begun() ? '' : `<div class="card">${GG.step('사람', s.n, 'n', '명')}${many 
 .dice small{display:block;height:24px;font-size:13px;line-height:24px;text-align:center;color:#e2d2c5;margin-top:6px}
 .dice .k small{color:#fff;background:#b3151b;font-weight:600}.dice.pick button:not(.k) img{opacity:.5}
 .dice .e{aspect-ratio:1;border:1px solid #fff6;margin:0 2px 34px;border-radius:4px}.dice .nxt{border:2px solid #fff}
-.dk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:-14px -16px 0;padding:4px 14px 18px;background:#24140d}.dk button{min-height:48px}
-.say{font-size:23px;font-weight:700;letter-spacing:-.035em;line-height:1.3;margin-bottom:2px}
+.dk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:-14px -16px 0;padding:4px 14px 18px;background:#24140d}.dk button{min-height:48px}.card:has(>.dk),.card:has(>.stack:empty){border:0;padding-bottom:0}
 .cells{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
 .cells button{min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 2px;font-size:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;color:var(--mute)}
 .cells b{font-size:18px;font-weight:400;color:var(--mute)}.cells .used{color:var(--ink)}.cells .used b{font:34px/1 "GG Pen",cursive;color:var(--ink)}
-.cells .rec{background:#fbe9e9;color:var(--red);font-weight:700}.cells .rec b{color:var(--red);font-weight:700}
+.cells .rec{background:color-mix(in srgb,var(--red) 12%,var(--bg));color:var(--red);font-weight:700}.cells .rec b{color:var(--red);font-weight:700}
 `,
 });
 }
