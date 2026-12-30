@@ -27,7 +27,7 @@ const ME = (() => {
 .und{max-width:370px;margin:0 auto;color:#f1f1ef;display:grid;gap:8px}.und .go{background:#f1f1ef;color:#111;border-color:#f1f1ef}.und .b{border-color:#f1f1ef;background:#0008}
 .agei{display:flex;align-items:center;gap:12px;min-height:54px;font-size:15px}.agei span{margin-right:auto}.agei input{width:64px;height:44px;flex:none;border:1px solid currentColor;background:#0006;text-align:center;font-size:18px;font-weight:600;border-radius:3px;-webkit-appearance:none;appearance:none}
 .hero{padding:22px 0 18px}.hero .big{font-size:clamp(64px,21vw,92px)}.hero .big small{font-size:.32em;letter-spacing:-.02em;margin-left:.12em;color:var(--mute)}
-.cols{display:flex;align-items:stretch;height:120px;border-bottom:1px solid var(--line);margin-top:6px}
+.cols{touch-action:pan-y;display:flex;align-items:stretch;height:120px;border-bottom:1px solid var(--line);margin-top:6px}
 .cols button{flex:1;display:flex;align-items:flex-end;justify-content:center;border:0;background:none;padding:0 1px}.cols i{width:100%;max-width:22px;background:var(--ac);border-radius:2px 2px 0 0;min-height:1px}.cols .on i{background:var(--ink)}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:5px}
 .rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:26px}.rd span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
@@ -151,6 +151,8 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
       },
       drawn() {
         for (const e of document.querySelectorAll('.cols,.cal')) e.onpointerover = v => { const b = v.pointerType === 'mouse' && v.target.closest('button'); if (b) see(b); };
+        // 막대는 손가락보다 가늘어서, 누른 채로 옆으로 밀면 하나씩 지나가며 보여 줘요
+        for (const e of document.querySelectorAll('.cols')) e.onpointermove = v => { if (v.pointerType === 'mouse') return; const h = document.elementFromPoint(v.clientX, e.getBoundingClientRect().top + 60), b = h && h.closest('.cols button'); if (b && b.parentNode === e && !b.classList.contains('on')) see(b); };
         const i = $('#nick'); if (i) i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('[data-a=find]').click(); } };
         const a = $('#age'); if (a) { const f = () => { const v = GG.lim(parseInt(a.value, 10) || 0, 0, 99), p = cur(); if (!p || (p.age || 0) === (v < 5 ? 0 : v)) return; p.age = v < 5 ? 0 : v; if (!ex) keep(); GG.draw(); }; a.oninput = () => { if (a.value.length === 2) { a.blur(); f(); } }; a.onchange = f; }
         if (o.drawn) o.drawn();

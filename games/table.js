@@ -375,8 +375,8 @@ const css=`
 .hid:not(.peek) .slot.hole .f{display:none}
 .tip{margin-top:10px;font-size:14px;font-weight:600}
 .res{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:10px 0 7px}
-.rl{display:grid;gap:8px;justify-items:start}.eye{width:auto;min-height:44px;font-size:15px;border-color:var(--line);padding:6px 14px}
-#pct{text-align:right;font-size:clamp(58px,17vw,92px);font-weight:300;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{flex:1;display:grid;gap:8px;justify-items:start}.eye{width:auto;min-height:44px;font-size:15px;border-color:var(--line);padding:6px 14px}
+#pct{flex:none;text-align:right;font-size:clamp(58px,17vw,92px);font-weight:300;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pct small{font-size:.42em;margin-left:2px;color:var(--mute);letter-spacing:0}
 .wtl{display:flex;height:3px;background:var(--line)}.wtl span{transition:width .3s}.wtl .w{background:var(--win)}.wtl .t{background:var(--tie)}.wtl .l{background:var(--lose)}
 .legend{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:14px;font-variant-numeric:tabular-nums}

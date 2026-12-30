@@ -251,5 +251,15 @@ if name=='wheel': # 종이로 만든 돌림판과 압정
         bpy.ops.mesh.primitive_cone_add(radius1=r1,radius2=r2,depth=h,vertices=64,location=(0,0,z+h/2));o=bpy.context.object;k=o.modifiers.new('b','BEVEL');k.width=.09;k.segments=4;o.data.materials.append(pin);bpy.ops.object.shade_smooth()
     me=bpy.data.meshes.new('ar');me.from_pydata([(-1.1,11.4,.12),(1.1,11.4,.12),(0,8.0,.12)],[],[(0,2,1)]);o=bpy.data.objects.new('ar',me);C.objects.link(o);me.materials.append(pin)
     cam((-3,-21,20.5),(.3,.5,0),46,2.8,(0,-1.5,0))
+if name=='draw': # 스케치북에 그린 고양이와 색연필 네 자루
+    ground('oak');world('interior',.5,30);light(-32,24,32,16,60000);e=mat('pe',Base_Color=(.85,.84,.80),Roughness=.8)[0]
+    for k in range(6):slab(20,15,.03,.15,tex('sketch',.85,0,.05) if k==5 else e,e,-1.6+random.uniform(-.04,.04),1.0,k*.035,7)
+    wd=mat('wd',Base_Color=(.62,.40,.20),Roughness=.6)[0];end=mat('en',Base_Color=(.75,.70,.60),Roughness=.7)[0]
+    def rod(o,d,r1,r2,h,z0,m,v):
+        c=o+d*(z0+h/2);bpy.ops.mesh.primitive_cone_add(radius1=r1,radius2=r2,depth=h,vertices=v,location=c,rotation=d.to_track_quat('Z','Y').to_euler());bpy.context.object.data.materials.append(m)
+    for x,y,a,c,L in((5.2,-6.2,28,(.55,.015,.02),13),(8.6,-3.6,62,(.02,.09,.38),14),(-9.4,-5.9,170,(.72,.36,.015),12),(10.6,-5.0,80,(.02,.20,.07),11)):
+        m=mat('pc',Base_Color=c,Roughness=.24,Coat_Weight=.5)[0];d=Vector((math.cos(math.radians(a)),math.sin(math.radians(a)),0));o=Vector((x,y,.46 if y<-5.5 or x>8 else .66))-d*L*.35
+        rod(o,d,.5,.5,L,0,m,6);rod(o,-d,.5,.13,1.5,0,wd,24);rod(o,-d,.13,.02,.5,1.5,m,16)
+    cam((-1,-22,20),(-.2,-.2,0),48,2.8,(-1.2,-1.5,.2))
 S.render.engine='CYCLES';y=S.cycles;y.samples=SM;y.use_denoising=True;y.max_bounces=6;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
 S.render.threads_mode='FIXED';S.render.threads=TH;S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - High Contrast';S.render.image_settings.file_format='PNG';S.render.filepath=f'{B}/r/{name}.png';bpy.ops.render.render(write_still=True)
