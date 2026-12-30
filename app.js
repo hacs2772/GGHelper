@@ -211,28 +211,36 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
   // 몇 명인지 고르면 할 수 있는 게임만. 못 정하겠으면 하나 골라 줘요
   const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">아무거나 골라 줘요</button></div>`);
-  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="mine">내 화면</button><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
+  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="mine">내 화면</button><button class="nv" data-a="invite">친구 초대</button></div><div class="ad" id="ad" hidden></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 넣기</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
 
-  /* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
+  /* 홈 화면에 앱으로 넣기 (첫 화면 위쪽 안내 #ad, 맨 아래 버튼 #inst): 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
   const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), iOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let askInstall = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; setInstall(); });
   addEventListener('appinstalled', () => { askInstall = null; setInstall(); });
+  // 네이버 · 인스타 같은 앱 안의 화면에서는 홈 화면에 못 넣어요. 인터넷 앱으로 열게 알려 줘요
+  const inOther = /NAVER\(|DaumApps|Instagram|FBAN|FBAV|\bLine\/|Threads|Barcelona/i.test(UA), web = iOS ? '사파리' : '크롬';
   function setInstall() {
-    const b = $('#inst'); if (!b) return;
-    const m = isApp() || window.top !== window ? '' : inKakao ? 'kakao' : askInstall ? 'prompt' : iOS ? 'ios' : /Android/i.test(UA) ? 'android' : '';
-    b.dataset.mode = m; b.hidden = !m; b.textContent = m === 'kakao' ? '카톡 말고 인터넷 앱으로 열기' : '홈 화면에 앱으로 추가';
+    const b = $('#inst'), t = $('#ad'); if (!b) return;
+    const m = isApp() || window.top !== window ? '' : inKakao ? 'kakao' : inOther && (iOS || /Android/i.test(UA)) ? 'other' : askInstall ? 'prompt' : iOS ? 'ios' : /Android/i.test(UA) ? 'android' : '';
+    b.dataset.mode = m; b.hidden = !m; b.textContent = m === 'kakao' ? '카톡 말고 인터넷 앱으로 열기' : '홈 화면에 앱으로 넣기';
+    t.hidden = !m || !!load('noad', 0); if (t.hidden) return;
+    t.innerHTML = `<img src="icon-192.png" alt="" width="48" height="48"><p>${m === 'kakao' ? '인터넷으로 열어요' : '앱처럼 써 봐요'}<small>${m === 'kakao' ? '앱으로 넣을 수 있어요' : '홈 화면에 넣어요'}</small></p><button class="go" data-a="install">${m === 'kakao' ? '열기' : '넣기'}</button><button class="nv" data-a="noad">닫기</button>`;
   }
+  // 눌러야 하는 버튼의 모양을 그대로 보여 줘요
+  const IC = p => `<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`, SHARE = IC('<path d="M8.5 9H6v11.5h12V9h-2.5M12 15V3M8.5 6.3L12 3l3.5 3.3"/>'), PLUS = IC('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'), DONE = IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), DOTS = IC('<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g>');
+  const how = L => `<ol class="how">${L.map(([i, a, b]) => `<li>${i}<p>${a}<small>${b}</small></p></li>`).join('')}</ol>`;
   function install() {
-    const m = $('#inst').dataset.mode, t = shead('홈 화면에 앱으로 추가', '한 번만 하면 앱처럼 열려요');
+    const m = $('#inst').dataset.mode, t = shead('홈 화면에 앱으로 넣기', '한 번만 하면 앱처럼 열려요'), url = esc(location.origin + location.pathname);
     if (m === 'kakao') { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
     if (m === 'prompt' && askInstall) { askInstall.prompt(); askInstall.userChoice.finally(() => { askInstall = null; setInstall(); }); return; }
-    if (m === 'android') return sheet(t + '<ol class="steps"><li>오른쪽 위(삼성 인터넷은 아래)의 <b>메뉴 버튼</b>을 눌러요. 점 세 개나 줄 세 개 모양이에요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치 · 추가</b>를 누르면 끝</li></ol>');
-    sheet(t + '<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b>을 눌러요. 네모에서 화살표가 위로 나온 모양이에요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝</li></ol><p class="foot">홈 화면 앱은 기록을 따로 저장해요. 여기에 적은 것을 가져가려면 먼저 첫 화면 아래의 "기록 옮기기"에서 복사해요</p>');
+    if (m === 'other') return sheet(shead(`${web}에서 열어요`, '이 앱 안에서는 홈 화면에 못 넣어요') + `<p class="url">${url}</p><button class="go" data-a="copy" data-v="${url}">주소 복사</button><p class="foot">${J(web, '을', '를')} 열고 주소창에 붙여 넣어요</p>`);
+    if (m === 'android') return sheet(t + how([[DOTS, '<b>메뉴</b>를 눌러요', '오른쪽 위에 있어요. 삼성 인터넷은 오른쪽 아래 줄 세 개예요'], [PLUS, '<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 눌러요', '폰마다 이름이 조금 달라요'], [DONE, '<b>설치</b>나 <b>추가</b>를 누르면 끝', '홈 화면의 GGHelper를 눌러서 열어요']]));
+    sheet(t + how([[SHARE, '<b>공유</b>를 눌러요', '이 모양이 안 보이면 주소창 옆 메뉴 버튼을 먼저 눌러요'], [PLUS, '<b>홈 화면에 추가</b>를 눌러요', '목록을 위로 올리면 있어요. 없으면 맨 아래 "동작 편집"에서 넣어요'], [DONE, '<b>추가</b>를 누르면 끝', '"웹 앱으로 열기"가 보이면 켜 둬요']]) + '<p class="foot">홈 화면 앱은 기록을 따로 저장해요. 여기에 적은 것이 있으면 먼저 첫 화면 맨 아래 "기록 옮기기"에서 복사해요</p>');
   }
   /* 기록 옮기기: 저장은 주소마다 · 홈 화면 앱마다 따로라서, 주소나 폰을 바꾸면 복사해서 가져가요 */
-  const SKIP = /^(last|undo|starrun|on|lock|pics)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
+  const SKIP = /^(last|undo|starrun|on|lock|pics|noad)$|~$/, mine = () => { const o = {}; H(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === PRE || k.startsWith(PRE + '.')) o[k.slice(PRE.length + 1)] = 1; } }); for (const k in mem) o[k.slice(PRE.length + 1)] = 1; for (const k in o) if (SKIP.test(k)) delete o[k]; else { o[k] = load(k, null); if (k === 'stock' && o[k] && Array.isArray(o[k].L)) o[k] = { ...o[k], L: o[k].L.map(({ h, ...x }) => x) }; } return o; };
   const pack = o => 'GG1.' + b64(JSON.stringify(o));
   // 남이 준 글을 붙여 넣을 수도 있어서, 화면에 끼어들 수 있는 글자는 빼요
   const wash = x => typeof x === 'string' ? x.replace(/[<>"]/g, '') : Array.isArray(x) ? x.map(wash) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [wash(k), wash(v)])) : x;
@@ -270,6 +278,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
       const old = load('fav', []), F = favs().filter(x => by[x]), on = !F.includes(v), g = by[v]; if (!g) return; save('fav', on ? [...F, v] : F.filter(x => x !== v)); buzz(); again();
       toast(on ? `${J(g.name, '을', '를')} 즐겨찾기에 넣었어요` : `${J(g.name, '을', '를')} 즐겨찾기에서 뺐어요`, on ? 2600 : 0, on ? null : () => { save('fav', old); again(); });
     },
+    noad() { save('noad', 1); setInstall(); toast('맨 아래 버튼으로 언제든 넣을 수 있어요', 0, () => { drop('noad'); }); },
     mine: mineSheet, my(v, b) { save('my', { ...my(), [b.dataset.k]: +v }); fit(); tone(); again(); },
     up(v) { const F = favs().filter(x => by[x]), i = F.indexOf(v); if (i < 1) return; F.splice(i, 1); F.splice(i - 1, 0, v); save('fav', F); again(); },
     hide(v) { const X = hides(), on = !X.includes(v), g = by[v]; if (!g) return; save('hide', on ? [...X, v] : X.filter(x => x !== v)); again(); if (on) toast(`${J(g.name, '을', '를')} 숨겼어요`, 0, () => { save('hide', X); again(); }); },
