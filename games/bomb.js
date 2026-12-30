@@ -12,18 +12,18 @@ function light() {
 }
 const table = () => `<ul class="bt">${[...Array(s.n).keys()].sort((a, b) => s.pts[a] - s.pts[b]).map(i => `<li><span>${nm(i)}</span><b>${s.pts[i]}번</b></li>`).join('')}</ul>`;
 GG.add({
-  id: 'bomb', name: '폭탄 돌리기', man: [3, 12], cat: '모임', find: '시한폭탄 끝말잇기 벌칙 돌리기 주제 말하기', keep: () => GG.save('bomb', s), people: () => s.n, step: () => s.st + s.r, leave() { if (s.st === 'play') { s.st = 'ready'; s.end = 0; GG.save('bomb', s); } },
+  id: 'bomb', name: '폭탄 돌리기', man: [2, 12], cat: '모임', find: '시한폭탄 끝말잇기 벌칙 돌리기 주제 말하기', keep: () => GG.save('bomb', s), people: () => s.n, step: () => s.st + s.r, leave() { if (s.st === 'play') { s.st = 'ready'; s.end = 0; GG.save('bomb', s); } },
   view() {
     const h = x => GG.head('폭탄 돌리기', x || ''), end = '<button class="nv" data-a="set">처음으로</button>';
     if (s.st === 'set') return `<div class="in">${h()}<div class="phl" ${GG.pic('bomb.jpg')}></div>${GG.tabs('mode', s.mode, [[0, '주제 말하기'], [1, '끝말잇기'], [2, '그냥 돌리기']])}<div class="card"><p>${HOW[s.mode]}</p></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.seg('터지는 시간', 'len', s.len, [[0, '짧게'], [1, '보통'], [2, '길게']])}<div style="margin-top:8px">${GG.nameBtn}</div>${GG.loud()}</div><div class="dock"><button class="go" data-a="start">시작하기</button></div></div>`;
     if (s.st === 'ready') return `<div class="in">${h(end)}<div class="card stage"><h1>멈춰 있어요</h1><p class="m">준비되면 새 폭탄에 불을 붙여요</p></div><div class="dock"><button class="go" data-a="next">불 붙이기</button></div></div>`;
     if (s.st === 'play') return `<div class="bm"><div class="in">${h(end)}<div class="bw ${s.word.length > 9 ? 'sm' : ''}"><span>${['이것을 말해요', '이 낱말부터 이어 가요', ''][s.mode]}</span><b>${s.word}</b></div><div class="bp" ${GG.pic('bomb.jpg')}></div><p>말했으면 얼른 옆 사람에게 넘겨요</p></div></div>`;
     if (s.hit < 0) return `<div class="bm pop"><div class="in">${h(end)}<h1>펑!</h1><p>누가 들고 있었어요?</p>${GG.whos(s.n, 'hit')}</div></div>`;
-    return `<div class="in">${h(end)}<div class="card stage"><h1>${nm(s.hit)}에게서 터졌어요</h1><p class="m">${s.r}번째 판</p></div><div class="card"><h3>터진 횟수</h3>${table()}</div><div class="dock"><button class="go" data-a="next">다음 폭탄</button></div></div>`;
+    return `<div class="in">${h(end)}<div class="card stage"><h1>${nm(s.hit)}에게서 터졌어요</h1><p class="m">${s.r}번째 판</p><button class="b" data-a="fix">사람을 잘못 골랐어요</button></div><div class="card"><h3>터진 횟수</h3>${table()}</div><div class="dock"><button class="go" data-a="next">다음 폭탄</button></div></div>`;
   },
   act: {
     mode(v) { s.mode = +v; }, len(v) { s.len = +v; }, bump(v) { s.n = GG.lim(s.n + +v, 2, 12); }, start() { GG.wakeSound(1); s.pts = Array(s.n).fill(0); s.r = 0; light(); }, next() { GG.wakeSound(1); light(); },
-    hit(v) { s.hit = +v; s.pts = s.pts.map((p, i) => i === +v ? p + 1 : p); s.r++; }, set() { const o = { ...s }; s.st = 'set'; if (o.r) GG.toast('처음으로 왔어요', 0, () => { s = o; if (s.st === 'play') { s.st = 'ready'; s.end = 0; } }); },
+    hit(v) { s.hit = +v; s.pts = s.pts.map((p, i) => i === +v ? p + 1 : p); s.r++; }, fix() { s.pts = s.pts.map((p, i) => i === s.hit ? p - 1 : p); s.r--; s.hit = -1; }, set() { const o = { ...s }; s.st = 'set'; if (o.r) GG.toast('처음으로 왔어요', 0, () => { s = o; if (s.st === 'play') { s.st = 'ready'; s.end = 0; } }); },
   },
   tick(n, on) { if (s.st !== 'play' || !on) return; if (n - last > 900) { last = n; GG.blip(420, .04, .16); } if (n >= s.end) { s.st = 'boom'; s.end = 0; s.hit = -1; GG.beep(); GG.buzz([500, 100, 500]); GG.save('bomb', s); GG.draw(1); } },
   css: `

@@ -32,7 +32,7 @@ ${(L => L.length ? `<div class="card"><h3>한 장만 더 먹으면</h3><div clas
 .hwg .hw{border:0;background:none;padding:0;font-size:13px;color:var(--mute);line-height:1.4}
 .hwg i{display:block;aspect-ratio:180/283;border-radius:3px;background:url(photos/hw.jpg) 0 0/1200% 200%;opacity:.5;margin-bottom:3px}
 .hwg .on{color:var(--ink);font-weight:700}.hwg .on i{opacity:1;position:relative;box-shadow:0 0 0 2px var(--ink)}
-.hwg .on i::after{content:"";position:absolute;right:-2px;top:-2px;width:22px;height:22px;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E")}
+.hwg .on i::after{content:"";position:absolute;right:-2px;top:-2px;width:22px;height:22px;background:#141414 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E")}
 .sum{position:sticky;bottom:0;background:#141414;color:#fff;margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:16px;min-height:72px}
 .sum b{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap}.sum span{font-size:14px;line-height:1.4;color:#d0d0cc}`,
 });

@@ -7,7 +7,7 @@ const hist = () => { s.h.push([...s.s]); if (s.h.length > 50) s.h.shift(); };
 const throwDice = () => { dice = [...Array(s.dn)].map(() => 1 + GG.R(6)); };
 const padView = () => GG.sheet(GG.shead(nm(pad.i), `지금 ${val(pad.i)}점. 몇 점을 바꿀까요?`) + `<p class="pn">${pad.t || '0'}</p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '지우기', 0].map(k => `<button data-a="digit" data-v="${k}">${k}</button>`).join('')}</div><div class="two"><button class="b" data-a="give" data-v="-1">− 빼기</button><button class="go" data-a="give" data-v="1">+ 더하기</button></div>`);
 GG.add({
-  id: 'score', name: '점수판', man: [2, 12], cat: '도구', find: '점수 타이머 주사위 팀 순서 뽑기 스톱워치', keep, people: () => s.n, step: () => s.tab,
+  id: 'score', name: '점수판', light: true, man: [2, 12], cat: '도구', find: '점수 타이머 주사위 팀 순서 뽑기 스톱워치', keep, people: () => s.n, step: () => s.tab,
   enter() { if (!dice) throwDice(); },
   view() {
     const all = [...Array(s.n)].map((_, i) => val(i)), best = (s.low ? Math.min : Math.max)(...all), started = all.some(x => x); let b = '';
@@ -21,7 +21,7 @@ GG.add({
   act: {
     tab(v) { s.tab = v; }, low(v) { s.low = v === '1'; },
     add(v, b) { hist(); s.s[+b.dataset.i] = val(+b.dataset.i) + +v; GG.buzz(); },
-    undo() { if (s.h.length) s.s = s.h.pop(); }, zero() { const old = s.s; hist(); s.s = []; GG.toast('모두 0점이에요', 0, () => { s.s = old; s.h.pop(); }); },
+    undo() { if (s.h.length) s.s = s.h.pop(); }, zero() { const old = s.s, h = [...s.h]; hist(); s.s = []; GG.toast('모두 0점이에요', 0, () => { s.s = old; s.h = h; }); },
     pad(v) { pad = { i: +v, t: '' }; padView(); return false; },
     digit(v) { pad.t = v === '지우기' ? pad.t.slice(0, -1) : (pad.t + v).replace(/^0+/, '').slice(0, 5); padView(); return false; },
     give(v) { const x = +pad.t || 0; if (x) { hist(); s.s[pad.i] = val(pad.i) + v * x; } GG.close(); },

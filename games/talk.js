@@ -11,11 +11,11 @@ GG.add({
   id: 'talk', name: '질문 카드', man: [2, 12], cat: '모임', find: '밸런스 게임 진실 벌칙 아이스브레이킹 대화 질문', keep: () => GG.save('talk', s), people: () => s.n, enter() { if (!now()) pull(); }, step: () => s.set + s.at,
   view() {
     const c = now(), two = s.set === 'two', t = s.v[0] + s.v[1];
-    const b = two ? `<div class="tw">${c.map((x, i) => `<button data-a="vote" data-v="${i}"><b class="${x.length > 9 ? 'l' : ''}">${x}</b><span>${s.v[i]}명</span></button>`).join('<i>또는</i>')}</div><p class="m">${t ? (s.v[0] === s.v[1] ? '똑같이 갈렸어요' : `"${c[s.v[0] > s.v[1] ? 0 : 1]}" 쪽이 많아요`) : '모두 하나씩 골라요. 누를 때마다 한 명씩 늘어요'}</p>` : `<div class="tq"><p>${GG.esc(GG.nm(s.who))} 차례</p><b class="${c.length > 22 ? 'l' : ''}">${c}</b></div><p class="m">${s.set === 'know' ? '말하기 싫으면 넘겨도 돼요' : '하기 힘들면 다른 카드로 바꿔도 돼요'}</p>`;
+    const b = two ? `<div class="tw">${c.map((x, i) => `<button data-a="vote" data-v="${i}"><b class="${x.length > 9 ? 'l' : ''}">${x}</b><span>${s.v[i]}명</span></button>`).join('<i>또는</i>')}</div><p class="m">${t ? (s.v[0] === s.v[1] ? '똑같이 갈렸어요' : `"${c[s.v[0] > s.v[1] ? 0 : 1]}" 쪽이 많아요`) : '모두 하나씩 골라요. 누를 때마다 한 명씩 늘어요'}</p>${t ? '<button class="b" data-a="zero" style="margin:12px 0 16px">처음부터 다시 세기</button>' : ''}` : `<div class="tq"><p>${GG.esc(GG.nm(s.who))} 차례</p><b class="${c.length > 22 ? 'l' : ''}">${c}</b></div><p class="m">${s.set === 'know' ? '말하기 싫으면 넘겨도 돼요' : '하기 힘들면 다른 카드로 바꿔도 돼요'}</p>`;
     return `<div class="in">${GG.head('질문 카드', `<button class="nv" data-a="undo" ${hist.length ? '' : 'disabled'}>앞 카드</button>`)}${GG.tabs('set', s.set, Object.entries(SET).map(([k, v]) => [k, v[0]]))}${b}${two ? '' : `<div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.nameBtn}</div>`}<div class="dock"><div class="${two ? '' : 'two'}">${two ? '' : '<button class="b" data-a="other">다른 카드</button>'}<button class="go" data-a="next">${two ? '다음 카드' : '다음 사람'}</button></div></div></div>`;
   },
   act: {
-    set(v) { if (v === s.set) return; s.set = v; hist = []; pull(); }, vote(v) { s.v = s.v.map((x, i) => i === +v ? x + 1 : x); GG.buzz(); }, bump(v) { s.n = GG.lim(s.n + +v, 2, 12); s.who = Math.min(s.who, s.n - 1); },
+    set(v) { if (v === s.set) return; s.set = v; hist = []; pull(); }, vote(v) { s.v = s.v.map((x, i) => i === +v ? x + 1 : x); GG.buzz(); }, zero() { s.v = [0, 0]; }, bump(v) { s.n = GG.lim(s.n + +v, 2, 12); s.who = Math.min(s.who, s.n - 1); },
     next() { hist.push([s.at, s.who, s.v]); pull(); s.who = (s.who + 1) % s.n; }, other() { hist.push([s.at, s.who, s.v]); pull(); }, undo() { const h = hist.pop(); if (h) [s.at, s.who, s.v] = h; },
   },
   css: `

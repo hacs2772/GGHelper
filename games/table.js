@@ -296,7 +296,7 @@ const A={
     const o=order(),nx=nextSlot(),at=o.findIndex(x=>x.k===k&&x.i===i),ni=nx?o.findIndex(x=>x.k===nx.k&&x.i===nx.i):at;
     const from=Math.min(at,ni),g=o.slice(from).filter(x=>getS(x)==null&&(x.k==='hole'?x.k===o[from].k:o[from].k==='board'&&(o[from].i<3?x.i<3:x.i===o[from].i)));
     openPick(slotName(o[from]),g.length?g:[{k,i}],g.length<2)},
-  undo(){if(!hist.length)return;const n=S.n;S=JSON.parse(hist.pop());if(S.n!==n)return GG.draw();render()},
+  undo(){if(!hist.length)return;const n=S.n,h=S.hide;S=JSON.parse(hist.pop());if(h&&S.hole.every(c=>c!=null))S.hide=true;/* 가려 둔 패는 되돌려도 가려진 채로 */if(S.n!==n)return GG.draw();render()},
   launch(){big=true;GG.mark();GG.draw(1)},resume(){big=false;GG.draw(1)},
   seat(v,b){seatSheet(+b.dataset.seat)},
   fold(v,b){close();mut(()=>{S.folds[b.dataset.seat]=true})},

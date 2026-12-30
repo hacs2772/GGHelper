@@ -95,7 +95,7 @@ const A = {
   skip() { const nx = next(); if (nx && nx.k === 'op') mut(() => { S.skip = nx.i + 1; }); },
   tag(v) { v = +v; const T = S.tag, to = { d: 'o', o: 'h', h: 'd' }[T[v]], j = T.findIndex((t, i) => i !== v && t === to); mut(() => { T[j] = T[v]; T[v] = to; }); },
   ok() { mut(() => { const T = S.tag, F = S.first, h = [0, 1, 2, 3].filter(i => T[i] === 'h'); S.me[0] = F[h[0]]; S.me[1] = F[h[1]]; S.me[2] = F[T.indexOf('o')]; S.dead = [F[T.indexOf('d')]]; }); },
-  eye() { S.hide = !S.hide; render(); }, undo() { if (!hist.length) return; const n = S.n; S = JSON.parse(hist.pop()); if (S.n !== n) GG.draw(); else render(); },
+  eye() { S.hide = !S.hide; render(); }, undo() { if (!hist.length) return; const n = S.n, h = S.hide; S = JSON.parse(hist.pop()); if (h) S.hide = true; /* 가려 둔 패는 되돌려도 가려진 채로 */ if (S.n !== n) GG.draw(); else render(); },
   ...STYLE.act(ctx),
 };
 for (const k in A) { const f = A[k]; A[k] = (v, b) => { f(v, b); return false; }; }

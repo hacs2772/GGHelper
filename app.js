@@ -65,7 +65,7 @@ const GG = (() => {
   const NMAX = 12; let names = load('names', []); if (!Array.isArray(names)) names = [];
   const nm = i => (names[i] || '').trim() || `${i + 1}번`;
   // 받침이 있으면 앞의 것, 없으면 뒤의 것: J('민지', '이', '가') → 민지가
-  const J = (w, a, b) => { const c = w.charCodeAt(w.length - 1); const has = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 > 0 : /[013678lmnrLMNR]$/.test(w); return w + (has ? a : b); };
+  const J = (w, a, b) => { const c = w.replace(/&#(\d+);$/, (_, n) => String.fromCharCode(n)).slice(-1).charCodeAt(0); const has = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 > 0 : /[013678lmnrLMNR]$/.test(w); return w + (has ? a : b); };
   const whos = (n, a, on, off) => `<div class="whos">${[...Array(n)].map((_, i) => `<button class="who${on === i ? ' on' : ''}${off && off[i] ? ' off' : ''}" ${off && off[i] || !a ? 'disabled' : ''} data-a="${a}" data-v="${i}">${esc(nm(i))}</button>`).join('')}</div>`;
   const nameBtn = '<button class="b" data-a="names">이름 적기</button>';
   let nameN = NMAX;
@@ -139,9 +139,9 @@ const GG = (() => {
   function show(id) {
     close(); hush(); $('#toast').hidden = true;
     if (cur && cur.leave) cur.leave();
-    cur = by[id] || null; if (cur) { q = ''; save('last', cur.id); save('recent', [cur.id, ...recent().filter(x => x !== cur.id)].slice(0, 4)); }
+    cur = by[id] || null; if (cur) { q = ''; save('last', cur.id); save('recent', [cur.id, ...recent().filter(x => x !== cur.id)].slice(0, 8)); }
     look.textContent = cur && cur.css || '';
-    root.classList.toggle('dark', !cur || !!cur.dark); root.dataset.g = id;
+    tone(); root.dataset.g = id;
     document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper';
     hurt = false; if (cur && cur.enter) try { cur.enter(); } catch (e) { ouch(e); }
     draw(1); // 첫 화면도 맨 위부터: 별표와 방금 한 게임이 맨 앞에 있어요
@@ -170,17 +170,48 @@ const GG = (() => {
   const favs = () => { const f = load('fav', []); return Array.isArray(f) ? f : []; };
   const STAR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
   const fits = (g, n) => !g.man || n >= g.man[0] && n <= g.man[1];
+  // 내 화면: 안 하는 게임(hide), 그림 크기 · 글자 크기 · 화면 색(my). 즐겨찾기(fav)는 놓은 순서대로
+  const hides = () => { const h = load('hide', []), F = favs(); return Array.isArray(h) ? h.filter(x => by[x] && !F.includes(x)) : []; };
+  const my = () => { const m = load('my', null); return m && typeof m === 'object' ? m : {}; };
+  const tile = (g, F, note) => `<div><button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${note ? `<em>${note}</em>` : ''}<b>${g.big || g.name}</b></button><button class="fv" data-a="fav" data-v="${g.id}" aria-pressed="${F.includes(g.id)}" aria-label="${g.name} 즐겨찾기">${STAR}</button></div>`;
+  const wall = (L, F, c = '', last) => `<div class="pg${my().three ? ' tri' : ''}${c}">${L.map(g => tile(g, F, g.id === last ? '지난번에 했어요' : '')).join('')}</div>`;
+  const more = () => { const n = hides().length; return n ? `<button class="b" data-a="mine" style="margin-top:16px">숨긴 게임 ${n}개 보기</button>` : ''; };
   function grid() {
-    const R = recent(), F = favs(), last = R[0], w = flat(q), at = g => { const f = F.indexOf(g.id), i = R.indexOf(g.id); return f >= 0 ? f - 99 : i < 0 ? 99 : i; };
-    const L = games.filter(g => { if (cat !== '전체' && g.cat !== cat || men && !fits(g, men)) return false; const n = flat(g.name + ' ' + (g.find || '')); return !w || n.includes(w) || first(n).includes(w); });
-    if (!w) L.sort((a, b) => at(a) - at(b)); // 별표를 누른 게임, 그다음 요즘 한 게임 네 개
-    return L.length ? `<div class="pg">${L.map(g => `<div><button data-a="open" data-v="${g.id}" ${g.big ? `class="big" style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg')}>${!w && g.id === last ? '<em>지난번에 했어요</em>' : ''}<b>${g.big || g.name}</b></button><button class="fv" data-a="fav" data-v="${g.id}" aria-pressed="${F.includes(g.id)}" aria-label="${g.name} 별표">${STAR}</button></div>`).join('')}</div>`
-      : `<div class="none"><p>${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : `${men}명이 하는 게임은 여기에 없어요`}</p><button class="b" data-a="all">게임 모두 보기</button></div>`;
+    const F = favs().filter(x => by[x]), X = hides(), R = recent().filter(x => by[x]), w = flat(q);
+    // 찾기 · 종류 · 몇 명으로 고를 때는 한 줄로 죽. 즐겨찾기가 맨 앞이에요. 숨긴 게임도 이름으로 찾으면 나와요
+    if (w || men || cat !== '전체') {
+      const L = games.filter(g => { if (cat !== '전체' && g.cat !== cat || men && !fits(g, men) || !w && X.includes(g.id)) return false; const n = flat(g.name + ' ' + (g.find || '')); return !w || n.includes(w) || first(n).includes(w); }), at = g => { const f = F.indexOf(g.id); return f < 0 ? 99 : f; };
+      if (!w) L.sort((a, b) => at(a) - at(b));
+      return L.length ? wall(L, F) + (w ? '' : more()) : `<div class="none"><p>${w ? `"${esc(q.trim())}" 게임은 아직 없어요` : men ? `${men}명이 하는 게임은 여기에 없어요` : '여기 게임은 모두 숨겨 뒀어요'}</p><button class="b" data-a="all">게임 모두 보기</button></div>${w ? '' : more()}`;
+    }
+    const S = R.filter(x => !F.includes(x) && !X.includes(x)).slice(0, 4), rest = games.filter(g => !F.includes(g.id) && !X.includes(g.id));
+    return `<div class="sec"><h2>즐겨찾기</h2><button class="nv" data-a="mine">${F.length ? '순서 바꾸기' : '고르기'}</button></div>${F.length ? wall(F.map(x => by[x]), F, F.length % 2 ? ' odd' : '', R[0]) : `<button class="fh" data-a="mine">${STAR}<span>자주 하는 게임의 별을 눌러요<small>여기 맨 위에 모여요</small></span></button>`}
+${S.length ? `<div class="sec"><h2>요즘 한 게임</h2></div><div class="rc">${S.map(x => by[x]).map(g => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}></i>${g.name}</button>`).join('')}</div>` : ''}
+${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게임'}</h2></div>${wall(rest, F)}` : ''}${more()}`;
   }
+  const thumb = g => g.big ? `style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg');
+  /* 내 화면 창: 크기 · 색, 즐겨찾기 순서, 숨기기. 누를 때마다 바로 저장해요 */
+  const UP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  function mineHTML() {
+    const F = favs().filter(x => by[x]), X = hides(), m = my(), row = (g, i) => `<li${X.includes(g.id) ? ' class="off"' : ''}><i ${thumb(g)}></i><span>${g.name}</span>${i > 0 ? `<button data-a="up" data-v="${g.id}" aria-label="${g.name} 앞으로 옮기기">${UP}</button>` : ''}${i < 0 ? `<button class="w" data-a="hide" data-v="${g.id}" aria-pressed="${X.includes(g.id)}">${X.includes(g.id) ? '다시 보이기' : '숨기기'}</button>` : ''}<button class="st" data-a="fav" data-v="${g.id}" aria-pressed="${i >= 0}" aria-label="${g.name} 즐겨찾기">${STAR}</button></li>`;
+    return shead('내 화면', '쓰기 편한 대로 바꿔요', '다 됐어요') + `<div class="card" style="padding-top:0">${canBig() ? seg('글자', 'my', +!!m.big, [[0, '보통'], [1, '크게']], 'big') : ''}${seg('게임 그림', 'my', +!!m.three, [[0, '크게'], [1, '작게']], 'three')}${seg('어두운 화면', 'my', +!!m.dark, [[0, '게임마다'], [1, '늘']], 'dark')}</div>
+<div class="card"><h3>즐겨찾기</h3>${F.length ? `<ul class="gl">${F.map((x, i) => row(by[x], i)).join('')}</ul>${F.length > 1 ? '<p class="m" style="margin-top:10px">화살표를 누르면 한 칸 앞으로 가요</p>' : ''}` : '<p class="m">아직 없어요. 아래에서 별을 눌러요</p>'}</div>
+<div class="card"><h3>다른 게임</h3><ul class="gl">${games.filter(g => !F.includes(g.id)).map(g => row(g, -1)).join('')}</ul></div>`;
+  }
+  const mineSheet = () => sheet(mineHTML(), { tall: 1 });
+  // 창이 열려 있으면 창도 같이 고쳐요 (보던 자리 그대로)
+  const again = () => { draw(); if (!ov.hidden && $('.gl')) { const y = sh.scrollTop; sheet(mineHTML(), { tall: 1 }); sh.scrollTop = y; } };
+  // 글자 크게: 폰 화면을 조금 좁은 폭으로 그려서 모두 같이 커지게. 작은 폰은 이미 꽉 차서 안 나와요
+  const VP = $('meta[name=viewport]'), VP0 = VP && VP.content, side = () => { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); return matchMedia('(orientation:landscape)').matches ? b : a; };
+  const canBig = () => window.top === window && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) >= 344 && Math.min(screen.width, screen.height) < 600;
+  const fit = () => { if (VP) VP.content = my().big && canBig() ? `width=${Math.max(320, Math.round(side() / 1.15))}, viewport-fit=cover` : VP0; };
+  H(() => matchMedia('(orientation:landscape)').addEventListener('change', fit));
+  const dusk = () => !!my().dark && !(cur && cur.light); // 늘 어둡게. 종이 그림인 점수판은 그대로
+  const tone = () => root.classList.toggle('dark', !cur || !!cur.dark || dusk());
   const cats = () => tabs('cat', cat, ['전체', ...CATS.filter(c => games.some(g => g.cat === c))].map(c => [c, c]));
   // 몇 명인지 고르면 할 수 있는 게임만. 못 정하겠으면 하나 골라 줘요
   const menSheet = () => sheet(shead('몇 명이 해요?', '할 수 있는 게임만 보여 줘요') + `<div class="mn">${[...Array(12)].map((_, i) => `<button data-a="men" data-v="${i + 1}" class="${men === i + 1 ? 'on' : ''}" aria-pressed="${men === i + 1}">${i + 1}</button>`).join('')}</div><div class="two"><button class="b" data-a="men" data-v="0">상관없어요</button><button class="go" data-a="lucky">아무거나 골라 줘요</button></div>`);
-  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
+  const homeView = () => `<div class="home"><div class="wm"><span>GGHelper</span><button class="nv" data-a="mine">내 화면</button><button class="nv" data-a="invite">친구 초대</button></div><div class="fr"><input class="find" id="find" type="search" value="${esc(q)}" placeholder="게임 이름 찾기" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search"><button data-a="howmany" class="${men ? 'on' : ''}">${men ? men + '명' : '몇 명?'}</button></div><div id="ct">${cats()}</div><div id="gl">${grid()}</div><div class="hf"><button class="b" id="inst" data-a="install" hidden>홈 화면에 앱으로 추가</button><button class="b" data-a="move">기록 옮기기</button></div></div>`;
 
   /* 홈 화면에 앱으로 추가: 안드로이드는 바로 설치 창, 아이폰은 방법 안내, 카톡 안에서 열었으면 인터넷 앱으로 */
   const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), iOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -233,9 +264,15 @@ const GG = (() => {
     home, open: go, close, install, invite, mend, move: moveSheet, pack: packIt, unpack: unpackIt,
     cat(v) { cat = v; q = ''; draw(); }, all() { cat = '전체'; q = ''; men = 0; draw(); }, howmany: menSheet, men(v) { men = +v; q = ''; close(); draw(1); },
     // PC 게임과 도구는 빼고, 요즘 안 한 것부터 골라요
-    lucky() { const L = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
+    lucky() { const X = hides(), L0 = games.filter(g => !['PC', '도구'].includes(g.cat) && fits(g, men || 4)), L1 = L0.filter(g => !X.includes(g.id)), L = L1.length ? L1 : L0, N = L.filter(g => !recent().includes(g.id)); close(); go(mix(N.length ? N : L)[0].id); },
     oops() { const f = oops, s = cur && cur.step ? cur.step() : 0; oops = null; $('#toast').hidden = true; if (!f) return; f(); if (cur && cur.keep) cur.keep(); draw(!!(cur && cur.step && cur.step() !== s)); },
-    fav(v) { const F = favs(), on = !F.includes(v), g = by[v]; if (!g) return; save('fav', on ? [...F.filter(x => by[x]), v] : F.filter(x => x !== v)); draw(); toast(on ? `${J(g.name, '을', '를')} 맨 위에 뒀어요` : `${g.name} 별표를 뺐어요`); },
+    fav(v) {
+      const old = load('fav', []), F = favs().filter(x => by[x]), on = !F.includes(v), g = by[v]; if (!g) return; save('fav', on ? [...F, v] : F.filter(x => x !== v)); buzz(); again();
+      toast(on ? `${J(g.name, '을', '를')} 즐겨찾기에 넣었어요` : `${J(g.name, '을', '를')} 즐겨찾기에서 뺐어요`, on ? 2600 : 0, on ? null : () => { save('fav', old); again(); });
+    },
+    mine: mineSheet, my(v, b) { save('my', { ...my(), [b.dataset.k]: +v }); fit(); tone(); again(); },
+    up(v) { const F = favs().filter(x => by[x]), i = F.indexOf(v); if (i < 1) return; F.splice(i, 1); F.splice(i - 1, 0, v); save('fav', F); again(); },
+    hide(v) { const X = hides(), on = !X.includes(v), g = by[v]; if (!g) return; save('hide', on ? [...X, v] : X.filter(x => x !== v)); again(); if (on) toast(`${J(g.name, '을', '를')} 숨겼어요`, 0, () => { save('hide', X); again(); }); },
     names() { editNames(cur && cur.people ? cur.people() : NMAX); },
     voice() { voice = !voice; save('voice', voice); if (!voice) hush(); draw(); },
     reload() { location.reload(); },
@@ -279,7 +316,7 @@ const GG = (() => {
   function start(d) {
     if (d && d.mem) Object.assign(mem, d.mem);
     names = load('names', []); if (!Array.isArray(names)) names = [];
-    const id = location.hash.slice(1), st = history.state; spot = !!(st && st.s);
+    fit(); const id = location.hash.slice(1), st = history.state; spot = !!(st && st.s);
     if (by[id] && !(st && st.g)) { H(() => history.replaceState({}, '', base())); H(() => history.pushState({ g: id }, '', base() + '#' + id)); }
     show(by[id] ? id : ''); moved(); knock();
     if (isApp()) H(() => { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p) p.catch(() => { }); }); // 앱으로 넣은 폰에서는 기록을 함부로 지우지 말라고 부탁해요
@@ -296,5 +333,5 @@ const GG = (() => {
       navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
     });
   }
-  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, loud, back, wakeSound, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, loud, back, wakeSound, dusk, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
 })();

@@ -50,7 +50,7 @@ ${begun() ? '' : `<div class="card">${GG.step('사람', s.n, 'n', '명')}${many 
   },
   css: `
 .yg{padding:12px 0;border-bottom:1px solid var(--line)}.yg h3{font-size:17px}.yg div{display:flex;gap:6px;margin-top:8px}.yg img{width:38px;height:38px}
-.turns{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;border-bottom:1px solid var(--line)}.turns button{flex:1 0 74px;padding:9px 8px 7px;text-align:center;border:0;border-right:1px solid var(--line);background:none;color:var(--mute);min-width:0}.turns button:last-child{border:0}.turns span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.turns b{font-size:20px;font-variant-numeric:tabular-nums}.turns .on{background:var(--ink);color:#fff}
+.turns{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;border-bottom:1px solid var(--line)}.turns button{flex:1 0 74px;padding:9px 8px 7px;text-align:center;border:0;border-right:1px solid var(--line);background:none;color:var(--mute);min-width:0}.turns button:last-child{border:0}.turns span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.turns b{font-size:20px;font-variant-numeric:tabular-nums}.turns .on{background:var(--btn);color:var(--btni)}
 .dice{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px -16px 14px;padding:22px 14px 14px;background:#3a2116 url(photos/wood.jpg) center/cover}
 .dice button,.dk button{background:none;border:0;padding:0}
 .dice small{display:block;height:24px;font-size:13px;line-height:24px;text-align:center;color:#e2d2c5;margin-top:6px}

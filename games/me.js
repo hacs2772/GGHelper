@@ -101,7 +101,7 @@ button.br{min-height:52px;border-bottom:1px solid var(--line)}.br .me{font-weigh
     const FRESH = 30 * DAY; L = L.filter(p => p && p.nm && Date.now() - (p.got || 0) < FRESH); // 넥슨: 30일 지난 기록은 새로 받거나 지우기
     const keep = () => GG.save(o.id, L), all = () => ex || L, same = s => s.toLowerCase().replace(/\s/g, ''), idx = nm => L.findIndex(p => same(p.nm) === same(nm)), cur = () => who == null ? null : all()[who], open = () => GG.now() && GG.now().id === o.id;
     const lines = p => { const R = o.receipt(p, all()); return ex ? [R[0], ['c', '예시 (지어낸 기록)'], ...R.slice(1)] : R; };
-    const paint = () => document.documentElement.classList.toggle('dark', who != null && (tab === 'me' || tab === 'num'));
+    const paint = () => document.documentElement.classList.toggle('dark', who != null && (tab === 'me' || tab === 'num') || GG.dusk());
     const show = i => { who = i; tab = 'me'; fresh = true; wrong = ''; GG.mark(); paint(); };
     const put = (d, q) => { const i = idx(d.nm), old = i < 0 ? {} : L[i]; d = { ...d, by: q, got: Date.now(), age: old.age }; const me = cur(); if (i >= 0) L[i] = d; else { L.unshift(d); if (who != null && !ex) who++; if (L.length > 12) L.length = 12; } keep(); if (me && who != null && !ex) who = Math.max(0, L.findIndex(p => p.nm === (same(me.nm) === same(d.nm) ? d.nm : me.nm))); return L.indexOf(d); };
 

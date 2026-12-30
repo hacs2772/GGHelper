@@ -28,8 +28,8 @@ GG.add({
     if (s.st === 'set') b = `<div class="phl" ${GG.pic('draw.jpg')}></div><div class="card">${GG.step('사람', s.n, 'n', '명')}${GG.step('한 사람이', s.rd, 'rd', '번씩')}${GG.nameBtn}<div class="sgr" style="margin-top:6px"><span>시간</span><div role="group" aria-label="시간">${[60, 90, 120].map(x => `<button data-a="sec" data-v="${x}" class="${s.sec === x ? 'on' : ''}" aria-pressed="${s.sec === x}">${x}초</button>`).join('')}</div></div></div><div class="card"><h3>무엇을 그릴까요?</h3><div class="whos w1">${['아무거나', ...TOP].map(t => `<button class="who${t === s.topic ? ' on' : ''}" aria-pressed="${t === s.topic}" data-a="topic" data-v="${t}">${t}</button>`).join('')}</div></div><div class="card"><h3>이렇게 해요</h3><p>한 명이 낱말을 몰래 보고 폰에 그림을 그려요. 나머지는 보면서 답을 외쳐요. 먼저 맞힌 사람과 그린 사람이 1점씩 받아요. 글자와 숫자는 쓰면 안 돼요.</p>${GG.loud()}</div><div class="dock"><button class="go" data-a="start">시작하기</button></div>`;
     else if (s.st === 'peek') b = `${GG.pass(s.i, s.n, s.word, '말하지 말고 그림으로만 그려요', size(s.word))}<button class="b" data-a="swap">어려우면 다른 낱말</button>`;
     else if (s.st === 'play') b = `<div class="dt"><span>${me}</span><b id="tm">${secs()}</b><span>${s.now}</span></div>${pic(P.now, `${me}의 그림`, 'on')}<div class="dc" role="group" aria-label="색">${INK.map(([n, c], i) => `<button data-a="ink" data-v="${i}" aria-label="${n}" aria-pressed="${s.c === i}" class="${s.c === i ? 'on' : ''}" style="--c:${c}"></button>`).join('')}<button data-a="ink" data-v="-1" aria-pressed="${s.c < 0}" class="er2 ${s.c < 0 ? 'on' : ''}">지우개</button></div><div class="dn"><button data-a="fat" class="${s.fat ? 'on' : ''}" aria-pressed="${!!s.fat}">굵게</button><button data-a="undo" ${P.now.length ? '' : 'disabled'}>되돌리기</button><button data-a="wipe" ${seen(P.now).length ? '' : 'disabled'}>다 지우기</button></div><div class="dock"><button class="go" data-a="got">맞혔어요</button></div>`;
-    else if (s.st === 'who') b = `<div class="card stage"><h1>누가 맞혔어요?</h1><p class="m">시계는 멈춰 뒀어요</p>${GG.whos(s.n, 'win', -1, [...Array(s.n)].map((_, i) => i === s.i))}</div><div class="dock"><button class="b" data-a="more">아직이에요, 계속 그리기</button></div>`;
-    else if (s.st === 'turn') b = `<div class="card"><p class="say">${s.hit < 0 ? '아무도 못 맞혔어요' : `${GG.esc(GG.J(GG.nm(s.hit), '이', '가'))} 맞혔어요!`}</p><p class="ans">답은 <b>${s.word}</b></p>${pic(P.now, `${me}의 그림`)}</div><div class="card">${table()}</div><div class="dock"><button class="go" data-a="next">${last() ? '점수 보기' : `다음은 ${GG.esc(GG.nm(next()))}`}</button></div>`;
+    else if (s.st === 'who') b = `<div class="card stage"><h1>누가 맞혔어요?</h1><p class="m">${s.rest ? '시계는 멈춰 뒀어요' : '맞힌 사람을 눌러요'}</p>${GG.whos(s.n, 'win', -1, [...Array(s.n)].map((_, i) => i === s.i))}</div><div class="dock">${s.rest ? '<button class="b" data-a="more">아직이에요, 계속 그리기</button>' : '<button class="b" data-a="none">아무도 못 맞혔어요</button>'}</div>`;
+    else if (s.st === 'turn') b = `<div class="card"><p class="say">${s.hit < 0 ? '아무도 못 맞혔어요' : `${GG.esc(GG.J(GG.nm(s.hit), '이', '가'))} 맞혔어요!`}</p><p class="ans">답은 <b>${s.word}</b></p>${pic(P.now, `${me}의 그림`)}<button class="b" data-a="fix" style="margin-top:12px">${s.hit < 0 ? '아니에요, 맞힌 사람이 있어요' : '맞힌 사람을 잘못 골랐어요'}</button></div><div class="card">${table()}</div><div class="dock"><button class="go" data-a="next">${last() ? '점수 보기' : `다음은 ${GG.esc(GG.nm(next()))}`}</button></div>`;
     else { const R = rank(), top = R[0][1], w = R.filter(x => x[1] === top).map(x => GG.nm(x[0])), t = w.join(', '); b = `<div class="card stage"><h1>${!top ? '아무도 점수를 못 냈어요' : w.length > 1 ? `${GG.esc(GG.J(t, '이', '가'))} 비겼어요!` : `${GG.esc(GG.J(t, '이', '가'))} 이겼어요!`}</h1></div><div class="card">${table()}</div>${P.L.length ? `<div class="card"><h3>오늘 그린 그림</h3><div class="dg">${P.L.map(x => `<figure>${pic(x.l, x.w)}<figcaption><b>${x.w}</b><span>${GG.esc(GG.nm(x.by))}</span></figcaption></figure>`).join('')}</div></div>` : ''}<div class="dock"><button class="go" data-a="start">한 판 더</button></div>`; }
     return `<div class="in">${h}${b}</div>`;
   },
@@ -40,6 +40,9 @@ GG.add({
     ink(v) { s.c = +v; }, fat() { s.fat = s.fat ? 0 : 1; }, undo() { P.now = P.now.slice(0, -1); inks(); }, wipe() { P.now = [...P.now, [-2]]; inks(); },
     got() { s.rest = Math.max(1000, s.end - Date.now()); s.end = 0; s.st = 'who'; }, more() { s.end = Date.now() + s.rest; s.st = 'play'; GG.wakeSound(1); },
     win(v) { s.hit = +v; s.pts = s.pts.map((p, i) => p + (i === s.hit || i === s.i ? 1 : 0)); GG.buzz(60); stop(); },
+    none() { s.hit = -1; stop(); },
+    // 잘못 골랐으면 점수와 모아 둔 그림을 물리고 다시 골라요
+    fix() { if (s.hit >= 0) s.pts = s.pts.map((p, i) => p - (i === s.hit || i === s.i ? 1 : 0)); if (P.now.length) { P.L = P.L.slice(0, -1); inks(); } s.hit = -1; s.rest = 0; s.st = 'who'; },
     set() { const o = { ...s }, t = Date.now(), p = P; s.st = 'set'; if (o.st !== 'over') GG.toast('하던 판을 그만뒀어요', 0, () => { if (o.end) o.end += Date.now() - t; s = o; P = p; }); },
   },
   drawn() {
@@ -49,13 +52,13 @@ GG.add({
     g.addEventListener('touchstart', v => v.preventDefault(), { passive: false });
     g.onpointerdown = v => {
       if (id !== null || v.button) return; v.preventDefault(); id = v.pointerId; try { g.setPointerCapture(id); } catch (x) { } [x0, y0] = at(v);
-      l = [s.c, s.c < 0 ? 70 : s.fat ? 40 : 13, `M${x0} ${y0}l0 0`]; g.insertAdjacentHTML('beforeend', line(l)); e = g.lastElementChild;
+      l = [s.c, s.c < 0 ? 70 : s.fat ? 40 : 13, `M${x0} ${y0}l0 0`]; g.insertAdjacentHTML('beforeend', line(l)); e = g.lastElementChild; P.now = [...P.now, l]; // 그리는 중에 다른 사람이 버튼을 눌러도 선이 안 없어지게 바로 적어요
     };
     g.onpointermove = v => {
       if (v.pointerId !== id) return; const L = v.getCoalescedEvents ? v.getCoalescedEvents() : []; let d = '';
       for (const q of L.length ? L : [v]) { const [x, y] = at(q); if (Math.hypot(x - x0, y - y0) < 6) continue; d += `L${x} ${y}`; x0 = x; y0 = y; } if (d) { l[2] += d; e.setAttribute('d', l[2]); }
     };
-    const up = v => { if (v.pointerId !== id) return; id = null; P.now = [...P.now, l]; inks(); GG.$('[data-a=undo]').disabled = GG.$('[data-a=wipe]').disabled = false; };
+    const up = v => { if (v.pointerId !== id) return; id = null; inks(); GG.$('[data-a=undo]').disabled = GG.$('[data-a=wipe]').disabled = false; };
     g.onpointerup = g.onpointercancel = up;
   },
   tick(n, on) { if (s.st !== 'play' || !on || !s.end) return; const t = GG.$('#tm'); if (t) { t.textContent = secs(); t.classList.toggle('hot', secs() <= 10); } if (n >= s.end) { s.hit = -1; stop(); GG.beep(); GG.save('draw', s); GG.draw(1); } },

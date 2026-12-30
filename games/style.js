@@ -1,7 +1,7 @@
 /* 포커 스타일: 홀덤과 세븐포커가 같이 써요. 차례마다 내가 한 것을 한 번 누르면 버릇을 세고, 선수라면 어떻게 했을지 보여 줘요
    계산은 calc/play.js. 적은 판은 이 폰에만 (gghelper.v1.play), 카드는 안 적고 이길 확률이 좋았는지만 적어요 */
 const STYLE = (() => {
-  const $ = GG.$, esc = GG.esc; let tab = 'pro', ex = false, wait = false, sure = false, open = false;
+  const $ = GG.$, esc = GG.esc; let tab = 'pro', ex = false, wait = false, open = false;
   const all = () => { const p = GG.load('play', null); return p && Array.isArray(p.H) ? p : { H: [] }; };
   // c = { g 게임, st 차례, l 차례 이름, eq 이길 확률, opp 남은 상대, ready, s 그 게임의 판 (did · hid), save }
   const out = did => Object.values(did || {}).some(x => x[0] === 0);
@@ -20,12 +20,12 @@ const STYLE = (() => {
     const P = all(), n = P.H.length, p = PLAY.clean(ex ? EX : PLAY.count(P.H)), on = GG.load('on', null);
     if (!p) return `<div class="card stage"><h1>스무 판을 적으면 나와요</h1><p class="m">차례마다 다이, 콜, 레이즈 중에 내가 한 것을 한 번만 눌러요.</p><div class="bar"><span>적은 판</span><i style="--w:${n / PLAY.NEED * 100}%"></i><b>${n}판</b></div><button class="b" data-a="pex" style="margin-top:14px">예시 보기</button></div>`;
     const A = !ex && P.ai && P.ai.n === n ? P.ai : null, L = PLAY.say(p);
-    return `<div class="card"><p class="m">${ex ? '예시예요. 지어낸 숫자예요' : `${n}판을 적었어요`}</p><h2 class="tt">${esc(A && A.title || PLAY.title(p))}</h2>${A ? '<p class="m">아래 숫자를 AI가 읽고 썼어요</p>' : ''}${L.map(x => `<div class="sy"><p>${esc(A && A.t[x.id] || x.t)}</p><p class="m">${x.k}: ${x.v}</p></div>`).join('')}</div>${ex ? '<button class="b" data-a="pex">예시 닫기</button>' : `<div class="stack">${on && on.ai && !A ? `<button class="go" data-a="pai" ${wait ? 'disabled' : ''}>${wait ? '읽는 중' : 'AI에게 읽어 달라고 하기'}</button>` : ''}<button class="b" data-a="pclr">${sure ? '정말 다 지울까요? 한 번 더 눌러요' : '적은 판 모두 지우기'}</button></div>`}<p class="foot">좋은 패, 약한 패는 그때 이길 확률이 사람 수로 나눈 것보다 높았는지로 갈라요. 홀덤과 세븐포커를 같이 세요.</p>`;
+    return `<div class="card"><p class="m">${ex ? '예시예요. 지어낸 숫자예요' : `${n}판을 적었어요`}</p><h2 class="tt">${esc(A && A.title || PLAY.title(p))}</h2>${A ? '<p class="m">아래 숫자를 AI가 읽고 썼어요</p>' : ''}${L.map(x => `<div class="sy"><p>${esc(A && A.t[x.id] || x.t)}</p><p class="m">${x.k}: ${x.v}</p></div>`).join('')}</div>${ex ? '<button class="b" data-a="pex">예시 닫기</button>' : `<div class="stack">${on && on.ai && !A ? `<button class="go" data-a="pai" ${wait ? 'disabled' : ''}>${wait ? '읽는 중' : 'AI에게 읽어 달라고 하기'}</button>` : ''}<button class="b" data-a="pclr">적은 판 모두 지우기</button></div>`}<p class="foot">좋은 패, 약한 패는 그때 이길 확률이 사람 수로 나눈 것보다 높았는지로 갈라요. 홀덤과 세븐포커를 같이 세요.</p>`;
   }
   function sheet(c) { open = true; GG.sheet(GG.shead(tab === 'pro' ? '선수라면 어떻게 할까' : '내 스타일', tab === 'pro' && c.ready ? `${c.l}, 상대 ${c.opp}명` : '') + GG.tabs('ptab', tab, [['pro', '선수라면'], ['me', '내 스타일']]) + (tab === 'pro' ? pros(c) : mine()), { tall: 1 }); }
   const act = ctx => ({
-    did(v) { put(ctx(), +v); }, pros() { tab = 'pro'; ex = sure = false; sheet(ctx()); if (!GG.load('on', null)) GG.ask('on').then(r => GG.save('on', r), () => { }); }, ptab(v) { tab = v; ex = sure = false; sheet(ctx()); }, pex() { ex = !ex; sheet(ctx()); },
-    pclr() { if (!sure) sure = true; else { sure = false; GG.save('play', { H: [] }); GG.toast('다 지웠어요'); } sheet(ctx()); },
+    did(v) { put(ctx(), +v); }, pros() { tab = 'pro'; ex = false; sheet(ctx()); if (!GG.load('on', null)) GG.ask('on').then(r => GG.save('on', r), () => { }); }, ptab(v) { tab = v; ex = false; sheet(ctx()); }, pex() { ex = !ex; sheet(ctx()); },
+    pclr() { const old = all(); GG.save('play', { H: [] }); sheet(ctx()); GG.toast('모두 지웠어요', 0, () => { GG.save('play', old); if (open) sheet(ctx()); }); },
     pai() { const P = all(), n = P.H.length; wait = true; sheet(ctx()); GG.ask('poker', PLAY.count(P.H)).then(r => { wait = false; if (r.ok) { const Q = all(); Q.ai = { n, title: r.title, t: r.t }; GG.save('play', Q); } else GG.toast(r.why === 'full' ? '오늘은 많이 읽었어요. 내일 다시 눌러요' : '지금은 AI가 바빠요. 조금 뒤에 다시 눌러요'); if (open) sheet(ctx()); }, () => { wait = false; GG.toast('지금 서버에 닿지 않아요'); if (open) sheet(ctx()); }); },
   });
   const css = `
