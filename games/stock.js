@@ -10,6 +10,7 @@ let pk = null, on = null, ex = null, sel = -1, nw = null, rec = null, err = '', 
 const live = () => !!(on && on.stock), L = () => ex ? ex.L : s.L, keep = () => { if (!ex) GG.save('stock', s); }, here = () => GG.now() && GG.now().id === 'stock', redraw = () => { if (here()) GG.draw(); };
 const own = x => x.n > 0, ref = x => own(x) ? x.b : x.at, rt = x => ref(x) ? (x.p / ref(x) - 1) * 100 : 0, won = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${n0(Math.abs(v))}원`, shy = () => (ex || s).hide, dw = v => shy() ? '' : won(v);
 const hi = x => x.u ? ref(x) * (1 + x.u / 100) : 0, lo = x => x.d ? ref(x) * (1 - x.d / 100) : 0, left = A => { const r = A.map(x => STOCK.net(x, s.fee)).reduce((a, x) => ({ cost: a.cost + x.cost, won: a.won + x.won }), { cost: 0, won: 0 }); return { ...r, pc: r.cost ? r.won / r.cost * 100 : 0 }; }, kept = A => { const r = left(A), t = shy() ? sg(r.pc) : `${won(r.won)} (${sg(r.pc)})`; return `<b class="${cl(r.pc)}">${t}</b>`; },
+  sold = () => { const o = ex || s; if (!Array.isArray(o.sold)) o.sold = []; return o.sold; }, dayOf = t => { const d = new Date(t), y = d.getFullYear(); return `${y === new Date().getFullYear() ? '' : y + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일`; },
   same = z => L().find(x => own(x) && (z.c ? x.c === z.c : !x.c && x.nm.replace(/\s/g, '') === (z.nm || '').replace(/\s/g, ''))), near = x => STOCK.ring({ hi: hi(x), lo: lo(x) }, x.p);
 
 /* ---------- 값 받아 오기 ---------- */
@@ -71,7 +72,7 @@ function results(x) {
 const ago = t => { const m = Math.max(0, (Date.now() - t) / 6e4), d = new Date(t); return m < 60 ? `${Math.max(1, Math.floor(m))}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : m < 10080 ? `${Math.floor(m / 1440)}일 전` : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 function outlook(x) {
   const h = '<h3>전망</h3>', no = t => h + `<p class="m">${t}</p>`, o = ex ? ex.one(x.c) : (info.get(x.c) || {}).one;
-  if (!ex && !live()) return no('시세가 연결되면 나와요'); if (!x.c) return no('직접 적은 주식이라 지난 값을 몰라요. 회사 이름으로 찾아서 적으면 나와요'); if (!o) return no('읽는 중');
+  if (!ex && !live()) return no('시세가 연결되면 나와요'); if (!x.c) return no('직접 적은 주식이라 지난 값을 몰라요. 위의 "시세에 잇기"를 누르면 나와요'); if (!o) return no('읽는 중');
   if (o.state !== 'ok') return no(o.why === 'none' ? '지금은 값이 안 나오는 주식이에요' : WHY[o.why] && o.why !== 'net' ? WHY[o.why] : '지금 서버에 닿지 않아요. 닫았다가 다시 눌러 주세요'); if (!o.see) return no('나온 지 얼마 안 된 주식이라 아직 몰라요');
   const [l, t] = STOCK.FLOW[o.see.f], w = o.past, P = v => Math.round(v * 100), S = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}%`;
   return `${h}<p class="fl">${l}</p><p class="m">${t}</p>${pts('gd', '좋은 점', o.see.good)}${pts('bd', '조심할 점', o.see.bad.length ? o.see.bad : ['지난 값에서는 눈에 띄는 것이 없어요. 기사도 같이 봐요'])}${w && w.n ? `<h4>예전에 이런 흐름이던 회사는 한 달 뒤</h4><div class="hit"><div class="br"><span>오른 비율</span><i style="--w:${P(w.up)}%"></i><b>${P(w.up)}%</b></div><div class="br"><span>아무거나</span><i class="g" style="--w:${P(w.base.up)}%"></i><b>${P(w.base.up)}%</b></div></div><p class="vd">${STOCK.outlook(w, w.base)}</p><p class="m">열 번 중 여덟 번은 ${S(w.lo)}에서 ${S(w.hi)} 사이였어요</p>` : ''}<p class="foot">지난 값만 보고 센 거예요. 사거나 팔라는 뜻이 아니에요.</p>`;
@@ -90,14 +91,14 @@ function fill(x) {
 const price = x => `${n0(x.p)}원 ${x.r == null ? '' : `<small>하루 전보다 <span class="${cl(x.r * 100)}">${sg(x.r * 100)}</span></small>`}`;
 function detail() {
   const x = at(), v = rt(x), mine = !pk, bell = mine && (ex || x.c) ? `<div class="al"><h3>알람</h3>${stp('이만큼 오르면', x.u, 'u', '+')}<p class="m">${x.u ? n0(hi(x)) + '원부터 알려 줘요' : '안 울려요'}</p>${stp('이만큼 내리면', x.d, 'd', '−')}<p class="m">${x.d ? n0(lo(x)) + '원부터 알려 줘요' : '안 울려요'}</p></div>` : '', first = s.tab === 'bell';
-  const now = !mine || x.c || ex ? '' : `<label class="m" for="sp">지금 값 (한 주에 얼마)</label><div class="two ed"><input class="ip" id="sp" inputmode="numeric" value="${x.p}"><button class="b" data-a="now">고치기</button></div>`;
-  const has = !mine && L().some(y => y.c === x.c), more = mine && own(x) ? '<button class="b" data-a="plus">더 샀어요</button>' : '', foot = mine ? `<button class="b" data-a="del">지우기</button><button class="b" data-a="edit">${own(x) ? '산 값 고치기' : '샀어요'}</button>` : `<button class="b" data-a="watch" data-v="${esc(x.c)}" ${has ? 'disabled' : ''}>${has ? '내 목록에 있어요' : '지켜보기'}</button><button class="b" data-a="buy">샀어요</button>`;
+  const now = !mine || x.c || ex ? '' : `<label class="m" for="sp">지금 값 (한 주에 얼마)</label><div class="two ed"><input class="ip" id="sp" inputmode="numeric" value="${x.p}"><button class="b" data-a="now">고치기</button></div>${live() ? '<button class="b" data-a="link" style="margin-top:8px">시세에 잇기</button><p class="foot">회사를 찾아 이으면 값이 저절로 바뀌고 전망, 실적, 기사도 나와요</p>' : ''}`;
+  const has = !mine && L().some(y => y.c === x.c), more = mine && own(x) ? '<div class="two"><button class="b" data-a="plus">더 샀어요</button><button class="b" data-a="sell">팔았어요</button></div>' : '', foot = mine ? `<button class="b" data-a="del">지우기</button><button class="b" data-a="edit">${own(x) ? '산 값 고치기' : '샀어요'}</button>` : `<button class="b" data-a="watch" data-v="${esc(x.c)}" ${has ? 'disabled' : ''}>${has ? '내 목록에 있어요' : '지켜보기'}</button><button class="b" data-a="buy">샀어요</button>`;
   GG.sheet(GG.shead(esc(x.nm), mine ? own(x) ? `${n3(x.n)}주, 산 값 ${n0(x.b)}원` : '아직 안 산 것. 값만 보고 있어요' : ex ? '예시예요. 지어낸 회사예요' : '') + (mine ? `<p class="res ${cl(v)}">${sg(v)} <small>${own(x) ? dw((x.p - x.b) * x.n) : '지켜본 뒤로'}</small></p>` : `<p class="res" id="pp">${price(x)}</p>`) + (mine && own(x) ? `<p class="nt2">지금 다 팔면 실제로 ${kept([x])}</p>` : '') + `<div id="gr"></div>${now}${first ? bell : ''}<div class="ol" id="ol"></div><div class="ol" id="mn"></div><div class="ol" id="np"></div>${first ? '' : bell}<div style="margin:14px 0">${more}<div class="two" style="margin-top:8px">${foot}</div></div>`, { tall: true });
   fill(x); learn(x.c);
 }
 const peek = x => { nw = null; fq++; pk = x; detail(); $('#ol').closest('.sh').scrollTop = 0; };
 const pickL = F => F.map(x => `<button class="rw" data-a="co" data-v="${x.c}"><b>${esc(x.nm)}</b><span class="m">${n0(x.p)}원</span></button>`).join('');
-let found = [], fq = 0; const byHand = q => q && !nw.peek ? `<button class="rw" data-a="hand"><b>"${esc(q)}" 직접 적기</b><span class="m">지금 값도 손으로</span></button>` : '';
+let found = [], fq = 0; const byHand = q => q && !nw.peek && nw.link == null ? `<button class="rw" data-a="hand"><b>"${esc(q)}" 직접 적기</b><span class="m">지금 값도 손으로</span></button>` : '';
 async function look() {
   if (!nw || nw.q == null || !$('#sl')) return; // 치다가 창을 닫았어요
   const q = nw.q.trim(), my = ++fq, e = $('#sl'); if (ex) { found = ex.co.filter(x => !q || x.nm.includes(q)).slice(0, 5); e.innerHTML = pickL(found); return; } if (!q) { e.innerHTML = '<p class="m none">국내 주식을 이름이나 번호로 찾아요</p>'; return; }
@@ -105,20 +106,39 @@ async function look() {
 }
 function form() {
   const pick = !nw.nm && (ex || live()), t = nw.at >= 0 ? own(L()[nw.at]) ? '산 값 고치기' : '샀어요' : nw.nm && same(nw) ? '더 샀어요' : '산 주식 적기', had = nw.nm && nw.at < 0 && same(nw), f = (l, id, v, m) => `<label class="m" for="${id}">${l}</label><input class="ip" id="${id}" inputmode="${m || 'numeric'}" value="${v}" autocomplete="off">`;
-  GG.sheet(GG.shead(nw.peek ? '회사 찾기' : t, pick ? nw.peek ? '이름을 누르면 전망, 실적, 기사가 나와요' : '회사를 골라요' : '') + (pick ? `<input class="ip" id="sq" value="${esc(nw.q || '')}" placeholder="회사 이름" aria-label="회사 이름" autocomplete="off" enterkeyhint="search"><div id="sl"></div>` : `${nw.c || nw.fix ? `<p class="res" style="margin-bottom:12px">${esc(nw.nm)} <small>${nw.p ? n0(nw.p) + '원' : ''}</small></p>${had ? `<p class="m" style="margin-bottom:12px">벌써 ${n3(had.n)}주 있어요. 새로 산 것만 적으면 합쳐 줘요</p>` : ''}` : `<label class="m" for="sm">이름</label><input class="ip" id="sm" maxlength="20" value="${esc(nw.nm || '')}" autocomplete="off">`}${f(had ? '이번에 산 값 (한 주에 얼마)' : '산 값 (한 주에 얼마)', 'sb', nw.b || '')}${f(had ? '이번에 산 몇 주' : '몇 주', 'sn', nw.n || '', 'decimal')}${nw.c ? '' : f('지금 값 (한 주에 얼마)', 'sp', nw.p || '')}${had ? '<p class="m" id="mx" aria-live="polite"></p>' : ''}<button class="go" data-a="put" style="margin:6px 0 14px">저장</button>`), { top: true });
+  GG.sheet(GG.shead(nw.peek ? '회사 찾기' : nw.link != null ? '시세에 잇기' : t, pick ? nw.peek ? '이름을 누르면 전망, 실적, 기사가 나와요' : '회사를 골라요' : '') + (pick ? `<input class="ip" id="sq" value="${esc(nw.q || '')}" placeholder="회사 이름" aria-label="회사 이름" autocomplete="off" enterkeyhint="search"><div id="sl"></div>` : `${nw.c || nw.fix ? `<p class="res" style="margin-bottom:12px">${esc(nw.nm)} <small>${nw.p ? n0(nw.p) + '원' : ''}</small></p>${had ? `<p class="m" style="margin-bottom:12px">벌써 ${n3(had.n)}주 있어요. 새로 산 것만 적으면 합쳐 줘요</p>` : ''}` : `<label class="m" for="sm">이름</label><input class="ip" id="sm" maxlength="20" value="${esc(nw.nm || '')}" autocomplete="off">`}${f(had ? '이번에 산 값 (한 주에 얼마)' : '산 값 (한 주에 얼마)', 'sb', nw.b || '')}${f(had ? '이번에 산 몇 주' : '몇 주', 'sn', nw.n || '', 'decimal')}${nw.c ? '' : f('지금 값 (한 주에 얼마)', 'sp', nw.p || '')}${had ? '<p class="m" id="mx" aria-live="polite"></p>' : ''}<button class="go" data-a="put" style="margin:6px 0 14px">저장</button>`), { top: true });
   if (had) for (const k of ['#sb', '#sn']) $(k).oninput = () => { const b = val('sb'), n = val('sn'), m = b > 0 && n > 0 && STOCK.more(had, b, n); $('#mx').textContent = m ? `합치면 ${n3(m.n)}주, 평균 산 값 ${n0(m.b)}원` : ''; };
   const i = $('#sq'); if (i) { nw.q = nw.q || ''; i.oninput = () => { nw.q = i.value; clearTimeout(i.t); i.t = setTimeout(look, ex ? 0 : 220); }; look(); if (!ex) i.focus(); }
 }
 const val = id => { const e = $('#' + id); return e ? +e.value.replace(/[^\d.]/g, '') || 0 : 0; };
-const WHY = { key: '값을 읽는 열쇠가 틀렸거나 끝났어요. PC의 .env를 봐 주세요', busy: '값을 주는 곳이 바빠요. 잠시 뒤에 저절로 다시 해요', net: '지금 서버에 닿지 않아요. 저장해 둔 값을 보여 줘요', wait: '값을 모으기 시작했어요. 잠시 뒤에 나와요' };
-const off = t => `<div class="card stage"><h1>${t}</h1><p class="m">PC의 서버에 공공데이터 열쇠(무료)를 넣으면 켜져요. 그동안 예시로 볼 수 있어요.</p><button class="go" data-a="ex">예시 보기</button></div>`;
+const WHY = { key: '값을 읽는 열쇠가 틀렸거나 끝났어요. PC에서 keys.bat을 열어 다시 넣어 주세요', busy: '값을 주는 곳이 바빠요. 잠시 뒤에 저절로 다시 해요', net: '지금 서버에 닿지 않아요. 저장해 둔 값을 보여 줘요', wait: '값을 모으기 시작했어요. 잠시 뒤에 나와요' };
+const off = t => `<div class="card stage"><h1>${t}</h1><p class="m">PC에서 keys.bat을 열고 1번에 열쇠(무료)를 넣으면 켜져요. 그동안 예시로 볼 수 있어요.</p><button class="go" data-a="ex">예시 보기</button></div>`;
+
+/* 팔았어요: 판 값과 몇 주 → 세금과 수수료를 뺀 실제로 번 돈. 남은 것이 없으면 목록에서 빠지고 "판 주식"에 남아요 */
+const sale = (x, p, n) => { const r = STOCK.net({ nm: x.nm, b: x.b, n, p }, s.fee); return { won: Math.round(r.won), pc: r.won / r.cost * 100 }; };
+function sell() {
+  const x = L()[sel], f = (l, id, v, m) => `<label class="m" for="${id}">${l}</label><input class="ip" id="${id}" inputmode="${m}" value="${v}" autocomplete="off">`;
+  GG.sheet(GG.shead('팔았어요', `${esc(x.nm)}, ${n3(x.n)}주 있어요`) + f('판 값 (한 주에 얼마)', 'sb', x.p, 'numeric') + f('판 몇 주', 'sn', x.n, 'decimal') + '<p class="m" id="mx" aria-live="polite"></p><button class="go" data-a="sellok" style="margin:6px 0 14px">저장</button>', { top: true });
+  const see = () => { const p = val('sb'), n = val('sn'), r = p > 0 && n > 0 && n <= x.n && sale(x, p, n); $('#mx').innerHTML = r ? `실제로 <b class="${cl(r.pc)}">${won(r.won)} (${sg(r.pc)})</b>` : n > x.n ? `${n3(x.n)}주보다 많이 팔 수는 없어요` : ''; }; $('#sb').oninput = $('#sn').oninput = see; see();
+}
+// 손으로 적어 둔 주식을 진짜 시세에 이어요. 벌써 있는 회사면 한 줄로 합쳐요
+function join(y) {
+  const A = L(), was = [...A], z = A[nw.link], old = { ...z }, o = A.find(x => x !== z && x.c === y.c), oo = o && { ...o };
+  if (o && own(o)) { if (own(z)) Object.assign(o, STOCK.more(o, z.b, z.n), { p: y.p }); A.splice(A.indexOf(z), 1); } else { if (o) A.splice(A.indexOf(o), 1); Object.assign(z, { c: y.c, nm: y.nm, p: y.p, r: y.r, ad: s.day }); }
+  GG.close(); GG.toast(`${y.nm}, 시세에 이었어요`, 0, () => { delete z.h; Object.assign(z, old); if (o) Object.assign(o, oo); A.splice(0, A.length, ...was); send(); }); pull(true); send();
+}
+let every = false;
+function gone() {
+  const S = sold(); if (!S.length) return ''; const sum = S.reduce((a, x) => a + x.won, 0), B = every ? S : S.slice(0, 3);
+  return `<div class="card"><h3>판 주식</h3>${shy() ? '' : `<p class="nt2" style="margin:4px 0 6px">판 것을 다 더하면 <b class="${sum > 0 ? 'up' : sum < 0 ? 'dn' : ''}">${won(sum)}</b></p>`}${B.map((x, i) => `<button class="rw st" data-a="old" data-v="${i}"><div><b>${esc(x.nm)}</b><p class="m">${dayOf(x.at)}, ${n3(x.n)}주</p></div><span><b class="${cl(x.pc)}">${sg(x.pc)}</b><p class="m">${dw(x.won)}</p></span></button>`).join('')}${S.length > 3 ? `<button class="b" data-a="every">${every ? '접기' : `${S.length}개 모두 보기`}</button>` : ''}</div>`;
+}
 
 /* ---------- 화면 셋 ---------- */
 function my() {
   const A = L(), O = A.filter(own), cost = O.reduce((a, x) => a + x.b * x.n, 0), now = O.reduce((a, x) => a + x.p * x.n, 0), r = cost ? (now / cost - 1) * 100 : 0;
-  if (!A.length) return `<div class="phl" ${GG.pic('stock.jpg')}></div><div class="card stage"><h1>산 주식을 적어요</h1><p class="m">산 값과 몇 주인지 적으면 수익률이 나와요. 이 폰에만 저장돼요.</p><button class="go" data-a="add">산 주식 적기</button><button class="b" data-a="ex" style="margin-top:8px">예시 보기</button></div>`;
+  if (!A.length) return `<div class="phl" ${GG.pic('stock.jpg')}></div><div class="card stage"><h1>산 주식을 적어요</h1><p class="m">산 값과 몇 주인지 적으면 수익률이 나와요. 이 폰에만 저장돼요.</p><button class="go" data-a="add">산 주식 적기</button><button class="b" data-a="ex" style="margin-top:8px">예시 보기</button></div>${gone()}`;
   const row = x => { const v = rt(x), i = A.indexOf(x); return `<button class="rw st" data-a="see" data-v="${i}"><div><b>${esc(x.nm)}</b><p class="m">${own(x) ? n3(x.n) + '주, ' : ''}지금 ${n0(x.p)}원</p></div><span><b class="${cl(v)}">${sg(v)}</b><p class="m">${own(x) ? dw((x.p - x.b) * x.n) : '지켜본 뒤로'}</p></span></button>`; }, W = A.filter(x => !own(x));
-  return `${O.length ? `<div class="card hero"><h3>내 수익률</h3><div class="big ${cl(r)}"${sg(r).length > 7 ? ` style="font-size:${Math.floor(135 / sg(r).length)}vw"` : ''}>${sg(r).replace('%', '')}<small>%</small></div><div class="hr"><p class="m">${shy() ? '금액은 가렸어요' : `${won(now - cost)}<br>넣은 돈 ${n0(cost)}원`}</p><button class="nv" data-a="hide">${shy() ? '금액 보기' : '금액 가리기'}</button></div><p class="nt2">지금 다 팔면 실제로 ${kept(O)}</p></div><div class="card"><h3>산 주식</h3>${O.map(row).join('')}</div>` : ''}${W.length ? `<div class="card"><h3>보고만 있는 주식</h3>${W.map(row).join('')}</div>` : ''}<button class="go" data-a="add">산 주식 적기</button>${O.length ? `<p class="foot">실제로 남는 돈은 팔 때 세금 ${STOCK.TAX}%(2026년 기준)와 사고팔 때 수수료 ${s.fee}%를 뺀 거예요. 해외 주식은 세금이 달라요.</p><button class="b" data-a="fee">수수료 고치기</button>` : ''}`;
+  return `${O.length ? `<div class="card hero"><h3>내 수익률</h3><div class="big ${cl(r)}"${sg(r).length > 7 ? ` style="font-size:${Math.floor(135 / sg(r).length)}vw"` : ''}>${sg(r).replace('%', '')}<small>%</small></div><div class="hr"><p class="m">${shy() ? '금액은 가렸어요' : `${won(now - cost)}<br>넣은 돈 ${n0(cost)}원`}</p><button class="nv" data-a="hide">${shy() ? '금액 보기' : '금액 가리기'}</button></div><p class="nt2">지금 다 팔면 실제로 ${kept(O)}</p></div><div class="card"><h3>산 주식</h3>${O.map(row).join('')}</div>` : ''}${W.length ? `<div class="card"><h3>보고만 있는 주식</h3>${W.map(row).join('')}</div>` : ''}${gone()}<button class="go" data-a="add">산 주식 적기</button>${O.length ? `<p class="foot">실제로 남는 돈은 팔 때 세금 ${STOCK.TAX}%(2026년 기준)와 사고팔 때 수수료 ${s.fee}%를 뺀 거예요. 해외 주식은 세금이 달라요.</p><button class="b" data-a="fee">수수료 고치기</button>` : ''}`;
 }
 function recs() {
   const D = ex ? ex.rec : rec; if (!ex && !live()) return off('추천은 준비 중이에요'); if (!D) return '<p class="m none">읽는 중</p>';
@@ -133,7 +153,7 @@ function bells() {
   const st = ex ? '<button class="go" data-a="show">알람이 어떻게 오는지 보기</button>' : perm === 'on' ? '<button class="b" data-a="test">시험 알람 보내기</button><p class="foot">알람이 켜져 있어요. 하루 한 번, 새 값이 나오는 오후에 봐요. 한 번 울리면 퍼센트를 바꿀 때까지 다시 안 울려요.</p>' : perm === 'denied' ? '<p class="foot">이 폰에서 알림을 막아 뒀어요. 폰 설정에서 이 앱의 알림을 켜 주세요.</p>' : perm === 'no' ? `<p class="foot">${ios ? '아이폰은 홈 화면에 앱으로 추가한 뒤, 그 앱에서 열어야 알람이 와요. 첫 화면 맨 아래에 추가하는 버튼이 있어요.' : '이 브라우저에서는 알람을 못 받아요. 크롬이나 삼성 인터넷으로 열어 주세요.'}</p>` : `<button class="go" data-a="bellon" ${on.push ? '' : 'disabled'}>이 폰으로 알람 받기</button><p class="foot">걸어 둔 값에 닿으면 앱을 꺼도 와요. 하루 한 번, 새 값이 나오는 오후에 봐요.</p>`;
   return `<div class="card">${A.map(x => `<button class="rw st" data-a="see" data-v="${L().indexOf(x)}"><div><b>${esc(x.nm)}</b><p class="m">${left(x)}</p></div><span><b>${[x.u ? `+${x.u}%` : '', x.d ? `−${x.d}%` : ''].filter(Boolean).join(', ')}</b></span></button>`).join('') || '<p class="none m">걸어 둔 알람이 없어요. 내 주식을 누르면 걸 수 있어요.</p>'}</div>${st}`;
 }
-const example = async () => { const E = await SAMPLE.stock(); ex = { ...E, L: E.L.map(x => ({ ...x })), one: E.one, news: E.news, money: E.money }; };
+const example = async () => { const E = await SAMPLE.stock(), z = E.co.find(x => !E.L.some(y => y.c === x.c)), b = Math.round(z.p * .92 / 100) * 100; ex = { ...E, L: E.L.map(x => ({ ...x })), one: E.one, news: E.news, money: E.money, sold: [{ c: z.c, nm: z.nm, n: 10, b, p: z.p, ...sale({ nm: z.nm, b }, z.p, 10), at: Date.now() - 6 * 864e5 }] }; };
 
 GG.add({
   id: 'stock', name: '주식', man: [1, 1], cat: '도구', find: '주식 수익률 알람 추천 투자 증권 코스피 코스닥', keep, step: () => s.tab + !!ex,
@@ -150,9 +170,17 @@ GG.add({
     del() { const i = sel, x = L().splice(i, 1)[0]; GG.close(); GG.toast(`${GG.J(x.nm, '을', '를')} 지웠어요`, 0, () => { L().splice(i, 0, x); send(); }); send(); },
     add() { nw = { at: -1 }; form(); return false; }, hand() { nw.nm = nw.q.trim().slice(0, 20); nw.c = ''; nw.fix = 1; form(); return false; },
     plus() { const x = L()[sel]; nw = { at: -1, c: x.c, nm: x.nm, fix: 1, p: x.p, r: x.r }; form(); const e = $('#sb'); if (e && !ex) e.focus(); return false; },
+    sell() { sell(); return false; }, link() { nw = { at: -1, link: sel, q: L()[sel].nm }; form(); return false; }, every() { every = !every; },
+    sellok() {
+      const A = L(), i = sel, x = A[i], p = val('sb'), n = val('sn'); if (!(p > 0 && n > 0) || n > x.n) { GG.toast(n > x.n ? `${n3(x.n)}주보다 많이 팔 수는 없어요` : '판 값과 몇 주인지 적어요'); return false; }
+      const z = { c: x.c, nm: x.nm, n, b: x.b, p, ...sale(x, p, n), at: Date.now() }, had = x.n, S = sold(); x.n = Math.round((x.n - n) * 1000) / 1000; if (!x.n) A.splice(i, 1); S.unshift(z);
+      GG.close(); GG.toast(shy() ? '적었어요' : `실제로 ${won(z.won)}${x.n ? `, ${n3(x.n)}주 남았어요` : ''}`, 0, () => { x.n = had; if (!A.includes(x)) A.splice(i, 0, x); S.splice(S.indexOf(z), 1); send(); }); send();
+    },
+    old(v) { const x = sold()[v]; GG.sheet(GG.shead(esc(x.nm), `${dayOf(x.at)}에 ${n3(x.n)}주를 팔았어요`) + `<p class="res ${cl(x.pc)}">${sg(x.pc)} <small>${dw(x.won)}</small></p><p>산 값 ${n0(x.b)}원, 판 값 ${n0(x.p)}원</p><p class="foot">세금과 수수료를 뺀 거예요.</p><button class="b" data-a="oldx" data-v="${v}" style="margin:14px 0">기록 지우기</button>`); return false; },
+    oldx(v) { const S = sold(), x = S.splice(+v, 1)[0]; GG.close(); GG.toast('판 기록을 지웠어요', 0, () => { S.splice(+v, 0, x); }); },
     fee() { GG.sheet(GG.shead('수수료 고치기', '증권사마다 달라요. 증권사 앱에서 볼 수 있어요') + `<label class="m" for="sf">주식을 사고팔 때 수수료 (%)</label><input class="ip" id="sf" inputmode="decimal" value="${s.fee}" autocomplete="off"><button class="go" data-a="feeok" style="margin:6px 0 14px">저장</button>`, { top: true }); return false; },
     feeok() { const v = $('#sf').value.replace(',', '.').trim(); if (!/^\d*\.?\d+$/.test(v) || +v > 3) { GG.toast('0부터 3까지 숫자로 적어요'); return false; } s.fee = +v; GG.save('stock', s); GG.close(); GG.toast('고쳤어요'); },
-    edit() { const x = L()[sel]; nw = { at: sel, c: x.c, nm: x.nm, fix: 1, b: own(x) ? Math.round(x.b) : '', n: x.n || '', p: x.p }; form(); return false; }, co(v) { const x = found.find(y => y.c === v); if (nw.peek) { peek({ c: x.c, nm: x.nm, p: x.p, r: x.r }); return false; } Object.assign(nw, { c: x.c, nm: x.nm, p: x.p, r: x.r }); form(); const e = $('#sb'); if (e && !ex) e.focus(); return false; },
+    edit() { const x = L()[sel]; nw = { at: sel, c: x.c, nm: x.nm, fix: 1, b: own(x) ? Math.round(x.b) : '', n: x.n || '', p: x.p }; form(); return false; }, co(v) { const x = found.find(y => y.c === v); if (nw.link != null) { join(x); return; } if (nw.peek) { peek({ c: x.c, nm: x.nm, p: x.p, r: x.r }); return false; } Object.assign(nw, { c: x.c, nm: x.nm, p: x.p, r: x.r }); form(); const e = $('#sb'); if (e && !ex) e.focus(); return false; },
     put() {
       const b = val('sb'), n = val('sn'), e = $('#sm'), nm = e ? e.value.trim() : nw.nm, p = nw.c ? nw.p : val('sp'); if (!nm || !(b > 0 && n > 0 && p > 0)) { GG.toast(!nm ? '이름을 적어요' : nw.c ? '산 값과 몇 주인지 적어요' : '산 값, 몇 주, 지금 값을 다 적어요'); return false; }
       const A = L(), was = nw.at >= 0; const o2 = !was && same({ c: nw.c, nm });

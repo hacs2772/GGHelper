@@ -95,7 +95,7 @@ async function post(url, req, ip) {
   let s = ''; for await (const c of req) { s += c; if (s.length > 20000) return [413, {}]; } let b = null; try { b = JSON.parse(s); } catch (e) { } if (!b || typeof b !== 'object') return [400, {}];
   if (LK && url.pathname === '/api/login') { const w = LK.login(b, ip); return w ? [200, { ok: false, why: w }] : [200, { ok: true }, { 'set-cookie': LK.cookie(/^https:/.test(o)) }]; }
   if (LK && !LK.ok(req)) return [401, { why: 'lock' }];
-  if (url.pathname === '/api/stock/bell') return [200, BL ? BL.set(b, 'https://' + host) : { ok: false, why: 'off' }];
+  if (url.pathname === '/api/stock/bell') return [200, BL ? BL.set(b, 'https://' + host, ST.day) : { ok: false, why: 'off' }];
   if (url.pathname === '/api/stock/test') return [200, BL ? await BL.test(b) : { ok: false, why: 'off' }];
   if (url.pathname === '/api/poker') return [200, await poker(b, ip)];
   return [404, {}];
