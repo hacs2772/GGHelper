@@ -46,7 +46,7 @@ GG.add({
 .cf{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:34px;height:46px;padding:0 5px;border:1px solid #c9c7be;border-radius:4px;background:#fdfdfb;color:#16161a;font:700 18px/1 "GG Sans",sans-serif;letter-spacing:-.04em}.cf.r{color:#c4231e}
 .cw{list-style:none;margin:0;padding:0}.cw li{display:flex;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}.cw li:last-child{border:0}
 .or{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-.hk{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:12px 0 0}.hk button{height:48px;border:1px solid var(--edge);border-radius:3px;background:none;font-size:18px;font-weight:600;padding:0}.hk button:disabled{opacity:.3}
+.hk{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:12px 0 0}.hk button{height:48px;border:0;border-radius:var(--rs);background:var(--fill);font-size:18px;font-weight:600;padding:0}.hk button:disabled{opacity:.3}
 .ex{list-style:none;margin:6px 0 10px;padding:0}.ex li{display:flex;gap:10px;align-items:center;min-height:42px;border-bottom:1px solid var(--line)}.ex span{width:32px;color:var(--mute);font-size:14px}.ex em{font-style:normal;margin-left:auto;color:var(--mute)}.gv li{gap:6px;border:0;min-height:34px}
 .sp{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:14px;color:var(--mute)}.sp div{display:grid;justify-items:center;gap:6px}.sp .cf{width:52px;height:74px;font-size:24px}.sp .cf:empty{background:url(photos/back.jpg) center/cover}
 .card .rules{margin-top:6px}`,

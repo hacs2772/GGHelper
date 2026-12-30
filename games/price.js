@@ -52,7 +52,7 @@ ${L.length ? `<div class="card"><h3>적어 둔 아이템</h3>${L.map(x => { cons
     pxfee(v) { P.fee = +v ? 3 : 5; keep(); },
   };
   const css = `
-.pxi{display:flex;gap:6px;margin:4px 0 6px}.pxi .ip{flex:1;min-width:0;margin:0}.pxu{display:flex;gap:6px}.pxu button{width:48px;border:1px solid var(--edge);border-radius:3px;background:none;font-size:17px;font-weight:600}
+.pxi{display:flex;gap:6px;margin:4px 0 6px}.pxi .ip{flex:1;min-width:0;margin:0}.pxu{display:flex;gap:6px}.pxu button{width:48px;border:0;border-radius:var(--rs);background:var(--fill);font-size:17px;font-weight:600}
 .pxe{min-height:1.5em;margin:0 0 10px}.pxd{font-size:18px;font-weight:600;margin:10px 0 0}#pxr{margin-top:12px}#pxr .res{margin:0}
 .pxl{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.pxl:last-child{border:0}.pxl span{margin-right:auto;min-width:0}.pxl b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.pxl small{display:block;color:var(--mute);font-size:14px}.pxl em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 .pxs{margin:6px 0 4px}.pxs h3{font-size:15px}.pxs a{display:block;min-height:56px;padding:8px 24px 8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;position:relative}.pxs a::after{content:"›";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--mute)}.pxs a b{display:block;font-size:16px;font-weight:600}.pxs a small{display:block;font-size:14px;color:var(--mute)}.pxs .b{margin-top:12px}

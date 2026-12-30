@@ -334,8 +334,8 @@ const game=(id,o)=>{G[id]={id,cat:'카드',dark:true,act:A,...o,
   drawn(){job++;document.body.classList.remove('hid','far');if(!big){shownP=goalP=null;render()}},
 };GG.add(G[id])};
 const css=`
-.nums{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 16px}
-.nums button{height:clamp(64px,18vw,84px);border:1px solid var(--line);margin:0 -1px -1px 0;background:none;font-size:32px;font-weight:300;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.nums button{height:clamp(64px,18vw,84px);border:0;border-radius:var(--r);background:var(--fill);font-size:32px;font-weight:400;font-variant-numeric:tabular-nums}
 .nums .on{background:var(--btn);color:var(--btni);font-weight:600;position:relative}
 .tb{--win:#5fd39a;--tie:#bdbdb8;--lose:#ff7a70;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a;--l0:#f2f5f3;--l1:#ff8a93;--l2:#8cbaff;--l3:#8fe6ad}
 .sh{--win:#5fd39a;--lose:#ff7a70;--s0:#15171a;--s1:#d81f2e;--s2:#1463d6;--s3:#10863a}
@@ -383,9 +383,9 @@ const css=`
 .legend .w b,.lead.good b{color:var(--win)}.legend .l b,.lead.bad b,.bad .ogh{color:var(--lose)}
 .pad{margin-top:8px;border-top:1px solid var(--line)}
 .padh{display:flex;align-items:center;gap:8px;min-height:50px}.padh b{margin-right:auto;font-size:16px;line-height:1.3}.padh .nv{height:50px;color:var(--ink)}
-.pad.done #nexth{background:var(--btn);color:var(--btni);height:46px;padding:0 18px;font-weight:700;border-radius:3px}.pad.done #nexth::before{display:none}
+.pad.done #nexth{background:var(--btn);color:var(--btni);height:46px;padding:0 18px;font-weight:700;border-radius:var(--rs)}.pad.done #nexth::before{display:none}
 .kp{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
-.kp button{height:50px;border:0;border-radius:3px;background:#fbfaf6;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:17px;letter-spacing:-.05em}
+.kp button{height:50px;border:0;border-radius:6px;background:#fbfaf6;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:17px;letter-spacing:-.05em}
 .kp button i{font-style:normal;font-size:15px}
 .kp button:disabled{opacity:.16}
 .kp button:not(:disabled):active{opacity:.6}

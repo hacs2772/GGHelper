@@ -63,7 +63,7 @@ GG.add({
 .nowb h1{font-size:clamp(38px,11.5vw,50px);letter-spacing:-.045em;line-height:1.12}.nowb p{font-size:16px;color:var(--mute)}
 .clk{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -16px;padding:6px 16px}
 .clk b{font-size:48px;font-weight:300;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
-.clk button{min-width:60px;height:46px;padding:0 6px;border:1px solid var(--edge);border-radius:3px;background:none;font-size:16px}
+.clk button{min-width:60px;height:46px;padding:0 6px;border:0;border-radius:var(--rs);background:var(--fill);font-size:16px}
 #nx{display:flex;justify-content:space-between;gap:10px;padding:13px 16px;margin:0 -16px 14px;background:var(--soft);font-weight:600}#nx b{color:var(--red);white-space:nowrap}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:3em 3.6em minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}

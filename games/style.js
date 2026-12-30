@@ -30,7 +30,7 @@ const STYLE = (() => {
   });
   const css = `
 .did{display:flex;align-items:center;gap:10px;padding:10px 0 4px}.did:empty{display:none}.did>span{font-size:15px;font-weight:600;flex:none}.did .nv{height:44px}
-.thr{flex:1;display:grid;grid-template-columns:4fr 5fr 5fr}.thr button{min-height:44px;border:1px solid var(--line);margin-right:-1px;background:none;font-weight:600;font-size:15px;padding:0 2px;white-space:nowrap}.thr .on{background:var(--btn);color:var(--btni);position:relative}.thr button:disabled{opacity:.35}
+.thr{flex:1;display:grid;grid-template-columns:4fr 5fr 5fr}.thr{gap:6px}.thr button{min-height:44px;border:0;border-radius:var(--rs);background:var(--fill);font-weight:600;font-size:15px;padding:0 2px;white-space:nowrap}.thr .on{background:var(--btn);color:var(--btni);position:relative}.thr button:disabled{opacity:.35}
 .pr{padding:14px 0;border-bottom:1px solid var(--line)}.pr h3{font-size:18px}.pr .m{margin-top:3px}.rd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rd b{font-size:19px;white-space:nowrap}.a0{color:var(--mute)}.a2{color:#ff7a70}
 .tt{font-size:26px;margin:2px 0 6px}.sy{padding:13px 0;border-bottom:1px solid var(--line)}.sy:last-child{border:0}`;
   return { row, out, act, css, close() { open = false; } };

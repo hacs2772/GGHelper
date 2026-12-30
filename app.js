@@ -33,10 +33,11 @@ const GG = (() => {
   const die = n => `<img src="photos/die${n}.png" alt="${n}" width="118" height="118">`;
   const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = n => { try { navigator.vibrate && navigator.vibrate(n || 8); } catch (e) { } };
-  const head = (t, x = '') => `<div class="hd"><button class="nv" data-a="home">‹ 게임</button><h2>${t}</h2>${x}</div>`;
+  const head = (t, x = '') => `<div class="hd"><button class="nv" data-a="home"><svg viewBox="0 0 12 20" width="11" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2.5 10l7.5 8"/></svg>게임</button><h2>${t}</h2>${x}</div>`;
   const step = (l, v, k, u = '') => `<div class="stp"><span>${l}</span><button data-a="bump" data-v="-1" data-k="${k}" aria-label="${l} 줄이기">−</button><b>${v}${u}</b><button data-a="bump" data-v="1" data-k="${k}" aria-label="${l} 늘리기">+</button></div>`;
-  // 둘 중 하나 고르기: 지금 무엇인지 한눈에 보이게
-  const seg = (l, a, now, L, k = '', no = '') => `<div class="sgr"><span>${l}${no ? `<small>${no}</small>` : ''}</span><div role="group">${L.map(([v, t]) => `<button data-a="${a}" data-v="${v}"${k ? ` data-k="${k}"` : ''} class="${+now === v ? 'on' : ''}" aria-pressed="${+now === v}" ${no ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
+  // 하나 고르기: 지금 무엇인지 한눈에 보이게. 켜고 끄는 것은 스위치로, 말이 길면 아랫줄에 넓게
+  const OFF = /^(끄기|없이|빼기)$/;
+  const seg = (l, a, now, L, k = '', no = '', wide = 0) => L.length === 2 && OFF.test(L[0][1]) ? `<div class="sgr"><span>${l}${no ? `<small>${no}</small>` : ''}</span><button class="sw" role="switch" data-a="${a}" data-v="${+now === L[1][0] ? L[0][0] : L[1][0]}"${k ? ` data-k="${k}"` : ''} aria-checked="${+now === L[1][0]}" aria-label="${l}" ${no ? 'disabled' : ''}><i></i></button></div>` : `<div class="sgr${wide ? ' wide' : ''}"><span>${l}${no ? `<small>${no}</small>` : ''}</span><div role="group">${L.map(([v, t]) => `<button data-a="${a}" data-v="${v}"${k ? ` data-k="${k}"` : ''} class="${+now === v ? 'on' : ''}" aria-pressed="${+now === v}" ${no ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
   const tabs = (a, now, L) => `<div class="tabs">${L.map(([v, l]) => `<button data-a="${a}" data-v="${v}" class="${String(now) === String(v) ? 'on' : ''}"${String(now) === String(v) ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</div>`;
   // 우리 서버(api/)에 묻기. body 가 있으면 보내기
   const ask = async (p, body) => { const r = await fetch('api/' + p, { cache: 'no-store', ...(body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) }); const js = /json/.test(r.headers.get('content-type') || ''); if (r.status === 401 && js && (await r.json()).why === 'lock') lockUp(); if (!r.ok || !js) throw Error(r.status); return r.json(); };
@@ -113,8 +114,32 @@ const GG = (() => {
   /* ---------- 창 ---------- */
   const ov = $('#ov'), sh = $('#sh'); let onhide = null;
   const shead = (t, sub, btn = '닫기') => `<div class="shh"><div><h2>${t}</h2>${sub ? `<p class="m">${sub}</p>` : ''}</div>${btn ? `<button class="nv" data-a="close">${btn}</button>` : ''}</div>`;
-  function sheet(html, o = {}) { sh.innerHTML = html; sh.classList.toggle('tall', !!o.tall); ov.classList.toggle('top', !!o.top); if (ov.hidden) { mark(); sh.scrollTop = 0; } ov.hidden = false; }
-  function close() { if (ov.hidden) return; ov.hidden = true; sh.innerHTML = ''; if (cur && cur.onclose) cur.onclose(); }
+  function sheet(html, o = {}) { const g = ov.hidden ? null : seen(sh); sh.innerHTML = html; sh.classList.toggle('tall', !!o.tall); ov.classList.toggle('top', !!o.top); if (ov.hidden) { mark(); sh.scrollTop = 0; } ov.hidden = false; if (g) glide(sh, g); }
+  const EASE = 'cubic-bezier(.32,.72,0,1)';
+  // 다시 그려도 고르는 칸과 스위치가 미끄러지듯 움직이게: 그리기 전 자리(seen)를 기억했다가 새 그림에서 이어 줘요
+  const PICK = '.sgr div .on,.sw', seen = r => calm() ? null : [...r.querySelectorAll(PICK)].map(e => ({ k: e.dataset.a + e.dataset.k, x: e.offsetLeft, w: e.offsetWidth, c: e.getAttribute('aria-checked') }));
+  const glide = (r, S) => { if (S) H(() => [...r.querySelectorAll(PICK)].forEach((e, i) => {
+    const o = S[i]; if (!o || o.k !== e.dataset.a + e.dataset.k) return; const c = e.getAttribute('aria-checked'), T = { pseudoElement: '::before', duration: 260, easing: EASE };
+    if (c) { if (c !== o.c) e.firstElementChild.animate([{ transform: `translate(${c === 'true' ? 2 : 22}px,2px)` }, {}], T); return; }
+    const d = o.x - e.offsetLeft; if (d) e.animate([{ left: 3 + d + 'px', right: 3 + e.offsetWidth - o.w - d + 'px' }, {}], T);
+  })); };
+  // 게임을 열면 오른쪽에서, 첫 화면으로 가면 왼쪽에서 들어와요. 손으로 밀어서 뒤로 갈 때는 폰이 하니까 안 해요
+  const enter = x => { if (!calm()) H(() => app.animate([{ transform: `translateX(${x}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE })); };
+  // 닫을 때: 창은 바로 없애고, 똑같은 그림만 잠깐 남겨서 아래로 내려보내요 (누를 수 없고 읽히지도 않아요)
+  function bye() {
+    if (calm() || ov.classList.contains('top') || document.hidden) return; for (const e of document.querySelectorAll('.bye')) e.remove();
+    const g = ov.cloneNode(true), s = g.firstElementChild, y = sh.scrollTop; const I = sh.querySelectorAll('input,textarea'); g.querySelectorAll('input,textarea').forEach((e, i) => { e.value = I[i].value; }); for (const e of [g, ...g.querySelectorAll('*')]) for (const k of ['id', 'data-a', ...e.matches('input,textarea') ? Object.keys(e.dataset).map(k => 'data-' + k) : []]) e.removeAttribute(k); g.classList.add('bye', 'st'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--y', (parseFloat(sh.style.transform.slice(11)) || 0) + 'px'); s.style.transform = ''; document.body.append(g); s.scrollTop = y; s.offsetHeight; g.classList.remove('st'); setTimeout(() => g.remove(), 280);
+  }
+  // 창 위쪽을 잡고 내리면 닫혀요. 조금만 내리면 제자리로
+  let pull = null;
+  sh.addEventListener('pointerdown', e => { if (e.isPrimary && !ov.classList.contains('top') && e.target.closest('.shh') && !e.target.closest('button,input,a')) pull = { y: e.clientY, t: e.timeStamp, d: 0, v: 0 }; });
+  addEventListener('pointermove', e => { if (!pull || !e.isPrimary) return; const d = Math.max(0, e.clientY - pull.y); pull.v = (d - pull.d) / Math.max(1, e.timeStamp - pull.t); pull.t = e.timeStamp; pull.d = d; sh.style.transform = pull.d ? `translateY(${pull.d}px)` : ''; });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
+    if (!pull || !e.isPrimary) return; const { d, v, t: t0 } = pull, fast = d > 30 && v > .4 && e.timeStamp - t0 < 90; pull = null;
+    if (t === 'pointerup' && (d > 110 || fast)) ACT.close(); else if (d) { sh.style.transform = ''; if (!calm()) sh.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 250, easing: EASE }); }
+  });
+  function close() { if (ov.hidden) return; bye(); pull = null; sh.style.transform = ''; ov.hidden = true; sh.innerHTML = ''; if (cur && cur.onclose) cur.onclose(); }
 
   /* ---------- 화면 바꾸기와 뒤로 가기 ----------
      첫 화면 → 게임 → (창) 순서로 기록을 쌓아서, 폰의 뒤로 가기가 창 닫기 → 첫 화면 순서로 움직여요 */
@@ -123,11 +148,11 @@ const GG = (() => {
   const base = () => location.href.split('#')[0];
   // 뒤로 가기 한 번을 쓸 자리 만들기 (창 · 인원 고르기)
   function mark() { if (!spot) { spot = true; H(() => history.pushState({ g: cur ? cur.id : '', s: 1 }, '')); } }
-  function go(id) { if (!by[id] || cur) return; spot = false; H(() => history.pushState({ g: id }, '', base() + '#' + id)); show(id); }
+  function go(id) { if (!by[id] || cur) return; spot = false; H(() => history.pushState({ g: id }, '', base() + '#' + id)); show(id); enter(70); }
   // 화면 안의 버튼으로 뒤로 가기. 빠르게 두 번 눌러도 한 번만 가요
   let busy = false;
   function back() { if (busy) return; if (!spot) { if (cur && cur.back) cur.back(); return; } busy = true; setTimeout(() => { busy = false; }, 600); H(() => history.back()); }
-  function home() { const st = history.state; show(''); spot = false; if (st && st.g) H(() => history.go(st.s ? -2 : -1)); }
+  function home() { const st = history.state; show(''); enter(-70); spot = false; if (st && st.g) H(() => history.go(st.s ? -2 : -1)); }
   addEventListener('popstate', () => {
     busy = false;
     const st = history.state || {}, id = st.g || (history.state ? '' : location.hash.slice(1)), was = spot; spot = !!st.s;
@@ -153,11 +178,11 @@ const GG = (() => {
   function draw(top) {
     // 다시 그려도 누르던 버튼에 그대로 있게 (자판 · 화면 읽기로 쓰는 사람)
     const f = document.activeElement, d = f && app.contains(f) && f.dataset.a ? f.dataset : null, y = scrollY;
-    const sx = [...app.querySelectorAll('.tabs')].map(e => e.scrollLeft);
+    const sx = [...app.querySelectorAll('.tabs')].map(e => e.scrollLeft), g = top ? null : seen(app);
     let html = ''; if (!hurt) try { html = cur ? cur.view() : homeView(); } catch (e) { ouch(e); } // 첫 화면이 아니면 다시 살릴 수 있어요
     app.innerHTML = hurt && cur ? sick() : html;
     app.querySelectorAll('.tabs').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
-    if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) setInstall();
+    glide(app, g); if (cur && !hurt && cur.drawn) cur.drawn(); if (!cur) setInstall();
     scrollTo(0, top ? 0 : y);
     if (d) { const e = [...app.querySelectorAll(`[data-a="${d.a}"]`)].find(e => e.dataset.v === d.v && e.dataset.k === d.k && e.dataset.i === d.i); if (e) e.focus({ preventScroll: true }); }
   }
@@ -186,7 +211,7 @@ const GG = (() => {
     }
     const S = R.filter(x => !F.includes(x) && !X.includes(x)).slice(0, 4), rest = games.filter(g => !F.includes(g.id) && !X.includes(g.id));
     return `<div class="sec"><h2>즐겨찾기</h2><button class="nv" data-a="mine">${F.length ? '순서 바꾸기' : '고르기'}</button></div>${F.length ? wall(F.map(x => by[x]), F, F.length % 2 ? ' odd' : '', R[0]) : `<button class="fh" data-a="mine">${STAR}<span>자주 하는 게임의 별을 눌러요<small>여기 맨 위에 모여요</small></span></button>`}
-${S.length ? `<div class="sec"><h2>요즘 한 게임</h2></div><div class="rc">${S.map(x => by[x]).map(g => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}></i>${g.name}</button>`).join('')}</div>` : ''}
+${S.length ? `<div class="sec"><h2>요즘 한 게임</h2></div><div class="lately">${S.map(x => by[x]).map(g => `<button data-a="open" data-v="${g.id}"><i ${thumb(g)}></i>${g.name}</button>`).join('')}</div>` : ''}
 ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게임'}</h2></div>${wall(rest, F)}` : ''}${more()}`;
   }
   const thumb = g => g.big ? `style="background:${g.hue}"` : pic(g.photo || g.id + '.jpg');

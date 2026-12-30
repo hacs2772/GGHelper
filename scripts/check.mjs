@@ -325,6 +325,9 @@ console.log('17) 파일 목록');
   // 질문 카드 · 폭탄 돌리기 글이 겹치지 않는지, 게임마다 몇 명이 하는지 적었는지
   for (const [g, name] of [['talk', 'TWO'], ['talk', 'KNOW'], ['talk', 'DARE'], ['bomb', 'Q']]) { const t = rd(`games/${g}.js`).match(new RegExp(`const ${name} = (['\`])([\\s\\S]*?)\\1\\.split\\('(.)'`)), a = t ? t[2].split(t[3]) : []; ok(a.length > 60 && new Set(a).size === a.length && a.every(x => x.trim() && (name !== 'TWO' || x.split('/').length === 2)), `${g} ${name} ${a.length}개, 겹친 것: ` + a.filter((x, i) => a.indexOf(x) !== i).join(' ')); }
   ok(games.map(g => (rd('games/' + g).match(/\bman: ?\[\d+, ?\d+\]/g) || []).length).reduce((a, b) => a + b) === 25, '게임마다 man (몇 명)');
+  // app.css 와 게임이 같은 이름(.rc 같은)을 따로 쓰면 게임 화면이 깨져요. 일부러 고쳐 쓰는 것만 빼고
+  { const names = s => [...s.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap(m => m[1].split(',').map(x => (x.trim().match(/^\.([a-z][\w-]*)$/) || [])[1])).filter(Boolean), base = new Set(names(rd('app.css'))), own = 'dark er ip find none sh'.split(' ');
+    for (const g of games) for (const c of rd('games/' + g).matchAll(/css\s*[:=]\s*`([\s\S]*?)`/g)) for (const n of names(c[1])) ok(!base.has(n) || own.includes(n), `games/${g}의 .${n} 이름이 app.css와 겹쳐요`); }
   // 버튼이 하는 일(act)에 같은 이름이 두 번 있으면 뒤엣것만 남아요
   for (const g of games) { const t = rd('games/' + g), i = t.indexOf('  act: {'); if (i < 0) continue; let d = 0, top = ''; for (let j = i + 7; j < t.length; j++) { if ('{(['.includes(t[j])) { d++; if (d > 1) continue; } else if ('})]'.includes(t[j])) { if (!--d) break; if (d === 1) top += '|'; continue; } if (d === 1) top += t[j]; } const n = [...top.matchAll(/([a-z0-9]+)\|/g)].map(m => m[1]); ok(new Set(n).size === n.length, `games/${g} act 이름이 겹쳐요: ` + n.filter((x, k) => n.indexOf(x) !== k).join(' ')); }
   for (const g of games) ok(html.includes(`games/${g}`), `index.html이 games/${g}를 불러오지 않아요`);
