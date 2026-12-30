@@ -318,7 +318,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
   // 쓰는 동안 화면이 꺼지지 않게 (지원하는 폰에서만)
   let wake = null;
   async function keepAwake() { try { if (!wake && 'wakeLock' in navigator && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
-  document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState === 'visible') hearAgain(); });
+  document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState !== 'visible') return; hearAgain(); if (cur && cur.wake) cur.wake(); });
   document.addEventListener('pointerdown', () => { keepAwake(); hearAgain(1); }, { passive: true });
 
   /* ---------- 켜기 ---------- */

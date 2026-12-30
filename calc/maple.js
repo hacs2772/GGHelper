@@ -7,7 +7,8 @@
   /* c { nm, cls, world, lv, ex, guild, made, cp, union, dojo, pop, rk, tr: {성향: 레벨}, gear: [{ s 자리, n 이름, st 별, p 잠재 }] }
      lv = 날마다 [레벨, 경험치 %] 또는 null, 91개 (맨 앞은 첫날을 재려고 하루 더) · day0 = 둘째 날의 날짜(ms) */
   function stat(c, lv, day0) {
-    const g = lv.slice(1).map((v, i) => ({ t: day0 + i * DAY, v: gain(lv[i], v) })), on = g.filter(x => x.v > 0);
+    let was = lv[0]; // 기록이 빈 날은 건너뛰고, 그 앞날과 견줘요
+    const g = lv.slice(1).map((v, i) => { const x = { t: day0 + i * DAY, v: gain(was, v) }; was = v || was; return x; }), on = g.filter(x => x.v > 0);
     let run = 0, best = 0; for (const x of g) { run = x.v > 0 ? run + 1 : 0; best = Math.max(best, run); }
     const tr = Object.entries(c.tr || {}).sort((a, b) => b[1] - a[1]), gear = c.gear || [], weak = [...gear].sort((a, b) => PG.indexOf(a.p) - PG.indexOf(b.p) || a.st - b.st);
     return { ...c, tr, gear: undefined, weak, gain: g, on: on.length, sum: sum(on, x => x.v), best, we: on.length ? on.filter(x => new Date(x.t).getUTCDay() % 6 === 0).length / on.length : 0, stars: sum(gear, x => x.st), leg: gear.filter(x => x.p === '레전드리').length };

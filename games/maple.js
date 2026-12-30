@@ -32,7 +32,8 @@ const nums = (p, A) => {
 
 /* ---------- 사냥 기록 화면 ---------- */
 let key = '', demo = null; // 지금 재는 캐릭터 · 예시 사람의 기록
-const num = id => { const v = parseFloat((($('#' + id) || {}).value || '').replace(/,/g, '')); return isFinite(v) && v >= 0 ? Math.round(v * 10000) : null; }, run = () => h.run && h.run.k === key && !demo ? h.run : null, logs = () => demo || h.log[key] || [];
+// 12.4 도, 12억 4,000만 도, 4000만 도 읽어요 → 만 메소
+const num = id => { const m = /^(?:(\d+\.?\d*|\.\d+)억?|(\d+\.?\d*)억(\d+)만|(\d+)만)$/.exec((($('#' + id) || {}).value || '').replace(/[,\s]|메소/g, '')); return m ? Math.round((+m[1] || +m[2] || 0) * 10000) + (+m[3] || +m[4] || 0) : null; }, run = () => h.run && h.run.k === key && !demo ? h.run : null, logs = () => demo || h.log[key] || [];
 const meso = (id, v) => `<label class="m" for="${id}">지금 메소 (억). 12억 4,000만이면 12.4</label><input class="ip" id="${id}" inputmode="decimal" autocomplete="off" value="${v || ''}" placeholder="12.4">${bad ? `<p class="er" role="alert">${bad}</p>` : ''}`;
 function hunt() {
   const L = logs(), s = sum(L), r = run(); let top;
@@ -67,7 +68,7 @@ ME.game({
     stop() { end = Math.max(1, Math.round((Date.now() - h.run.t0) / 60000)); bad = ''; },
     bump(v) { const e = $('#m1'), was = e && e.value; end = GG.lim(end + +v, 1, 1440); setTimeout(() => { const n = $('#m1'); if (n && was) n.value = was; }); },
     done() { const e = num('m1'), v = e == null ? null : e - h.run.st; if (v == null || v <= 0) { bad = v == null ? '메소를 숫자로 적어요' : `시작할 때(${man(h.run.st)})보다 적어요. 다시 봐 주세요`; return; } const x = { t: Date.now() + 9 * 36e5, m: end, v }; (h.log[key] = h.log[key] || []).push(x); if (h.log[key].length > 200) h.log[key].shift(); h.run = null; clear(); last = x; keep(); },
-    nope() { const r = h.run; h.run = null; clear(); keep(); GG.toast('재던 것을 지웠어요', 0, () => { h.run = r; keep(); }); }, more: clear, del(v) { const k = key, x = h.log[k].splice(+v, 1)[0]; if (!h.log[k].length) delete h.log[k]; keep(); GG.toast('기록을 지웠어요', 0, () => { (h.log[k] = h.log[k] || []).splice(+v, 0, x); keep(); }); }, mine() { h.log[key] = [...(h.log[key] || []), ...h.log['']].sort((a, b) => a.t - b.t); delete h.log['']; keep(); },
+    nope() { const r = h.run; h.run = null; clear(); keep(); GG.toast('재던 것을 지웠어요', 0, () => { h.run = r; keep(); }); }, more: clear, del(v) { const k = key, x = h.log[k].splice(+v, 1)[0]; if (!h.log[k].length) delete h.log[k]; keep(); GG.toast('기록을 지웠어요', 0, () => { (h.log[k] = h.log[k] || []).splice(+v, 0, x); keep(); }); }, mine() { const k = key, a = h.log[k], b = h.log['']; h.log[k] = [...(a || []), ...b].sort((x, y) => x.t - y.t); delete h.log['']; keep(); GG.toast(`${b.length}번을 옮겼어요`, 0, () => { h.log[''] = b; if (a) h.log[k] = a; else delete h.log[k]; keep(); }); },
     gear() { const p = cur(); GG.sheet(GG.shead(`장비 ${p.weak.length}개`, '약한 것부터. 빨간 줄은 잠재가 에픽이거나 더 낮아요') + `<table class="tb2" style="margin-bottom:14px">${gearHead}${p.weak.map(gearRow).join('')}</table>`); return false; },
   }),
 });

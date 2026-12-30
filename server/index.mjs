@@ -92,7 +92,7 @@ async function api(url, ip) {
 // 폰이 보내는 것: 알람 목록 · 시험 알람 · 포커 숫자. 우리 화면에서 보낸 것만 받아요
 async function post(url, req, ip) {
   const o = req.headers.origin || ''; let host = ''; try { host = new URL(o).host; } catch (e) { } if (!/^application\/json/.test(req.headers['content-type'] || '') || host !== (req.headers['x-forwarded-host'] || req.headers.host)) return [403, {}];
-  let s = ''; for await (const c of req) { s += c; if (s.length > 20000) return [413, {}]; } let b = null; try { b = JSON.parse(s); } catch (e) { } if (!b || typeof b !== 'object') return [400, {}];
+  req.setEncoding('utf8'); let s = ''; for await (const c of req) { s += c; if (s.length > 20000) return [413, {}]; } let b = null; try { b = JSON.parse(s); } catch (e) { } if (!b || typeof b !== 'object') return [400, {}];
   if (LK && url.pathname === '/api/login') { const w = LK.login(b, ip); return w ? [200, { ok: false, why: w }] : [200, { ok: true }, { 'set-cookie': LK.cookie(/^https:/.test(o)) }]; }
   if (LK && !LK.ok(req)) return [401, { why: 'lock' }];
   if (url.pathname === '/api/stock/bell') return [200, BL ? BL.set(b, 'https://' + host, ST.day) : { ok: false, why: 'off' }];

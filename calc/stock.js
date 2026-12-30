@@ -92,7 +92,7 @@
     if (z.d !== null && z.e !== null && !/은행|금융|증권|보험|화재|생명|손해|캐피탈|카드|투자/.test(nm)) { if (z.e <= 0) bad.push('빚이 회사가 가진 것보다 많아요'); else { const r = z.d / z.e; if (r > 2) bad.push(`빚이 회사 돈의 ${r.toFixed(1)}배예요`); else if (r < .5) good.push('빚이 회사 돈의 절반도 안 돼요'); } }
     return { good, bad };
   }
-  const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+  const pct = w => { const v = Math.round(w * 10) / 10; return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`; };
   /* 지금 다 팔면 손에 남는 돈: 살 때 수수료, 팔 때 수수료와 세금을 빼요. fee 는 수수료 %.
      세금은 국내 주식을 팔 때 0.2% (2026년 기준. 해가 바뀌면 증권거래세법 시행령 제5조를 봐요. 코스피는 거래세 0.05 + 농특세 0.15, 코스닥은 거래세 0.2). ETF 는 이 세금이 없어요 */
   const TAX = .2, ETF = /^(KODEX|TIGER|ACE|RISE|SOL|HANARO|KBSTAR|ARIRANG|PLUS|KOSEF|KIWOOM|KINDEX|TIMEFOLIO|TIME|KoAct|1Q|WON|FOCUS|BNK|UNICORN|마이티|파워|히어로즈)\s/i;

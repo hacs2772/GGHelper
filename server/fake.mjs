@@ -47,6 +47,7 @@ export const fake = http.createServer(async (q, s) => {
   }
   if (p === '/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3') {
     const Q = u.searchParams; if (Q.get('serviceKey') !== 'S+K/=' || S.keyBad) return out(403, { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR', returnAuthMsg: '등록되지 않은 서비스키', returnReasonCode: '30' } } });
+    if (S.oneDay && ago(Q.get('basDt')) !== 0) return out(200, { OpenAPI_ServiceResponse: { cmmMsgHeader: { returnReasonCode: '22' } } });
     const L = stockDay(Q.get('basDt')), n = +Q.get('numOfRows'), pg = +Q.get('pageNo'); return out(200, { response: { header: { resultCode: '00', resultMsg: 'NORMAL SERVICE.' }, body: { numOfRows: n, pageNo: pg, totalCount: L.length, items: { item: L.slice((pg - 1) * n, pg * n) } } } });
   }
   if (p === '/1160100/GetKrxListedInfoService_V3/getItemInfo_V3' || p === '/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2') {
