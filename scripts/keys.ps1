@@ -14,7 +14,7 @@ $list = @(
   @{ n = '메이플'; d = '캐릭터 이름으로 기록 읽기 (무료)'; k = @('NEXON_KEY'); u = @('https://openapi.nexon.com/ko/'); t = @('내 애플리케이션, 애플리케이션 등록, 메이플스토리, 개발 단계') }
   @{ n = '롤'; d = '이름으로 기록 읽기 (무료)'; k = @('RIOT_KEY'); u = @('https://developer.riotgames.com/'); t = @('첫 화면의 Development API Key 는 24시간 뒤에 꺼져요. 계속 쓰려면 Personal API Key 를 신청해요') }
   @{ n = 'AI'; d = '성향을 글로 써 줘요 (쓴 만큼 돈이 나가요)'; k = @('ANTHROPIC_API_KEY'); u = @('https://platform.claude.com/'); t = @('API keys 에서 만들어요') }
-  @{ n = '도메인 터널'; d = '도메인을 산 뒤에'; k = @('TUNNEL_TOKEN'); u = @('https://one.dash.cloudflare.com/'); t = @('docs\deploy.md 의 2단계를 봐요. eyJ 로 시작하는 긴 글자예요') }
+  @{ n = '도메인 터널'; d = '도메인을 산 뒤에'; k = @('TUNNEL_TOKEN'); u = @('https://dash.cloudflare.com/?to=/:account/tunnels'); t = @('docs\deploy.md 의 2단계를 봐요. eyJ 로 시작하는 긴 글자예요') }
   @{ n = '친구 비밀번호'; d = '친구만 앱을 열 수 있게. 도메인을 연결하기 전에 꼭 넣어요'; k = @('APP_PASSWORD'); u = @(); t = @('영어와 숫자로 6글자부터 마음대로 정해요. 친구는 폰마다 한 번만 적어요', '바꾸면 친구들도 새 비밀번호를 다시 적어야 해요') }
 )
 

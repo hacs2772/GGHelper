@@ -62,7 +62,7 @@ GGHelper isn't endorsed by Riot Games and doesn't reflect the views or opinions 
 ## 휴대폰에 앱처럼 넣기
 
 OracyBlock처럼 내 PC에서 Docker로 띄우고 Cloudflare Tunnel로 내 도메인에 연결해요. 켜는 법: [`docs/deploy.md`](docs/deploy.md) (`start.bat` 더블클릭). 도메인 없이 휴대폰으로 잠깐 보려면 `quick.bat` (임시 주소).
-도메인 주소를 폰에서 열고 iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치.
+`https://gghelper.app` 을 폰에서 열고 iPhone은 공유 → 홈 화면에 추가, Android는 메뉴 → 앱 설치.
 
 ## 내 PC에서 보기
 

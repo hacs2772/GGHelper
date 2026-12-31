@@ -11,10 +11,10 @@
 
 ## 정해진 기술 · 운영
 
-- **OracyBlock과 같은 방식으로 띄워요**: 사용자의 집 PC + Docker(`docker compose`) + Cloudflare Tunnel + 사용자가 살 도메인. 켜는 법 [`docs/deploy.md`](docs/deploy.md), `start.bat` / `stop.bat`
+- **OracyBlock과 같은 방식으로 띄워요**: 사용자의 집 PC + Docker(`docker compose`) + Cloudflare Tunnel + 도메인 **gghelper.app** (2026-12-31에 정함). 켜는 법 [`docs/deploy.md`](docs/deploy.md), `start.bat` / `stop.bat`
   - 컨테이너는 셋: `web`(nginx, `Dockerfile`, `deploy/nginx.conf`) · `api`(기록 읽는 작은 서버, `server/`) · 터널. DB 없음. 내 PC 확인용 `http://localhost:8092` (asmrBlock 8088, OracyBlock 8090)
   - 도메인 없이 잠깐 보기: `quick.bat` (compose profile `quick`, trycloudflare 임시 주소, 토큰 필요 없음)
-  - 코드에 도메인을 적지 않아요. QR은 지금 열린 주소를 그대로 써요
+  - 코드에 도메인을 적지 않아요. QR은 지금 열린 주소를 그대로 쓰고, 검색용 주소(`canonical`, `og:url`, `robots.txt`, `sitemap.xml`)는 `deploy/nginx.conf`가 붙여 줘요
   - 새 폴더를 만들면 `Dockerfile`의 `COPY` 줄에도 넣어요
 - **기록 서버 `server/`** (메이플 · 롤 · 주식 · 알람 · AI). 열쇠는 PC의 `.env`에만 ([`docs/keys.md`](docs/keys.md)). 열쇠가 없거나 서버가 꺼져도 나머지 앱은 그대로 돼야 해요
   - 화면은 `api/on`(무엇이 켜졌나), `api/maple?q=`, `api/lol?q=`, `api/stock/…`, `api/poker`, `api/lolbook`(새 패치), `api/mevent`(메이플 이벤트)만 불러요. 다 읽을 때까지 계속 물어보면 단계와 숫자를 알려 줘요

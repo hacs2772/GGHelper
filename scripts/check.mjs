@@ -387,6 +387,8 @@ console.log('21) 파일 목록');
   { const ps = rd('scripts/keys.ps1'), K = [...ps.matchAll(/; k = @\(([^)]*)\)/g)].flatMap(m => m[1].match(/[A-Z_]+/g)), env = rd('.env.example'), dc = rd('docker-compose.yml'); ok(ps.charCodeAt(0) === 0xFEFF, 'scripts/keys.ps1 앞에 BOM이 없어요 (윈도우에서 한글이 깨져요)'); ok(K.length === 8 && K.every(k => new RegExp(`^${k}=`, 'm').test(env) && dc.includes('${' + k)), '열쇠 이름이 서로 달라요: ' + K); }
   const sd = rd('server/Dockerfile'); for (const m of ['index', 'riot', 'nexon', 'stock', 'bell', 'money', 'news', 'open', 'lock', 'lolbook'].map(f => rd(`server/${f}.mjs`)).join('\n').matchAll(/from '\.\.\/(calc\/[a-z]+\.js)'/g)) ok(sd.includes(m[1]), `server/Dockerfile COPY에 ${m[1]}가 없어요`);
   ok(!/(?:src|href)="https?:|url\(https?:|cdn\./.test(html + code.replace(/<a href="https:[^>]+>/g, '')), '바깥 사이트 파일을 불러와요 (인터넷 없을 때 깨져요)');
+  // 검색 로봇용 주소: 화면에는 "/"만 적고 nginx가 지금 도메인을 붙여요. 글자가 하나라도 다르면 안 붙어서 여기서 봐요
+  { const ng = rd('deploy/nginx.conf'), subs = [...ng.matchAll(/sub_filter '([^']+)' '([^']+)'/g)]; ok(subs.length === 3, 'nginx가 주소를 붙이는 곳이 셋이 아니에요'); for (const [, a, b] of subs) ok(html.split(a).length === 2 && b.includes('https://$host/'), `index.html에 ${a} 가 하나가 아니에요`); for (const f of ['robots.txt', 'sitemap.xml']) ok(ng.includes(`location = /${f} {`), `nginx에 ${f}가 없어요`); }
   for (const c of calc) ok(!/\b(document|window|localStorage|navigator)\./.test(rd('calc/' + c)), `calc/${c}가 브라우저 기능을 써요`);
 }
 

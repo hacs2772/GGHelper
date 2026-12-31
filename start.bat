@@ -46,7 +46,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo  켜졌어요!  내 도메인 주소로 열어 보세요
+echo  켜졌어요!  https://gghelper.app 으로 열어 보세요
 echo  (내 PC 확인용: http://localhost:8092)
 echo.
 findstr /r /c:"^APP_PASSWORD=[A-Za-z0-9]" ".env" >nul

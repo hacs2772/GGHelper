@@ -167,7 +167,7 @@ const GG = (() => {
     cur = by[id] || null; if (cur) { q = ''; save('last', cur.id); save('recent', [cur.id, ...recent().filter(x => x !== cur.id)].slice(0, 8)); }
     look.textContent = cur && cur.css || '';
     tone(); root.dataset.g = id;
-    document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper';
+    document.title = cur ? `${cur.name} · GGHelper` : 'GGHelper 게임 도우미';
     hurt = false; if (cur && cur.enter) try { cur.enter(); } catch (e) { ouch(e); }
     draw(1); // 첫 화면도 맨 위부터: 별표와 방금 한 게임이 맨 앞에 있어요
   }
