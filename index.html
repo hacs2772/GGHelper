@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko" class="dark late">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,20 +25,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" href="fonts/gg-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/gg-sans.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main id="app"></main>
-<noscript><h1>GGHelper 게임 도우미</h1><p>홀덤 · 세븐포커 · 섯다 승률, 고스톱 점수, 윷놀이, 요트다이스, 마피아 사회자, 라이어 게임, 빙고, 점수판, 사다리타기, 메이플스토리 할 일과 스타포스, 롤 챔피언과 아이템, 스타크래프트 빌드와 유닛, 주식 계산을 한곳에서 봐요.</p><p>인터넷 앱 설정에서 자바스크립트를 켜면 열려요.</p></noscript>
+<!-- 다 읽기 전에도 까만 화면이 안 보이게 이름부터. 게임 주소로 바로 열면 비워 둬요 -->
+<main id="app"><div class="home"><h1 class="wm"><span>GGHelper</span></h1></div></main>
+<script>if (location.hash.length > 1) document.getElementById('app').textContent = ''</script>
+<noscript><p>홀덤 · 세븐포커 · 섯다 승률, 고스톱 점수, 윷놀이, 요트다이스, 마피아 사회자, 라이어 게임, 빙고, 점수판, 사다리타기, 메이플스토리 할 일과 스타포스, 롤 챔피언과 아이템, 스타크래프트 빌드와 유닛, 주식 계산을 한곳에서 봐요.</p><p>인터넷 앱 설정에서 자바스크립트를 켜면 열려요.</p></noscript>
 <div id="toast" role="status" hidden></div>
 <button class="upd" id="upd" data-a="reload" hidden>새 버전이 있어요 · 눌러서 바꾸기</button>
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
-<script src="vendor/qrcode.js"></script>
 <script src="calc/engine.js"></script>
 <script src="calc/starting.js"></script>
 <script src="calc/sutda.js"></script>
-<script src="calc/yacht-table.js"></script>
 <script src="calc/yacht.js"></script>
 <script src="calc/gostop.js"></script>
 <script src="calc/yut.js"></script>

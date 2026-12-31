@@ -358,6 +358,8 @@ console.log('21) 파일 목록');
   const code = ['app.css', 'app.js', ...games.map(g => 'games/' + g)].map(rd).join('\n');
   for (const m of code.matchAll(/url\(((?:photos|fonts)\/[^)$]+)\)/g)) files.add(m[1]);
   for (const m of code.matchAll(/pic\('([a-z0-9]+\.jpg)'\)/g)) files.add('photos/' + m[1]);
+  // 쓸 때만 읽는 무거운 파일: 폰에 미리 담아 두는지, 첫 화면에서는 안 읽는지
+  { const late = [...code.matchAll(/\bneed\('([^']+)'\)/g)].map(m => m[1]); ok(late.length === 4, '쓸 때만 읽는 파일: ' + late.join(' ')); for (const f of late) { files.add(f); ok(!html.includes(`src="${f}"`), `${f}는 무거워서 index.html에 넣지 않아요`); } }
   for (const n of ['yut0', 'yut1', 'yut2', 'stone0', 'stone1', ...[1, 2, 3, 4, 5, 6].map(i => 'die' + i)]) files.add(`photos/${n}.png`);
   // 게임마다 첫 화면 사진이 있는지 (이름만 크게 쓰는 게임은 빼고)
   const ids = [...games.map(g => rd('games/' + g)).join('\n').matchAll(/(?:\bid: '|\bgame\(')([a-z]+)'(?! \+)/g)].map(m => m[1]);

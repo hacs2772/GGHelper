@@ -62,6 +62,7 @@
   const IND = {};
   const chance = (k, kept, left) => (IND[k] || (IND[k] = solve(d => pts(k, d) > 0 ? 1 : 0)))[left][kept];
   const total = used => Object.values(used).reduce((a, x) => a + x, 0) + (upper(used) >= 63 ? 35 : 0);
-  const api = { NAMES, pts, solve, keep, cell, chance, upper, total, key, MS, average: (used = {}) => table()[mask(used) * 64 + Math.min(63, upper(used))], plan };
+  const ready = () => !!T || typeof module === 'object' && !!module.exports || !!root.GGYachtTable; // 추천에 쓰는 표를 읽었는지 (무거워서 요트를 열 때 읽어요)
+  const api = { ready, NAMES, pts, solve, keep, cell, chance, upper, total, key, MS, average: (used = {}) => table()[mask(used) * 64 + Math.min(63, upper(used))], plan };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.GGYacht = api;
 })(typeof self !== 'undefined' ? self : this);

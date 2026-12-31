@@ -70,7 +70,7 @@ ${past.length ? `<div class="card"><h3>지난주들</h3>${ME.bars([[0, a.got], .
   };
   const bump = (v, k) => { const x = me().b[k.slice(2)]; if (x) { x.n = GG.lim((x.n || 1) + +v, 1, 6); keep(); redo(picks); } };
   // 첫 화면 그림에 적는 한 줄. 한 번이라도 써 본 사람만
-  const note = () => { if (!GG.load('mdo', 0)) return ''; const n = P.c.reduce((a, c) => a + open(c).filter(t => t.p === 'd').length, 0); const e = MDO.events(E.L, now()).filter(x => x.d === 0).length; return (n ? `할 일 ${n}개 남았어요` : '할 일을 다 했어요') + (e ? `<br>이벤트 ${e}개가 오늘 끝나요` : ''); };
+  const note = () => { if (!GG.load('mdo', 0)) return ''; const D = P.c.flatMap(c => open(c).filter(t => t.p === 'd')), n = D.filter((t, i) => !t.all || D.findIndex(x => x.id === t.id) === i).length; /* 같이 쓰는 일은 한 번만 */ const e = MDO.events(E.L, now()).filter(x => x.d === 0).length; return (n ? `할 일 ${n}개 남았어요` : '할 일을 다 했어요') + (e ? `<br>이벤트 ${e}개가 오늘 끝나요` : ''); };
   const css = `
 .tdo[aria-pressed=true] i{box-shadow:none;background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14.5l4.2 4.2L20 10.5'/%3E%3C/svg%3E")}.tdo[aria-pressed=true] b{color:var(--mute);font-weight:400}.tdo:active{opacity:.6}
 .mbar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin-bottom:10px}.mbar i{display:block;height:8px;background:var(--ac);border-radius:4px}

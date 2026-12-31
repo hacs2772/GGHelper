@@ -10,7 +10,7 @@ const LBK = (() => {
   function read() {
     if (D) return fresh(); fail = false; const ready = () => { const own = GG.load('lold', null); use(own && own.C && newer(own.v, LOLDATA.v) > 0 ? own : LOLDATA); fresh(); redraw(); };
     if (typeof LOLDATA !== 'undefined') return ready();
-    const e = document.createElement('script'); e.src = 'calc/lol-data.js'; e.onload = ready; e.onerror = () => { e.remove(); fail = true; redraw(); }; document.head.append(e);
+    GG.need('calc/lol-data.js').then(ready, () => { fail = true; redraw(); });
   }
   // 서버가 하루 몇 번 새 패치를 봐요. 새것이 있으면 받아서 이 폰에 둬요
   let asked = 0; function fresh() { if (Date.now() - asked < 36e5) return; asked = Date.now(); GG.ask('lolbook?v=' + D.v).then(r => { if (!r || !r.C || newer(r.v, D.v) <= 0) return; GG.save('lold', r); use(r); if ($('#ov').hidden && document.activeElement.tagName !== 'INPUT') redraw(); }, () => { }); }

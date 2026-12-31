@@ -10,7 +10,7 @@ let D = null, fail = false, q = '', more = 1, path = [], here = null;
 function read() {
   if (D) return; fail = false; const ready = () => { D = MW.open(MWD); for (const f of s.fav) if (f.p && f.t === 'item' && D.get('item', f.id)) { const v = MESO.read(f.p); if (v) { PRICE.put('w', D.get('item', f.id).name, v); delete f.p; keep(); } } if (GG.now() && GG.now().id === 'mworld') GG.draw(); };
   if (typeof MWD !== 'undefined') return ready();
-  const e = document.createElement('script'); e.src = 'calc/mworld-data.js'; e.onload = ready; e.onerror = () => { e.remove(); fail = true; if (GG.now() && GG.now().id === 'mworld') GG.draw(); }; document.head.append(e);
+  GG.need('calc/mworld-data.js').then(ready, () => { fail = true; if (GG.now() && GG.now().id === 'mworld') GG.draw(); });
 }
 
 /* ---------- 사람들이 많이 가는 사냥터 ----------

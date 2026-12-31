@@ -31,6 +31,8 @@ const GG = (() => {
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const pic = f => `style="background-image:url(photos/${f})"`;
   const die = n => `<img src="photos/die${n}.png" alt="${n}" width="118" height="118">`;
+  // 무거운 파일은 쓸 때만 읽어요 (요트 표 · QR · 롤과 메이플 월드 자료). 못 읽으면 다음에 다시
+  const got = {}, need = src => got[src] = got[src] || new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = () => ok(); e.onerror = () => { e.remove(); delete got[src]; no(Error(src)); }; document.head.append(e); });
   const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = n => { try { navigator.vibrate && navigator.vibrate(n || 8); } catch (e) { } };
   const head = (t, x = '') => `<div class="hd"><button class="nv" data-a="home"><svg viewBox="0 0 12 20" width="11" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2.5 10l7.5 8"/></svg>게임</button><h2>${t}</h2>${x}</div>`;
@@ -295,6 +297,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
     // 지금 열려 있는 주소 그대로 (도메인을 바꿔도 코드는 그대로). 내 PC · 미리보기에서는 QR을 만들지 않아요
     const url = location.origin + location.pathname, ok = /^https?:$/.test(location.protocol) && window.top === window && !/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
     if (!ok) return sheet(shead('친구 초대', '') + '<p class="m">내 도메인 주소로 열었을 때 그 주소의 QR이 나와요. 지금은 내 PC나 미리보기 화면이라 만들지 않았어요.</p>');
+    if (typeof qrcode === 'undefined') return void need('vendor/qrcode.js').then(() => { if (!cur && ov.hidden) invite(); }, () => toast('인터넷을 확인하고 다시 눌러요'));
     let svg = ''; try { const c = qrcode(0, 'M'); c.addData(url); c.make(); svg = c.createSvgTag(6, 2); } catch (e) { }
     sheet(shead('친구 초대', '친구 폰 카메라로 찍으면 바로 열려요') + `<div class="qr" role="img" aria-label="앱 주소 QR 코드">${svg}</div><p class="url">${url}</p><button class="b" data-a="copy" data-v="${url}">주소 복사</button>${(load('on', null) || {}).pw ? '<p class="foot">친구가 처음 열 때 비밀번호를 물어봐요. 비밀번호도 같이 알려 주세요.</p>' : ''}`);
   }
@@ -362,6 +365,7 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
     show(by[id] ? id : ''); moved(); knock();
     if (isApp()) H(() => { const p = navigator.storage && navigator.storage.persist && navigator.storage.persist(); if (p) p.catch(() => { }); }); // 앱으로 넣은 폰에서는 기록을 함부로 지우지 말라고 부탁해요
   }
+  const after = f => document.readyState === 'complete' ? f() : addEventListener('load', f, { once: true });
   function boot() {
     const hot = window.claude && window.claude.hot;
     try { hot && hot.snapshot && hot.snapshot(() => ({ mem })); } catch (e) { }
@@ -371,8 +375,10 @@ ${rest.length ? `<div class="sec"><h2>${F.length ? '다른 게임' : '모든 게
       // 새 버전을 올리면 다음에 열 때 새 sw.js가 자리를 잡아요. 그때 "새 버전이 있어요" (처음 설치 때는 안 띄워요)
       const had = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('#upd').hidden = false; });
-      navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { });
+      after(() => navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { } }).catch(() => { }));
     });
+    // 아래쪽 그림은 맨 위 그림을 다 읽은 다음에 (느린 인터넷에서 첫 화면이 빨리 뜨게)
+    after(() => root.classList.remove('late')); setTimeout(() => root.classList.remove('late'), 5000);
   }
-  return { add, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, loud, back, wakeSound, dusk, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
+  return { add, need, boot, load, save, ask, draw, sheet, shead, close, mark, toast, speak, hush, beep, blip, loud, back, wakeSound, dusk, voiceBtn, canTalk, buzz, calm, R, mix, lim, esc, mmss, pic, die, head, step, seg, tabs, nm, J, whos, nameBtn, NMAX, pass, $, now: () => cur };
 })();

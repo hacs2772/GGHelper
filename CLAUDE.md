@@ -29,8 +29,8 @@
 - 휴대폰에서 앱처럼 쓰는 **PWA** (`manifest.webmanifest`, `sw.js`). 한 번 열면 인터넷 없이도 돼요
 - 빌드 도구 없음. 뼈대 `index.html` · `app.css` · `app.js`, 게임 하나 = `games/`의 파일 하나, 계산만 하는 파일은 `calc/`, 사진은 `photos/`, 줄인 글꼴은 `fonts/`(이름은 OFL 때문에 GG Sans · GG Pen · GG Print · GG Receipt)
   - 게임의 모양(css)은 그 게임을 열었을 때만 켜져요. 게임끼리 이름이 겹쳐도 돼요. `app.css`의 이름과는 겹치지 않게
-  - 요트다이스 전략 표 `calc/yacht-table.js`는 `scripts/build-yacht.c` · `.py`가 만들어요 (끝까지 가장 잘했을 때 평균 191.8점)
-  - 메이플 월드 자료 `calc/mworld-data.js`는 `scripts/build-mworld.py`가 만들어요 (빅뱅 전 숫자 + 한국 이름. 그림과 설명 글은 넣지 않아요). 이 파일만 게임을 열 때 읽어요
+  - 요트다이스 전략 표 `calc/yacht-table.js`는 `scripts/build-yacht.c` · `.py`가 만들어요 (끝까지 가장 잘했을 때 평균 191.8점). 요트를 열 때만 읽어요
+  - 메이플 월드 자료 `calc/mworld-data.js`는 `scripts/build-mworld.py`가 만들어요 (빅뱅 전 숫자 + 한국 이름. 그림과 설명 글은 넣지 않아요). 게임을 열 때만 읽어요. 무거운 파일은 index.html에 넣지 않고 `GG.need('파일')`로 읽어요 (요트 표 · QR · 롤 · 메이플 월드). 늦게 오거나 못 읽을 때 화면도 꼭 만들어요
   - 컴퓨터 게임은 **열쇠 없이도 볼 것이 있어야 해요**. 게임마다 `note()`가 돌려주는 한 줄이 첫 화면 "오늘" 칸에 모여요 (써 본 게임만)
   - 롤 도감 `calc/lol-data.js`는 `NODE_USE_ENV_PROXY=1 node scripts/build-lol.mjs`가 라이엇 공개 자료로 만들어요. 롤을 열 때만 읽고, 서버가 있으면 `server/lolbook.mjs`가 새 패치를 저절로 받아요. 상대 주문 · 궁극기 시간 재기, 공식 그림은 금지
   - 손으로 고치는 숫자: 메이플 보스 값 · 이벤트 `calc/maple-do.js`, 스타포스 `calc/starforce.js`, 장이 쉬는 날 `calc/market.js`(해마다 12월). 스타 유닛 `calc/starunit.js`는 BWAPI 표 그대로
